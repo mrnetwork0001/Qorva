@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Button, Pill, cx } from "./ui";
 import { fmt, usePulse } from "./use-network";
@@ -73,16 +74,21 @@ export function SiteHeader() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // The drawer closes on Esc, and the page behind it does not scroll while it is open.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+
+  // The drawer closes on Esc, and the page behind it does not scroll while it is open. The lock goes
+  // on <html>, not <body>: html has overflow-x: clip, so a body lock would stop the header sticking.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
     window.addEventListener("keydown", onKey);
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = prev;
+      root.style.overflow = prev;
     };
   }, [open]);
 
@@ -119,47 +125,50 @@ export function SiteHeader() {
         </div>
       </div>
 
+      {/* Rendered into <body>: inside the header, its backdrop blur would make "fixed" position against the header. */}
+      {mounted && createPortal(<>
       {/* Phone menu: a left drawer with a backdrop (closes on backdrop, Esc, the close button and navigation) */}
-      <button
-        aria-label="Close menu"
-        tabIndex={open ? 0 : -1}
-        className={cx("fixed inset-0 z-[44] bg-black/60 transition-opacity duration-200 min-[901px]:hidden", open ? "opacity-100" : "pointer-events-none opacity-0")}
-        onClick={() => setOpen(false)}
-      />
-      <div
-        id="site-drawer"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Menu"
-        className={cx(
-          "fixed inset-y-0 left-0 z-[45] flex h-[100dvh] w-[min(88vw,320px)] flex-col border-r border-line bg-paper transition-transform duration-[250ms] ease-thread min-[901px]:hidden",
-          open ? "translate-x-0 shadow-elev-3" : "-translate-x-full"
-        )}
-      >
-        <div className="flex h-16 items-center justify-between border-b border-line px-5">
-          <Wordmark />
-          <button onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-9 w-9 items-center justify-center rounded-md text-fg-muted hover:bg-surface hover:text-fg">
-            <X className="h-4 w-4" />
-          </button>
+        <button
+          aria-label="Close menu"
+          tabIndex={open ? 0 : -1}
+          className={cx("fixed inset-0 z-[44] bg-black/60 transition-opacity duration-200 min-[901px]:hidden", open ? "opacity-100" : "pointer-events-none opacity-0")}
+          onClick={() => setOpen(false)}
+        />
+        <div
+          id="site-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Menu"
+          className={cx(
+            "fixed inset-y-0 left-0 z-[45] flex h-[100dvh] w-[min(88vw,320px)] flex-col border-r border-line bg-paper transition-transform duration-[250ms] ease-thread min-[901px]:hidden",
+            open ? "translate-x-0 shadow-elev-3" : "-translate-x-full"
+          )}
+        >
+          <div className="flex h-16 items-center justify-between border-b border-line px-5">
+            <Wordmark />
+            <button onClick={() => setOpen(false)} aria-label="Close menu" className="flex h-9 w-9 items-center justify-center rounded-md text-fg-muted hover:bg-surface hover:text-fg">
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+          <nav className="flex-1 overflow-y-auto px-3 py-4">
+            {NAV.map((n) => (
+              <Link
+                key={n.href}
+                href={n.href}
+                onClick={() => setOpen(false)}
+                className="flex min-h-[48px] items-center rounded-md px-3 text-[16px] text-fg-muted transition-colors hover:bg-surface hover:text-fg"
+              >
+                {n.label}
+              </Link>
+            ))}
+          </nav>
+          <div className="border-t border-line p-4" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
+            <Button href="/console" className="w-full" onClick={() => setOpen(false)}>
+              Open the console
+            </Button>
+          </div>
         </div>
-        <nav className="flex-1 overflow-y-auto px-3 py-4">
-          {NAV.map((n) => (
-            <Link
-              key={n.href}
-              href={n.href}
-              onClick={() => setOpen(false)}
-              className="flex min-h-[48px] items-center rounded-md px-3 text-[16px] text-fg-muted transition-colors hover:bg-surface hover:text-fg"
-            >
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="border-t border-line p-4" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
-          <Button href="/console" className="w-full" onClick={() => setOpen(false)}>
-            Open the console
-          </Button>
-        </div>
-      </div>
+      </>, document.body)}
     </header>
   );
 }
