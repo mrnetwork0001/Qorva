@@ -1,13 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Two jobs, both for a public deployment:
- *
- * 1. Per-IP rate limits on /api/*. Every API route turns into calls to QoreChain's public testnet
+ * For a public deployment: per-IP rate limits on /api/*. Every API route turns into calls to QoreChain's public testnet
  *    endpoints, which rate-limit us in turn, so one busy visitor must not exhaust them for everyone.
  *    Heavy routes (re-execution, forks, transaction building) get a tighter budget than reads.
- * 2. Early design previews (/legacy, /heroes/*) are hidden in production; their copy was never
- *    reviewed. QORVA_SHOW_PREVIEWS=1 shows them.
+ * (Early design previews, /legacy and /heroes/*, are hidden in production by their own layouts.)
  *
  * The client IP is the last X-Forwarded-For entry, the one our own reverse proxy (Caddy) appends; an
  * entry the client sent itself comes earlier and is ignored. Without a proxy it falls back to one
@@ -66,14 +63,6 @@ function sweep() {
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
-  if (
-    process.env.NODE_ENV === "production" &&
-    process.env.QORVA_SHOW_PREVIEWS !== "1" &&
-    (pathname === "/legacy" || pathname.startsWith("/legacy/") || pathname === "/heroes" || pathname.startsWith("/heroes/"))
-  ) {
-    return NextResponse.rewrite(new URL("/_not-found", req.url), { status: 404 });
-  }
-
   if (pathname.startsWith("/api/")) {
     // On in production; QORVA_RATE_LIMIT=1 turns it on in development, =0 turns it off.
     const on = process.env.QORVA_RATE_LIMIT ? process.env.QORVA_RATE_LIMIT === "1" : process.env.NODE_ENV === "production";
@@ -95,5 +84,5 @@ export function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/api/:path*", "/legacy/:path*", "/legacy", "/heroes/:path*", "/heroes"],
+  matcher: ["/api/:path*"],
 };
