@@ -186,10 +186,19 @@ async function collectSnapshot(state: WorkerState): Promise<{ snap: ChainSnapsho
   let board: ChainSnapshot["board"] = null;
   if (cfg.replay) {
     try {
-      const { getHealthBoard } = await import("../src/lib/network-health");
-      let res = await getHealthBoard({ wait: true });
-      if (ONCE && (res.stale || !res.board)) res = await getHealthBoard({ fresh: true });
-      const b = res.board;
+      const nh = await import("../src/lib/network-health");
+      let b: Awaited<ReturnType<typeof nh.readSavedHealthBoard>>;
+      if (process.env.ALERTS_REPLAY === "shared") {
+        // Reuse the web app's board: ask it to refresh in the background (its own sweep, under its
+        // own memory cap), then read what it saved. The worker itself replays nothing.
+        const web = (process.env.ALERTS_WEB_ORIGIN || "http://127.0.0.1:3098").replace(/\/+$/, "");
+        await fetch(`${web}/api/health-board?wait=0`, { signal: AbortSignal.timeout(15_000) }).catch(() => {});
+        b = await nh.readSavedHealthBoard();
+      } else {
+        let res = await nh.getHealthBoard({ wait: true });
+        if (ONCE && (res.stale || !res.board)) res = await nh.getHealthBoard({ fresh: true });
+        b = res.board;
+      }
       // A board older than an hour says nothing about now; skip rather than alert on stale data.
       if (b && Date.now() - new Date(b.generatedAt).getTime() < 3_600_000) {
         board = {

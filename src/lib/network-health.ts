@@ -163,6 +163,19 @@ const rdk = () => createRdkClient({ network: "testnet" });
 /* Persistence                                                              */
 /* ------------------------------------------------------------------------ */
 
+/**
+ * The board another process (the web app) last saved, read from disk without sweeping anything.
+ * Lets the alerts worker reuse the web app's replays instead of re-running every rollup itself.
+ */
+export async function readSavedHealthBoard(): Promise<HealthBoard | null> {
+  try {
+    const raw = JSON.parse(await fs.readFile(HEALTH_FILE, "utf8")) as HealthBoard;
+    return raw && Array.isArray(raw.rollups) && raw.generatedAt ? raw : null;
+  } catch {
+    return null;
+  }
+}
+
 async function loadFromDisk() {
   if (S.loaded) return;
   S.loaded = true;
