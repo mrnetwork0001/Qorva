@@ -132,6 +132,19 @@ const SCAN_PAGE = 100;
  * end; for a busy rollup (sealed-scouts-1: ~19k posts, each tx carrying ML-DSA-87 signatures and
  * keys) that held around a gigabyte at once. Paging by height keeps one page alive at a time.
  */
+/** searchTxs, retried on rate limits (429) and server errors with backoff; other errors are thrown. */
+async function searchRetry(rest: RestLike, q: string, opts: { maxPages: number; pageLimit: number }): Promise<TxResponse[]> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return (await rest.searchTxs(q, opts)) as unknown as TxResponse[];
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : String(e);
+      if (attempt >= 4 || !/\b(429|5\d\d)\b|Too Many Requests|ECONNRESET|ETIMEDOUT|fetch failed/i.test(msg)) throw e;
+      await new Promise((r) => setTimeout(r, 1_000 * (attempt + 1) ** 2));
+    }
+  }
+}
+
 async function scanTxs(rest: RestLike, query: string, sinceHeight: number, onPage: (txs: TxResponse[]) => Promise<void>): Promise<void> {
   const seen = new Set<string>();
   let h = sinceHeight;
@@ -142,13 +155,13 @@ async function scanTxs(rest: RestLike, query: string, sinceHeight: number, onPag
   };
   for (;;) {
     const q = h > 0 ? `${query} AND tx.height>=${h}` : query;
-    const page = (await rest.searchTxs(q, { maxPages: 1, pageLimit: SCAN_PAGE })) as unknown as TxResponse[];
+    const page = await searchRetry(rest, q, { maxPages: 1, pageLimit: SCAN_PAGE });
     await take(page);
     if (page.length < SCAN_PAGE) return;
     const last = Number(page[page.length - 1]?.height ?? 0);
     if (last <= h) {
       // A whole page inside one block: read that block completely, then move past it.
-      const block = (await rest.searchTxs(`${query} AND tx.height=${h}`, { maxPages: 1000, pageLimit: SCAN_PAGE })) as unknown as TxResponse[];
+      const block = await searchRetry(rest, `${query} AND tx.height=${h}`, { maxPages: 1000, pageLimit: SCAN_PAGE });
       await take(block);
       h += 1;
     } else {
@@ -302,7 +315,15 @@ export async function fetchWholeInbox(rest: RestLike, rollupId: string): Promise
   if (cache.at && Date.now() - cache.at < INBOX_FRESH_MS) return new Map(cache.entries);
   cache.inflight = (async () => {
     // Re-read from the last height seen (inclusive): a block can hold several posts.
-    const fresh = await fetchInboxFrom(rest, rollupId, cache.maxHeight);
+    let fresh: Map<number, QledgerEntry>;
+    try {
+      fresh = await fetchInboxFrom(rest, rollupId, cache.maxHeight);
+    } catch (e) {
+      // Only a top-up failed: the cached inbox is still exactly what the chain holds up to its
+      // last height. Use it; batches past it are reported as "not in the index yet", not hidden.
+      if (cache.entries.size) return new Map(cache.entries);
+      throw e;
+    }
     for (const [seq, e] of fresh) {
       cache.entries.set(seq, e);
       cache.maxHeight = Math.max(cache.maxHeight, Number(e.height));
