@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
-import { Activity, Atom, BookOpen, Bug, FileCheck2, GitFork, Layers, Mail, Radio, ShieldCheck, Split, Wallet } from "lucide-react";
+import { Activity, Atom, BookOpen, Bug, FileCheck2, Gauge, GitFork, Layers, Mail, Radio, ShieldCheck, Split, Wallet } from "lucide-react";
 import { PulsePill, QorvaMark } from "../chrome";
 import { useOverview } from "../use-network";
 import { ReplayView } from "./replay-view";
@@ -17,13 +17,14 @@ import { BottomBar, MoreView, TodayView, type PhoneTab } from "./mobile-shell";
 import { AccountView } from "../wallet/account-view";
 import { InboxView } from "../inbox/inbox-view";
 import { WhatIfView } from "./whatif-view";
+import { ReliabilityView } from "./reliability-view";
 import { NetworkGuard, WalletChip } from "../wallet/wallet-ui";
 
-type DeskView = "replay" | "debugger" | "watchtower" | "hygiene" | "sequencer" | "testnet" | "account" | "inbox" | "whatif";
+type DeskView = "replay" | "debugger" | "watchtower" | "hygiene" | "sequencer" | "testnet" | "account" | "inbox" | "whatif" | "reliability";
 /** `today` and `more` exist on phones only; a wide window shows Replay for them. */
 type View = DeskView | "today" | "more";
 
-const DESK: DeskView[] = ["replay", "debugger", "watchtower", "hygiene", "sequencer", "testnet", "account", "inbox", "whatif"];
+const DESK: DeskView[] = ["replay", "debugger", "watchtower", "hygiene", "sequencer", "testnet", "account", "inbox", "whatif", "reliability"];
 const ALL: View[] = [...DESK, "today", "more"];
 
 const LABEL: Record<View, string> = {
@@ -36,6 +37,7 @@ const LABEL: Record<View, string> = {
   account: "My account",
   inbox: "Inbox",
   whatif: "What-if",
+  reliability: "Reliability",
   today: "Today",
   more: "More",
 };
@@ -43,10 +45,12 @@ const LABEL: Record<View, string> = {
 const ITEMS: SideItem[] = [
   { id: "replay", label: "Replay", icon: GitFork },
   { id: "debugger", label: "Debugger", icon: Bug },
+  { id: "reliability", label: "Reliability", line: "Cadence, anchoring, finality and liveness per rollup.", icon: Gauge },
   { id: "whatif", label: "What-if", icon: Split },
   { id: "receipts", label: "Receipts", icon: FileCheck2, href: "/receipt" },
   { id: "watchtower", label: "Watchtower", icon: ShieldCheck },
   { id: "hygiene", label: "PQC hygiene", icon: Atom },
+  { id: "reliability", label: "Reliability", icon: Gauge },
   { id: "network", label: "Network board", icon: Activity, href: "/network" },
   { id: "sequencer", label: "Sequencer sandbox", icon: Layers },
   { id: "testnet", label: "Testnet rollup", icon: Radio },
@@ -58,7 +62,7 @@ const ITEMS: SideItem[] = [
 // Ordered the way a session runs: check a rollup, watch the network, then build on QoreChain.
 const GROUPS: SideGroup[] = [
   { label: "Verify", ids: ["replay", "debugger", "whatif", "receipts"] },
-  { label: "Watch", ids: ["watchtower", "hygiene", "network"] },
+  { label: "Watch", ids: ["watchtower", "hygiene", "reliability", "network"] },
   { label: "Build", ids: ["sequencer", "testnet"] },
   { label: "You", ids: ["account", "inbox"] },
   { label: "Learn", ids: ["docs"] },
@@ -172,13 +176,14 @@ export function Console() {
             {deskView === "testnet" && <TestnetView onReplay={(id) => go("replay", id)} />}
             {deskView === "account" && <AccountView />}
             {deskView === "inbox" && <InboxView />}
+            {deskView === "reliability" && <ReliabilityView key={rollup ?? "rel"} initialRollup={rollup} />}
             {deskView === "whatif" && <WhatIfView key={rollup ?? "wi"} initialRollup={rollup} />}
           </div>
         </main>
       </div>
 
       <BottomBar
-        active={view === "hygiene" || view === "sequencer" || view === "testnet" || view === "account" || view === "inbox" || view === "whatif" ? "more" : view}
+        active={view === "hygiene" || view === "sequencer" || view === "testnet" || view === "account" || view === "inbox" || view === "whatif" || view === "reliability" ? "more" : view}
         onChange={(t: PhoneTab) => go(t)}
         alarm={unanchored || undefined}
       />
