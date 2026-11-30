@@ -60,7 +60,7 @@ Status: 2026-11-30. Network: QoreChain testnet `qorechain-diana` (EVM chain id 9
 **General**
 - Testnet only. No audit. No rate limiting or authentication on any API route.
 - The `/legacy` page is an earlier UI kept in the tree. Its copy was not reviewed for this document.
-- `npm test` (8 Vitest tests against the live testnet) was not re-run while writing this document.
+- `npm test`: 28 of 28 Vitest tests passed on 2026-11-30 (4 files; several read the live testnet).
 
 ## What mainnet would need
 
