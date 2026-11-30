@@ -20,6 +20,7 @@
     "qorva:cli:build": "npm --prefix packages/qorva-cli run build"
   },
   "dependencies": {
+    "@noble/post-quantum": "^0.7.1",
     "@qorechain/evm": "^0.14.0",
     "@qorechain/pqc": "^0.2.3",
     "@qorechain/qoreseal": "^0.1.0",
