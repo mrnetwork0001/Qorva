@@ -91,6 +91,12 @@ export function WalletChip({ collapsed = false, compact = false }: { collapsed?:
 /** Review an unsigned transaction, then hand it to QoreX. A bottom sheet on phones, a dialog from 640px. */
 type SignStep = "review" | "signing" | "done" | "refused";
 
+/** QoreX's refusal for a message type it cannot display, e.g. "cannot show what /qorechain.rdk.v1.MsgPostRollupData does". */
+function unsupportedType(error: string): string | null {
+  const m = /cannot show what (\/[\w.]+) does/i.exec(error);
+  return m ? m[1] : null;
+}
+
 /**
  * The one review-and-sign sheet every on-chain action opens. Styled like the wallet picker: the user
  * sees what will be signed, hands it to QoreX, and gets the transaction hash back.
@@ -250,11 +256,21 @@ export function ConfirmTx({
           </dl>
           )}
 
-          {error && (
+          {error && unsupportedType(error) ? (
+            <div className="mt-4 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px] leading-relaxed text-fg-muted">
+              <p className="font-medium text-fg">QoreX can&apos;t sign this message type yet</p>
+              <p className="mt-1.5">
+                QoreX only signs messages it can show you, and this build cannot display{" "}
+                <code className="font-mono text-[12px] text-fg">{unsupportedType(error)}</code>. Nothing was signed or sent.
+                QoreChain plans a QoreX release that signs any QoreChain message; until then this action can&apos;t be signed from a
+                browser.
+              </p>
+            </div>
+          ) : error ? (
             <p className="mt-4 rounded-xl border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] leading-relaxed text-bad">
               {error}
             </p>
-          )}
+          ) : null}
 
           {/* action */}
           {!result && w.network === "mainnet" ? (
@@ -292,6 +308,10 @@ export function ConfirmTx({
                 </button>
               </div>
             </div>
+          ) : error && unsupportedType(error) ? (
+            <button onClick={onClose} className="mt-6 flex h-14 w-full items-center justify-center rounded-full border border-line-strong text-[15px] text-fg transition-colors hover:border-line-bold hover:bg-surface">
+              Close
+            </button>
           ) : (
             <>
               <button
