@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { A, C, Callout, DocArticle, H2, OL, P, Places, UL } from "../../components/docs/prose";
 import { DOC_ORDER } from "../../components/docs/nav";
 
@@ -47,6 +48,21 @@ export default function DocsHome() {
           <strong>Rollup CI</strong> - fail a build the moment a settled root stops reproducing.
         </li>
       </UL>
+
+      <figure className="hx-fig relative mt-8 overflow-hidden bg-paper-2">
+        <div className="relative aspect-[3/1] w-full">
+          <Image
+            src="/images/featured.webp"
+            alt="Inbox routes on a drafting grid meet at a green anchored state root, beside a lattice cube and a settlement receipt"
+            fill
+            sizes="(max-width: 900px) 100vw, 780px"
+            className="object-cover object-right"
+          />
+        </div>
+        <figcaption className="border-t border-line px-4 py-2.5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-faint">
+          Fig. 00 · inbox entries route into a batch; its state root is anchored with ML-DSA-87 and proven by a receipt
+        </figcaption>
+      </figure>
 
       <H2 id="where">Where everything lives</H2>
       <P>Every route and deep link below exists in this app. The console views read their state from the query string.</P>

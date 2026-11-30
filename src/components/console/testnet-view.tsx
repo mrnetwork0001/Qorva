@@ -1,5 +1,6 @@
 "use client";
 
+import { HeroBand } from "../hero-band";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import {
@@ -119,6 +120,7 @@ export function TestnetView({ onReplay }: { onReplay: (rollupId: string) => void
 
   return (
     <div className="space-y-6">
+      <HeroBand src="/images/testnet.webp" imageClassName="object-center">
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <Kicker index="04">Testnet rollup</Kicker>
@@ -154,6 +156,7 @@ export function TestnetView({ onReplay }: { onReplay: (rollupId: string) => void
           </div>
         </div>
       </div>
+      </HeroBand>
 
       {error && <div className="rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad">{error}</div>}
       {s?.error && <div className="rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad">Testnet read failed: {s.error}</div>}

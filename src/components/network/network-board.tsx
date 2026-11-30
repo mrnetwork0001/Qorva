@@ -1,5 +1,6 @@
 "use client";
 
+import { HeroBand } from "../hero-band";
 import React, { useMemo, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { Button, Headline, Kicker, Pill, cx } from "../ui";
@@ -62,6 +63,7 @@ export function NetworkBoard() {
 
   return (
     <div className="mx-auto max-w-page px-6 pb-12 pt-14">
+      <HeroBand src="/images/network.webp" imageClassName="object-bottom">
       <Kicker index="N">Network health</Kicker>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
         <Headline
@@ -89,6 +91,8 @@ export function NetworkBoard() {
         fraud proofs, and compares every state root with the one the sequencer settled. It also rebuilds and verifies the
         latest batch&apos;s post-quantum settlement receipt. Rollups on a custom VM are listed but cannot be replayed.
       </p>
+
+      </HeroBand>
 
       <div className="mt-10">
         <TotalsStrip board={board} />

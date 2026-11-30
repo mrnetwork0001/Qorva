@@ -1,5 +1,6 @@
 "use client";
 
+import { HeroBand } from "../hero-band";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
 import { ArrowUpRight, Download, FileCheck2, GitFork, RefreshCw } from "lucide-react";
@@ -80,6 +81,7 @@ export function ReceiptView({ rollupId, batchIndex }: { rollupId?: string; batch
 
   return (
     <div className="mx-auto max-w-page px-6 pb-24 pt-14">
+      <HeroBand src="/images/receipt.webp">
       <Kicker index="R">Settlement receipt</Kicker>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-6">
         <h1 className="display-l">
@@ -106,6 +108,8 @@ export function ReceiptView({ rollupId, batchIndex }: { rollupId?: string; batch
         signature. Anyone can check it: every field is re-read from live chain state, and the signer&apos;s key comes from
         the chain, not from the receipt.
       </p>
+
+      </HeroBand>
 
       {res && !res.ok && (
         <div className="mt-8 rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad">{res.error}</div>
