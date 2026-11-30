@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "next dev -p 3098 -H 127.0.0.1",
     "build": "next build",
-    "start": "next start -p 3098",
+    "start": "next start -p 3098 -H 127.0.0.1",
     "test": "vitest run",
     "contracts:compile": "tsx scripts/compile-and-verify-contracts.ts",
     "qorva:cli": "tsx scripts/sentinel-cli.ts",
