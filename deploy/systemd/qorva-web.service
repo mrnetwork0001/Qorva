@@ -1,0 +1,50 @@
+# Qorva web app (Next.js), non-Docker install. Listens on 127.0.0.1:3098 only;
+# Caddy on the same host is the public entry point.
+#
+#   sudo cp deploy/systemd/qorva-web.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now qorva-web
+#   journalctl -u qorva-web -f
+
+[Unit]
+Description=Qorva web (Next.js) on 127.0.0.1:3098
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=qorva
+Group=qorva
+WorkingDirectory=/opt/qorva
+EnvironmentFile=/opt/qorva/.env.production
+Environment=NODE_ENV=production
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node /opt/qorva/node_modules/next/dist/bin/next start -p 3098 -H 127.0.0.1
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+
+# Hardening: read-only system and app tree; writable data dir and Next cache only.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/opt/qorva/.qorva
+ReadWritePaths=-/opt/qorva/.next/cache
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

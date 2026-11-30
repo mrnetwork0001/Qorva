@@ -1,0 +1,77 @@
+# Qorva on a VPS with Docker Compose.
+#
+# Run from the repository root (paths below are relative to this file's directory, deploy/):
+#   docker compose --env-file .env.production -f deploy/docker-compose.yml up -d --build
+#   docker compose --env-file .env.production -f deploy/docker-compose.yml --profile bounty up -d   # + bounty hunter
+#
+# --env-file feeds the build args (NEXT_PUBLIC_*); env_file feeds the containers.
+# All three services share one data volume mounted at /app/.qorva (health board, alert store,
+# hunter state), so the web app shows what the workers write.
+
+name: qorva
+
+x-app: &app
+  image: qorva:latest
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile
+    args:
+      NEXT_PUBLIC_QORVA_URL: ${NEXT_PUBLIC_QORVA_URL:-}
+      NEXT_PUBLIC_TELEGRAM_BOT: ${NEXT_PUBLIC_TELEGRAM_BOT:-}
+  env_file:
+    - path: ../.env.production
+      required: true
+  environment:
+    NODE_ENV: production
+    # Inside the containers the hunter's state lives in the shared volume (the systemd
+    # route uses /var/lib/qorva-hunter instead); /bounties reads it from here.
+    HUNTER_DATA_DIR: /app/.qorva/hunter
+  volumes:
+    - ${QORVA_DATA_PATH:-../.qorva}:/app/.qorva
+  restart: unless-stopped
+  init: true
+  security_opt:
+    - no-new-privileges:true
+  cap_drop:
+    - ALL
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "5"
+
+services:
+  web:
+    <<: *app
+    # Published on loopback only: the reverse proxy (Caddy on the host) is the only way in.
+    ports:
+      - "127.0.0.1:${QORVA_WEB_PORT:-3098}:3098"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3098/api/alerts?limit=1').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  alerts:
+    <<: *app
+    command: ["node_modules/.bin/tsx", "workers/alerts.mts"]
+    stop_grace_period: 20s
+    depends_on:
+      web:
+        condition: service_started
+
+  # Opt-in: docker compose ... --profile bounty up -d
+  # It stays in dry-run unless its own env file enables live mode with its own key
+  # (see workers/bounty-hunter.mts). That key belongs in /etc/qorva/hunter.env (the same file
+  # deploy/systemd/qorva-bounty-hunter.service uses), never in .env.production.
+  bounty-hunter:
+    <<: *app
+    profiles: ["bounty"]
+    command: ["node_modules/.bin/tsx", "workers/bounty-hunter.mts"]
+    env_file:
+      - path: ../.env.production
+        required: true
+      - path: /etc/qorva/hunter.env
+        required: false
+    stop_grace_period: 30s

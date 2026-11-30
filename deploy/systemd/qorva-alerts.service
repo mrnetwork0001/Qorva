@@ -1,0 +1,49 @@
+# Qorva alerts worker, non-Docker install. Reads public testnet state, delivers to
+# Telegram (if TELEGRAM_BOT_TOKEN is set) and to signed webhooks. Holds no chain keys.
+#
+#   sudo cp deploy/systemd/qorva-alerts.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now qorva-alerts
+#   journalctl -u qorva-alerts -f
+
+[Unit]
+Description=Qorva alerts worker (Telegram + webhooks)
+After=network-online.target qorva-web.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=qorva
+Group=qorva
+WorkingDirectory=/opt/qorva
+EnvironmentFile=/opt/qorva/.env.production
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node /opt/qorva/node_modules/tsx/dist/cli.mjs workers/alerts.mts
+Restart=always
+RestartSec=10
+# SIGTERM: the worker finishes its current save and exits.
+KillSignal=SIGTERM
+TimeoutStopSec=30
+
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+ReadWritePaths=/opt/qorva/.qorva
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

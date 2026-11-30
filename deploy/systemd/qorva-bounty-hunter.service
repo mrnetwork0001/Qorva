@@ -1,0 +1,73 @@
+# Qorva bounty hunter: watches every qledger-v1 rollup on QoreChain testnet and
+# challenges a batch whose settled root does not reproduce (see workers/bounty-hunter.mts).
+#
+# Install (as root):
+#   useradd --system --home /opt/qorva --shell /usr/sbin/nologin qorva   # once
+#   install -d -o qorva -g qorva -m 0700 /var/lib/qorva-hunter
+#   install -d -m 0750 /etc/qorva
+#   install -m 0600 /dev/null /etc/qorva/hunter.env && $EDITOR /etc/qorva/hunter.env
+#   cp deploy/systemd/qorva-bounty-hunter.service /etc/systemd/system/
+#   systemctl daemon-reload && systemctl enable --now qorva-bounty-hunter
+#   journalctl -u qorva-bounty-hunter -f        # one JSON line per decision
+#
+# /etc/qorva/hunter.env: dry-run unless BOTH of the first two are set.
+#   HUNTER_LIVE=1
+#   QORVA_HUNTER_MNEMONIC="<the hunter's OWN funded mnemonic; never the operator's or watcher's>"
+#   HUNTER_MAX_PER_HOUR=3
+#   HUNTER_MIN_BALANCE_QOR=2
+#   HUNTER_MIN_SECONDS_LEFT=30
+#   HUNTER_POLL_SEC=60
+#   # HUNTER_ROLLUPS=setoff-1,vigil-pay-1   HUNTER_EXCLUDE=qorva-l2
+#
+# The Qorva web app shows this hunter's status on /bounties when it can read the same
+# data dir: set HUNTER_DATA_DIR=/var/lib/qorva-hunter for the web service too.
+
+[Unit]
+Description=Qorva bounty hunter (QoreChain testnet fraud-proof watchtower)
+Documentation=file:///opt/qorva/workers/bounty-hunter.mts
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=5
+
+[Service]
+Type=simple
+User=qorva
+Group=qorva
+WorkingDirectory=/opt/qorva
+Environment=NODE_ENV=production
+Environment=HUNTER_DATA_DIR=/var/lib/qorva-hunter
+EnvironmentFile=-/etc/qorva/hunter.env
+# Runs from a checkout with `npm ci` done (tsx is a devDependency). No npm wrapper: it would
+# want a writable $HOME.
+ExecStart=/usr/bin/node /opt/qorva/node_modules/tsx/dist/cli.mjs workers/bounty-hunter.mts
+# Configuration errors exit with status 2: do not restart into the same mistake.
+RestartPreventExitStatus=2
+Restart=on-failure
+RestartSec=30
+# SIGTERM stops at once unless a challenge is being broadcast; then it exits as soon
+# as the outcome is saved. A kill mid-broadcast is still safe: the attempt was written
+# first and is reconciled from chain, never re-sent.
+KillSignal=SIGTERM
+TimeoutStopSec=90
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=qorva-bounty-hunter
+
+# Hardening
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ReadWritePaths=/var/lib/qorva-hunter
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=yes
+LockPersonality=yes
+MemoryMax=2G
+
+[Install]
+WantedBy=multi-user.target

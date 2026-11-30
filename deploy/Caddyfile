@@ -1,0 +1,52 @@
+# Caddy (on the VPS host) in front of Qorva. Caddy obtains and renews the TLS certificate.
+#
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile
+#   sudo systemctl edit caddy     # add: [Service]  Environment=QORVA_DOMAIN=qorva.example.com
+#   sudo caddy validate --config /etc/caddy/Caddyfile && sudo systemctl reload caddy
+#
+# Or replace {$QORVA_DOMAIN} below with the domain itself.
+
+{
+	# Contact for the ACME account (Let's Encrypt expiry notices). Optional.
+	# email ops@example.com
+}
+
+{$QORVA_DOMAIN:qorva.example.com} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+		-X-Powered-By
+	}
+
+	# The testnet control API signs transactions with the operator key. It already refuses
+	# non-localhost hosts; refuse it here too so it never reaches the app from the internet.
+	@testnet_write {
+		path /api/testnet /api/testnet/*
+		not method GET HEAD
+	}
+	respond @testnet_write "Not available on this deployment." 403
+
+	# Small request bodies everywhere (the subscribe API accepts 4 KiB).
+	request_body {
+		max_size 1MB
+	}
+
+	# Caddy replaces any client-sent X-Forwarded-For with the real client address
+	# (no trusted_proxies configured), which the subscribe API's rate limit relies on.
+	# It passes the Host header through, which the same-origin checks rely on.
+	reverse_proxy 127.0.0.1:3098
+
+	log {
+		output file /var/log/caddy/qorva-access.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
