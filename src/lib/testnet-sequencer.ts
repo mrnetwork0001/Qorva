@@ -73,6 +73,8 @@ export const CHAIN_ID = REPLAY_CHAIN_ID;
 export const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
 const STATE_DIR = path.join(process.cwd(), ".qorva");
 const stateFile = (rollupId: string) => path.join(STATE_DIR, `testnet-${rollupId}.json`);
+/** The same state with every secret removed (npm run qorva:public-state); what a public deployment ships. */
+const publicStateFile = (rollupId: string) => path.join(STATE_DIR, `testnet-${rollupId}.public.json`);
 
 export type TestnetAction =
   | "setup"
@@ -114,7 +116,9 @@ export interface TxRecord {
 
 interface L2Key {
   label: string;
-  seedHex: string;
+  /** Secret. Absent in the public copy of the state, which carries accountIdHex instead. */
+  seedHex?: string;
+  accountIdHex?: string;
 }
 
 interface PendingTx {
@@ -188,6 +192,9 @@ interface KemState {
   operatorSeedHex?: string;
   /** 64-byte ML-KEM-1024 seed of the watcher account (a second recipient). */
   watcherSeedHex?: string;
+  /** Public fingerprints, kept in the public copy of the state in place of the seeds. */
+  operatorFingerprint?: string;
+  watcherFingerprint?: string;
   posts: SealedPost[];
 }
 
@@ -202,6 +209,8 @@ interface State {
   kem?: KemState;
   /** Steps the one-command runbook (scripts/testnet-demo.mts) has completed. */
   demo?: Record<string, { at: string; note?: string }>;
+  /** Set when this is the public copy (no seeds): a deployed site shows it but never writes it. */
+  publicCopy?: boolean;
 }
 
 function rollupIdFromEnv() {
@@ -211,6 +220,7 @@ function rollupIdFromEnv() {
 function loadState(): State {
   const rollupId = rollupIdFromEnv();
   if (existsSync(stateFile(rollupId))) return JSON.parse(readFileSync(stateFile(rollupId), "utf8")) as State;
+  if (existsSync(publicStateFile(rollupId))) return { ...(JSON.parse(readFileSync(publicStateFile(rollupId), "utf8")) as State), publicCopy: true };
   // Two L2 accounts with fresh ML-DSA-44 seeds. Testnet only; kept in .qorva/ (git-ignored).
   const fresh: State = {
     rollupId,
@@ -227,6 +237,7 @@ function loadState(): State {
 }
 
 function saveState(s: State) {
+  if (s.publicCopy) return; // the public copy is read-only
   mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
   writeFileSync(stateFile(s.rollupId), JSON.stringify(s, null, 2), { mode: 0o600 });
 }
@@ -345,7 +356,14 @@ function record(s: State, action: string, label: string, res: Deliver, detail?: 
 function keyOf(s: State, label: string) {
   const k = s.l2.find((x) => x.label === label);
   if (!k) throw new Error(`Unknown L2 account ${label}.`);
+  if (!k.seedHex) throw new Error("This deployment holds only the public copy of the rollup state; it cannot sign.");
   return qledgerKeypairFromSeed(k.seedHex);
+}
+
+/** An L2 account's id, from its seed or, in the public copy, as stored. */
+function accountIdOf(k: L2Key): string {
+  if (k.seedHex) return bytesToHex(qledgerKeypairFromSeed(k.seedHex).accountId);
+  return normHex(k.accountIdHex ?? "");
 }
 
 const norm = (h: string) => h.replace(/^0x/, "").toLowerCase();
@@ -399,17 +417,19 @@ function ensureKem(s: State): Required<Pick<KemState, "operatorSeedHex" | "watch
 
 const kemFingerprintHex = (pk: Uint8Array | string) => bytesToHex(kemKeyFingerprint(pk));
 
-async function kemStatusFor(address: string | null | undefined, seedHex: string | undefined) {
+async function kemStatusFor(address: string | null | undefined, seedHex: string | undefined, publicFingerprint?: string) {
   if (!address) return null;
   const local = seedHex ? kemKeypairFromSeed(seedHex).publicKey : null;
+  const localFingerprint = local ? kemFingerprintHex(local) : (publicFingerprint ?? null);
   const onChain = await rest.getKemKey(address).catch(() => undefined);
+  const chainFingerprint = onChain ? kemFingerprintHex(onChain.publicKey) : null;
   return {
     address,
-    localFingerprint: local ? kemFingerprintHex(local) : null,
-    chainFingerprint: onChain ? kemFingerprintHex(onChain.publicKey) : null,
+    localFingerprint,
+    chainFingerprint,
     algorithm: onChain?.algorithmName ?? null,
     registeredHeight: onChain?.registeredHeight ?? null,
-    registered: Boolean(onChain && local && normHex(onChain.publicKey) === bytesToHex(local)),
+    registered: Boolean(localFingerprint && chainFingerprint && localFingerprint === chainFingerprint),
   };
 }
 
@@ -560,8 +580,8 @@ export async function getTestnetStatus(): Promise<TestnetStatus> {
       };
     }
 
-    out.drills.kem.operator = await kemStatusFor(address ?? s.addresses?.operator, s.kem?.operatorSeedHex);
-    out.drills.kem.watcher = await kemStatusFor(watcher ?? s.addresses?.watcher, s.kem?.watcherSeedHex);
+    out.drills.kem.operator = await kemStatusFor(address ?? s.addresses?.operator, s.kem?.operatorSeedHex, s.kem?.operatorFingerprint);
+    out.drills.kem.watcher = await kemStatusFor(watcher ?? s.addresses?.watcher, s.kem?.watcherSeedHex, s.kem?.watcherFingerprint);
 
     if (rollup) {
       const [batches, inbox, bond] = await Promise.all([
@@ -609,8 +629,7 @@ export async function getTestnetStatus(): Promise<TestnetStatus> {
 
     const fork = rollup ? getFork(s.rollupId) : null;
     out.l2 = s.l2.map((k) => {
-      const { accountId } = qledgerKeypairFromSeed(k.seedHex);
-      const id = bytesToHex(accountId);
+      const id = accountIdOf(k);
       const a = fork?.ledger.accounts().find((x) => bytesToHex(x.id) === id);
       return {
         label: k.label,
@@ -637,8 +656,8 @@ export async function refreshLedger() {
   const { ledger, replayed } = await replayOwnLedger(s.rollupId);
   // Pending txs at or below the ledger nonce are settled.
   s.pending = s.pending.filter((p) => {
-    const { accountId } = keyOf(s, p.accountLabel);
-    const a = ledger.accounts().find((x) => bytesToHex(x.id) === bytesToHex(accountId));
+    const k = s.l2.find((x) => x.label === p.accountLabel);
+    const a = k && ledger.accounts().find((x) => bytesToHex(x.id) === accountIdOf(k));
     return p.nonce >= Number(a?.nonce ?? 0n);
   });
   saveState(s);
@@ -653,7 +672,7 @@ export function readStateSummary() {
   return {
     rollupId: s.rollupId,
     stateFile: stateFile(s.rollupId),
-    l2: s.l2.map((k) => ({ label: k.label, accountIdHex: `0x${bytesToHex(qledgerKeypairFromSeed(k.seedHex).accountId)}` })),
+    l2: s.l2.map((k) => ({ label: k.label, accountIdHex: `0x${accountIdOf(k)}` })),
     pending: s.pending,
     withdrawals: s.withdrawals,
     log: s.log,
@@ -662,8 +681,8 @@ export function readStateSummary() {
     kem: {
       hasOperatorSeed: Boolean(s.kem?.operatorSeedHex),
       hasWatcherSeed: Boolean(s.kem?.watcherSeedHex),
-      operatorFingerprint: s.kem?.operatorSeedHex ? kemFingerprintHex(kemKeypairFromSeed(s.kem.operatorSeedHex).publicKey) : null,
-      watcherFingerprint: s.kem?.watcherSeedHex ? kemFingerprintHex(kemKeypairFromSeed(s.kem.watcherSeedHex).publicKey) : null,
+      operatorFingerprint: s.kem?.operatorSeedHex ? kemFingerprintHex(kemKeypairFromSeed(s.kem.operatorSeedHex).publicKey) : (s.kem?.operatorFingerprint ?? null),
+      watcherFingerprint: s.kem?.watcherSeedHex ? kemFingerprintHex(kemKeypairFromSeed(s.kem.watcherSeedHex).publicKey) : (s.kem?.watcherFingerprint ?? null),
       posts: s.kem?.posts ?? [],
     },
     demo: s.demo ?? {},
@@ -1314,4 +1333,33 @@ export function runAction(input: ActionInput): Promise<ActionOutcome> {
     }
     throw new Error(`Unknown action ${String(input.action)}.`);
   });
+}
+
+/**
+ * Write the public copy of the state: every seed replaced by the public value derived from it.
+ * This is the only state file a public deployment should hold (npm run qorva:public-state).
+ */
+export function writePublicState(): { file: string; removed: string[] } {
+  const s = loadState();
+  if (s.publicCopy) throw new Error("Only the public copy is present; run this where the full state lives.");
+  const removed: string[] = [];
+  const pub: State = {
+    ...s,
+    l2: s.l2.map((k) => {
+      if (k.seedHex) removed.push(`l2.${k.label}.seedHex`);
+      return { label: k.label, accountIdHex: `0x${accountIdOf(k)}` };
+    }),
+    kem: s.kem && {
+      posts: s.kem.posts,
+      operatorFingerprint: s.kem.operatorSeedHex ? kemFingerprintHex(kemKeypairFromSeed(s.kem.operatorSeedHex).publicKey) : s.kem.operatorFingerprint,
+      watcherFingerprint: s.kem.watcherSeedHex ? kemFingerprintHex(kemKeypairFromSeed(s.kem.watcherSeedHex).publicKey) : s.kem.watcherFingerprint,
+    },
+  };
+  if (s.kem?.operatorSeedHex) removed.push("kem.operatorSeedHex");
+  if (s.kem?.watcherSeedHex) removed.push("kem.watcherSeedHex");
+  const text = JSON.stringify(pub, null, 2);
+  if (/seedHex|mnemonic|privateKey/i.test(text)) throw new Error("Refusing to write: secret-looking field left in the public copy.");
+  mkdirSync(STATE_DIR, { recursive: true, mode: 0o700 });
+  writeFileSync(publicStateFile(s.rollupId), text, { mode: 0o644 });
+  return { file: publicStateFile(s.rollupId), removed };
 }

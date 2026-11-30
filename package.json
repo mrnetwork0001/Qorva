@@ -21,7 +21,8 @@
     "qorva:fund-watcher": "tsx scripts/fund-watcher.mts",
     "qorva:alerts": "tsx workers/alerts.mts",
     "qorva:hunter": "tsx workers/bounty-hunter.mts",
-    "qorva:hunter:dry": "tsx workers/bounty-hunter.mts --once --dry-run"
+    "qorva:hunter:dry": "tsx workers/bounty-hunter.mts --once --dry-run",
+    "qorva:public-state": "tsx scripts/public-state.mts"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.7.1",
