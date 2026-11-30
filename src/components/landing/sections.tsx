@@ -14,11 +14,12 @@ import { fmt, useOverview } from "../use-network";
 
 const INDEX = [
   ["01", "The problem", "#problem"],
-  ["02", "How it works", "#how"],
-  ["03", "Watchtower", "#fleet"],
-  ["04", "Under the hood", "#stack"],
-  ["05", "Build on Qorva", "#build"],
-  ["06", "Honest by default", "#honest"],
+  ["02", "The toolkit", "#toolkit"],
+  ["03", "qorva-l2, live", "#how"],
+  ["04", "Watchtower", "#fleet"],
+  ["05", "Under the hood", "#stack"],
+  ["06", "Build on Qorva", "#build"],
+  ["07", "Honest by default", "#honest"],
 ];
 
 export function SectionIndex() {
@@ -26,8 +27,8 @@ export function SectionIndex() {
     <div className="mx-auto max-w-page px-6">
       <Reveal className="grid gap-8 border-t border-line py-10 md:grid-cols-12">
         <p className="body-l max-w-md md:col-span-5">
-          Rollups on QoreChain already settle with post-quantum anchors. Qorva runs that discipline end to end, from
-          the wallet key to the L1 receipt, and checks everyone else&apos;s anchors too.
+          Qorva is the developer toolkit for QoreChain rollups. Re-execute any rollup, check every post-quantum anchor,
+          claim what you are owed, and run your own rollup on the same rules: qorva-l2 is live on testnet.
         </p>
         <ol className="grid grid-cols-2 gap-x-8 gap-y-2.5 md:col-span-6 md:col-start-7 md:grid-cols-3">
           {INDEX.map(([n, l, href]) => (
@@ -139,40 +140,40 @@ const CHAPTERS: Chapter[] = [
     id: "chapter-1",
     mode: "L1 → L2 bridge",
     title: "Bridge",
-    you: "Deposit QOR on QoreChain to a 32-byte Qorva account, controlled by an ML-DSA-44 key derived in your browser.",
-    qorva: "Reads the deposit from the rollup inbox and credits the account in a 256-deep sparse Merkle tree.",
-    leaves: "Inbox entry · account witness",
-    status: { tone: "sim", label: "Local inbox", note: "Deposits are queued by the node; MsgDepositToRollup wiring is next." },
+    you: "Deposit QOR on QoreChain to a 32-byte qorva-l2 account, controlled by an ML-DSA-44 key.",
+    qorva: "The deposit lands in the rollup's L1 inbox (MsgDepositToRollup) and is credited when the next batch executes.",
+    leaves: "Inbox entry · L2 balance",
+    status: { tone: "ok", label: "On testnet", note: "qorva-l2 deposits at block 11,040,324 and 11,040,326." },
   },
   {
     n: "II",
     id: "chapter-2",
     mode: "Confidential orderflow",
     title: "Seal",
-    you: "Submit a transfer, an OTC fill or an agent instruction. Sign it with your L2 key.",
-    qorva: "Seals the intent to the sequencer with QoreSeal: ML-KEM-1024 + X25519 + AES-256-GCM. Only the sequencer can open it.",
-    leaves: "qoreseal: envelope · ML-DSA-44 signature",
-    status: { tone: "ok", label: "Real crypto", note: "FIPS 203 / 204 primitives from @qorechain/qoreseal and @qorechain/rdk." },
+    you: "Send an L2 transfer signed with your ML-DSA-44 key, or a message sealed to someone's ML-KEM-1024 key.",
+    qorva: "Posts the signed transfer to the inbox. Inbox messages are sealed in your browser and posted as envelopes only the recipient can open.",
+    leaves: "ML-DSA-44 signature · ML-KEM-1024 envelope",
+    status: { tone: "ok", label: "On testnet", note: "ML-DSA-44 transfer posted at block 11,040,329. Browser sealing is byte-identical to the SDK." },
   },
   {
     n: "III",
     id: "chapter-3",
     mode: "qledger-v1 execution",
     title: "Sequence",
-    you: "Nothing. Batches close on demand or on a schedule.",
-    qorva: "Executes the batch with qledger-v1, computes the state root, the SHAKE-256 withdrawals root and the inbox range hash.",
-    leaves: "Batch · state root · withdrawal proofs",
-    status: { tone: "ok", label: "Real execution", note: "executeQledger, the same verifier the chain uses for fraud proofs." },
+    you: "Nothing. Batches are planned from the L1 inbox.",
+    qorva: "Plans the batch with planQledgerBatch, re-executes it with qledger-v1, and refuses to submit unless its own earlier roots replay.",
+    leaves: "Batch · state root · withdrawals root",
+    status: { tone: "ok", label: "On testnet", note: "Batch 0: 5 inbox entries, replayed 1 of 1 with the inbox range verified." },
   },
   {
     n: "IV",
     id: "chapter-4",
     mode: "Post-quantum finality",
     title: "Anchor",
-    you: "Verify it yourself: every anchor ships its canonical sign bytes.",
-    qorva: "Signs the v2 anchor bytes with ML-DSA-87 (4,627-byte signature) and has QoreChain's EVM verify it through precompile 0x0A01.",
-    leaves: "Anchor · 0x0A01 verdict · PRISM epoch",
-    status: { tone: "sim", label: "Local sandbox", note: "Signature checked by 0x0A01 with eth_call; nothing is posted to x/rdk until qorva-l2 is funded." },
+    you: "Verify it yourself: rebuild the settlement receipt from chain state, no Qorva needed.",
+    qorva: "Submits the batch with its ML-DSA-87 anchor required; the chain anchors the state root in x/multilayer. After the 1-hour window, withdrawals are claimed with Merkle proofs.",
+    leaves: "Anchor · settlement receipt · withdrawal proofs",
+    status: { tone: "ok", label: "Verified on-chain", note: "Batch 0 anchored at block 11,040,338; its settlement receipt verifies on all 6 checks." },
   },
 ];
 
@@ -206,11 +207,11 @@ export function HowSection() {
   return (
     <section id="how" className="mx-auto max-w-page scroll-mt-20 px-6 pt-32">
       <SectionHeader
-        index="02"
-        label="How it works"
+        index="03"
+        label="qorva-l2, live"
         lead="Four chapters."
-        muted="One quantum-safe path from wallet to L1."
-        aside="The four steps a transaction takes in Qorva's own sequencer. Each one says what you do, what Qorva does, what it leaves behind, and whether that step runs on-chain or only in the local sandbox today."
+        muted="Each one a real testnet transaction."
+        aside="qorva-l2 is Qorva's own qledger-v1 rollup on QoreChain testnet. These are the four steps every transaction takes, what each leaves behind, and the block it happened in."
       />
       <div className="mt-14 border-t border-line">
         {CHAPTERS.map((c, i) => (
@@ -242,12 +243,75 @@ export function HowSection() {
           </Reveal>
         ))}
       </div>
+      <Reveal className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3 text-[13.5px]">
+        <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-faint">Check it yourself</span>
+        <Link href="/receipt/qorva-l2/0" className="u-link text-fg-muted">
+          Settlement receipt, batch 0
+        </Link>
+        <Link href="/console?view=replay&rollup=qorva-l2" className="u-link text-fg-muted">
+          Replay qorva-l2
+        </Link>
+        <a
+          href="https://dashboard.qorechain.io/explorer/tx/5FFEAC8521852639637212EFEF3CA704879C7A5522120C9F19E146FCA80CEEAD"
+          target="_blank"
+          rel="noreferrer"
+          className="u-link text-fg-muted"
+        >
+          Batch transaction on the explorer
+        </a>
+      </Reveal>
     </section>
   );
 }
 
 /* ------------------------------------------------------------------------ */
-/* 03 · Watchtower                                                          */
+/* 02 · Toolkit                                                             */
+/* ------------------------------------------------------------------------ */
+
+const TOOLS: { name: string; line: string; href: string; needs: "none" | "QoreX" }[] = [
+  { name: "Replay", line: "Re-execute any qledger-v1 rollup from its L1 inbox and compare every state root.", href: "/console?view=replay", needs: "none" },
+  { name: "Debugger", line: "Step through a settled batch one inbox entry at a time, with diffs and no-op reasons.", href: "/console?view=debugger", needs: "none" },
+  { name: "What-if", line: "Fork a rollup, add hypothetical entries, and see the exact root before anyone posts.", href: "/console?view=whatif", needs: "none" },
+  { name: "Settlement receipts", line: "Rebuild a post-quantum receipt from chain state; a tampered copy must fail.", href: "/receipt", needs: "none" },
+  { name: "Watchtower", line: "Two lanes, one verdict: the native receipt and the EVM precompile must agree.", href: "/console?view=watchtower", needs: "none" },
+  { name: "PQC hygiene", line: "Nine evidence-backed post-quantum checks per rollup, each re-runnable.", href: "/console?view=hygiene", needs: "none" },
+  { name: "Reliability", line: "Cadence, anchoring, finality and liveness, measured from the chain.", href: "/console?view=reliability", needs: "none" },
+  { name: "Network board", line: "Every rollup on QoreChain re-executed continuously, with README badges.", href: "/network", needs: "none" },
+  { name: "Rollup CI", line: "A CLI and GitHub Action that fail your build the moment a root diverges.", href: "/docs/rollup-ci", needs: "none" },
+  { name: "Exits", line: "Withdrawals owed to you on any rollup, claimed with a Merkle proof in one signature.", href: "/console?view=exits", needs: "QoreX" },
+  { name: "Inbox", line: "Messages sealed with ML-KEM-1024 in your browser; only the recipient can open them.", href: "/console?view=inbox", needs: "QoreX" },
+  { name: "My account", line: "Your address's ML-DSA-87 and ML-KEM-1024 status, and in-browser key registration.", href: "/console?view=account", needs: "QoreX" },
+];
+
+export function ToolkitSection() {
+  return (
+    <section id="toolkit" className="mx-auto max-w-page scroll-mt-20 px-6 pt-32">
+      <SectionHeader
+        index="02"
+        label="The toolkit"
+        lead="Twelve tools, one console."
+        muted="Most need no wallet at all."
+        aside="Everything that only reads the chain works for anyone, straight away. The three that change it are signed in your QoreX wallet with ML-DSA-87; Qorva never sees a key."
+      />
+      <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
+        {TOOLS.map((t, i) => (
+          <Reveal key={t.name} delay={(i % 3) * 60} className="bg-paper">
+            <Link href={t.href} className="group flex h-full flex-col bg-paper/90 p-6 transition-colors hover:bg-surface">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[16px] text-fg">{t.name}</span>
+                <Pill tone={t.needs === "QoreX" ? "sim" : "idle"}>{t.needs === "QoreX" ? "QoreX" : "no wallet"}</Pill>
+              </div>
+              <p className="mt-2.5 text-[13.5px] leading-relaxed text-fg-muted">{t.line}</p>
+            </Link>
+          </Reveal>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------------ */
+/* 04 · Watchtower                                                          */
 /* ------------------------------------------------------------------------ */
 
 export function FleetSection() {
@@ -256,7 +320,7 @@ export function FleetSection() {
   return (
     <section id="fleet" className="mx-auto max-w-page scroll-mt-20 px-6 pt-32">
       <SectionHeader
-        index="03"
+        index="04"
         label="Watchtower"
         lead={s ? `${s.total} rollups on QoreChain.` : "Every rollup on QoreChain."}
         muted="Qorva checks all of them."
@@ -335,7 +399,7 @@ export function StackSection() {
   return (
     <section id="stack" className="mx-auto max-w-page scroll-mt-20 px-6 pt-32">
       <SectionHeader
-        index="04"
+        index="05"
         label="Under the hood"
         lead="QoreChain's own primitives."
         muted="No wrapped crypto, no custom curves."
@@ -344,12 +408,12 @@ export function StackSection() {
       <div className="mt-14 grid gap-10 lg:grid-cols-12">
         <Reveal className="hx-fig bg-paper/80 p-5 backdrop-blur-sm lg:col-span-7">
           <div className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-faint">Fig. 03 · Architecture</div>
-          <Box title="Qorva console" sub="Next.js · React" items={["replay", "debugger", "watchtower", "receipts"]} />
-          <Wire label="JSON-RPC 2.0 · /api/appchain/rpc" />
+          <Box title="Qorva console + QoreX" sub="Next.js · React" items={["replay · debugger · what-if", "receipts · exits · inbox", "hygiene · reliability", "QoreX signs, ML-DSA-87"]} />
+          <Wire label="HTTP API · /api/* · CLI · GitHub Action" />
           <Box
-            title="Qorva sequencer node"
-            sub="qledger-v1 · based"
-            items={["ML-DSA-44 accounts", "256-depth SMT", "QoreSeal intents", "withdrawal proofs"]}
+            title="qorva-l2 sequencer"
+            sub="qledger-v1 · based · on testnet"
+            items={["planQledgerBatch", "ML-DSA-87 anchor required", "Replay-gated batches", "withdrawal proofs"]}
             accent
           />
           <Wire label="x/rdk · x/multilayer · eth_call" />
@@ -363,6 +427,10 @@ export function StackSection() {
             {
               t: "Two lanes, one verdict",
               b: "An anchor counts as verified only when the native receipt check and the EVM precompile agree. If they disagree, that is an incident.",
+            },
+            {
+              t: "Your wallet signs, not Qorva",
+              b: "Exits, the inbox and key registration are built unsigned on the server and signed in QoreX with the hybrid secp256k1 + ML-DSA-87 signature. ML-KEM keys are made in your browser.",
             },
             {
               t: "Contract, not a mock",
@@ -388,46 +456,45 @@ export function StackSection() {
 /* 05 · Build                                                               */
 /* ------------------------------------------------------------------------ */
 
-const METHODS: [string, string][] = [
-  ["qorva_getChainState", "State root, accounts, mempool, batches"],
-  ["qorva_createAccount", "New ML-DSA-44 L2 account"],
-  ["qorva_sendTransaction", "Signed transfer, optionally QoreSeal-sealed"],
-  ["qorva_initiateWithdrawal", "L2 → L1 withdrawal with Merkle proof"],
-  ["qorva_produceAnchoredBatch", "Execute, anchor, verify on 0x0A01"],
-  ["qorva_getMerkleWitness", "256-depth account inclusion proof"],
-  ["qorva_deployDapp", "Register an app account with liquidity"],
+const ENDPOINTS: [string, string][] = [
+  ["GET /api/replay?rollup=", "Stream a replay, one batch per line"],
+  ["GET /api/receipt?rollup=&batch=", "Build and verify a settlement receipt"],
+  ["GET /api/debug?rollup=&batch=", "Step-by-step batch execution"],
+  ["POST /api/whatif", "Run a hypothetical scenario on a fork"],
+  ["GET /api/health-board", "Every rollup, re-executed"],
+  ["GET /api/pqc-hygiene · /api/reliability", "Scores with their evidence"],
+  ["GET /api/exits?address=", "Withdrawals owed to an address"],
+  ["GET /badge/<rollup>.svg", "Live README badge"],
 ];
 
 export function BuildSection() {
-  const code = `curl -s localhost:3098/api/appchain/rpc \\
-  -H 'content-type: application/json' \\
-  -d '{
-    "jsonrpc": "2.0", "id": 1,
-    "method": "qorva_produceAnchoredBatch"
-  }' | jq '.result.batch.pqcAnchor'
+  const code = `# .github/workflows/qorva-replay.yml
+on: [push]
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: <owner>/qorva/packages/qorva-cli/action@main
+        with:
+          rollup-id: my-rollup
 
-{
-  "algorithm": "ML-DSA-87 (FIPS-204 Level 5)",
-  "signatureBytes": 4627,
-  "localVerified": true,
-  "onChain0x0A01Verified": true,
-  "onChainStatus": "verified",
-  "prismEpoch": 1
-}`;
+# README
+[![qorva replay](https://<qorva-host>/badge/my-rollup.svg)](https://<qorva-host>/network)`;
   return (
     <section id="build" className="mx-auto max-w-page scroll-mt-20 px-6 pt-32">
       <SectionHeader
-        index="05"
+        index="06"
         label="Build on Qorva"
-        lead="One JSON-RPC endpoint."
-        muted="Post-quantum by construction."
-        aside="A local qledger-v1 sandbox: post signed transfers and get back executed batches with ML-DSA-87 anchors you can check, without spending testnet QOR. It does not post to x/rdk."
+        lead="Put Qorva in your CI."
+        muted="And its proof in your README."
+        aside="The qorva CLI replays your rollup on every push and fails the build the moment a settled root stops reproducing. Every tool in the console is also an HTTP endpoint."
       />
       <div className="mt-14 grid gap-6 lg:grid-cols-12">
         <Reveal className="hx-fig overflow-hidden bg-[#070707] lg:col-span-7">
           <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-faint">Fig. 04 · JSON-RPC</span>
-            <Pill tone="idle">sample output</Pill>
+            <span className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-faint">Fig. 04 · Rollup CI</span>
+            <Pill tone="idle">exit 1 on divergence</Pill>
           </div>
           <pre className="overflow-x-auto p-5 font-mono text-[12.5px] leading-[1.7] text-fg-muted">
             <code>{code}</code>
@@ -435,15 +502,15 @@ export function BuildSection() {
         </Reveal>
         <Reveal delay={90} className="lg:col-span-5">
           <ul className="border-t border-line">
-            {METHODS.map(([m, d]) => (
-              <li key={m} className="flex items-baseline justify-between gap-4 border-b border-line py-3">
-                <span className="font-mono text-[12.5px] text-fg">{m}</span>
-                <span className="text-right text-[13px] text-fg-faint">{d}</span>
+            {ENDPOINTS.map(([m, d]) => (
+              <li key={m} className="flex flex-col gap-0.5 border-b border-line py-3 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
+                <span className="font-mono text-[12px] text-fg">{m}</span>
+                <span className="text-[13px] text-fg-faint sm:text-right">{d}</span>
               </li>
             ))}
           </ul>
-          <Link href="/console?view=sequencer" className="u-link mt-5 inline-flex items-center gap-1.5 text-[13.5px] text-fg-muted">
-            Try it in the console <ArrowUpRight className="h-3.5 w-3.5" />
+          <Link href="/docs/api" className="u-link mt-5 inline-flex items-center gap-1.5 text-[13.5px] text-fg-muted">
+            Full API reference <ArrowUpRight className="h-3.5 w-3.5" />
           </Link>
         </Reveal>
       </div>
@@ -459,7 +526,7 @@ export function HonestSection() {
   return (
     <section id="honest" className="mx-auto max-w-page scroll-mt-20 px-6 pt-32">
       <SectionHeader
-        index="06"
+        index="07"
         label="Honest by default"
         lead="If it wasn't checked on-chain,"
         muted="the screen says so."
