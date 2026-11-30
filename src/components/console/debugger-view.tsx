@@ -1,5 +1,6 @@
 "use client";
 
+import { Select, plural } from "../select";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play, SkipBack, SkipForward } from "lucide-react";
 import type { BatchSummary, DebugResult, DebugStep, DiffRow } from "../../lib/batch-debugger";
@@ -214,33 +215,37 @@ function DebuggerHeader({
               <label className="kicker" htmlFor="dbg-rollup">
                 Rollup
               </label>
-              <select id="dbg-rollup" value={rollupId} onChange={(e) => onRollup(e.target.value)} className={cx(selectCls, "mt-2")}>
-                {!rollups.length && <option value={rollupId}>{rollupId || "Loading rollups…"}</option>}
-                {rollups.map((r) => (
-                  <option key={r.id} value={r.id}>
-                    {r.id} · {r.batchCount}
-                  </option>
-                ))}
-              </select>
+              <div className="mt-2">
+                <Select
+                  id="dbg-rollup"
+                  value={rollupId}
+                  onChange={onRollup}
+                  placeholder={rollupId || "Loading rollups…"}
+                  options={
+                    rollups.length
+                      ? rollups.map((r) => ({ value: r.id, label: r.id, hint: plural(r.batchCount, "batch", "batches") }))
+                      : rollupId
+                        ? [{ value: rollupId, label: rollupId }]
+                        : []
+                  }
+                />
+              </div>
             </div>
             <div>
               <label className="kicker" htmlFor="dbg-batch">
                 Batch
               </label>
-              <select
-                id="dbg-batch"
-                value={batch ?? ""}
-                onChange={(e) => onBatch(Number(e.target.value))}
-                disabled={!batches?.length}
-                className={cx(selectCls, "mt-2")}
-              >
-                {!batches && <option value={batch ?? ""}>{batch !== null ? `#${batch}` : "Loading…"}</option>}
-                {[...(batches ?? [])].reverse().map((b) => (
-                  <option key={b.batchIndex} value={b.batchIndex}>
-                    #{b.batchIndex} · {b.entries} {b.entries === 1 ? "entry" : "entries"}
-                  </option>
-                ))}
-              </select>
+              <div className="mt-2">
+                <Select
+                  id="dbg-batch"
+                  value={batch === null ? "" : String(batch)}
+                  onChange={(v) => onBatch(Number(v))}
+                  disabled={!batches?.length}
+                  placeholder={batch !== null ? `#${batch}` : "Loading…"}
+                  searchable
+                  options={[...(batches ?? [])].reverse().map((b) => ({ value: String(b.batchIndex), label: `#${b.batchIndex}`, hint: plural(b.entries, "entry", "entries") }))}
+                />
+              </div>
             </div>
           </div>
           <p className="mt-3 text-[12px] leading-relaxed text-fg-faint">

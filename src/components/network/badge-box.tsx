@@ -1,5 +1,6 @@
 "use client";
 
+import { Select, plural } from "../select";
 import React, { useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { cx } from "../ui";
@@ -53,20 +54,12 @@ export function BadgeBox({
           <h3 className="text-[14px] font-medium text-fg">Add the badge to your README</h3>
         </div>
         {rollupIds.length > 0 && (
-          <label className="flex items-center gap-2 font-mono text-[11px] text-fg-faint">
+          <div className="flex items-center gap-2 font-mono text-[11px] text-fg-faint">
             rollup
-            <select
-              value={id}
-              onChange={(e) => onSelect(e.target.value)}
-              className="rounded-md border border-line-strong bg-paper px-2 py-1 font-mono text-[12px] text-fg outline-none focus:border-line-bold"
-            >
-              {rollupIds.map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                </option>
-              ))}
-            </select>
-          </label>
+            <div className="w-[220px]">
+              <Select size="sm" aria-label="Rollup for the badge" value={id} onChange={onSelect} options={rollupIds.map((r) => ({ value: r, label: r }))} />
+            </div>
+          </div>
         )}
       </header>
       <div className="grid gap-6 p-5 lg:grid-cols-12">

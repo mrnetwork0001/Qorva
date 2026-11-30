@@ -1,5 +1,6 @@
 "use client";
 
+import { Select, plural } from "../select";
 import React, { useCallback, useEffect, useState } from "react";
 import { Lock, Send, Layers } from "lucide-react";
 import type {
@@ -175,20 +176,19 @@ export function SequencerView() {
               ["From", from, setFrom],
               ["To", to, setTo],
             ].map(([l, v, set]) => (
-              <label key={l as string} className="block">
+              <div key={l as string} className="block">
                 <span className="kicker">{l as string}</span>
-                <select
-                  value={v as string}
-                  onChange={(e) => (set as (x: string) => void)(e.target.value)}
-                  className="mt-1.5 h-10 w-full rounded-md border border-line-strong bg-paper px-3 text-[13px] text-fg outline-none focus:border-line-bold"
-                >
-                  {state?.accounts.map((a) => (
-                    <option key={a.accountIdHex} value={a.accountIdHex}>
-                      {a.label} · {a.balanceQor} QOR
-                    </option>
-                  ))}
-                </select>
-              </label>
+                <div className="mt-1.5">
+                  <Select
+                    aria-label={l as string}
+                    mono={false}
+                    value={v as string}
+                    onChange={set as (x: string) => void}
+                    placeholder="Loading accounts…"
+                    options={(state?.accounts ?? []).map((a) => ({ value: a.accountIdHex, label: a.label, hint: `${a.balanceQor} QOR` }))}
+                  />
+                </div>
+              </div>
             ))}
             <div className="grid grid-cols-3 gap-3">
               <label className="block">

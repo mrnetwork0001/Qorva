@@ -1,5 +1,6 @@
 "use client";
 
+import { Select, plural } from "../select";
 import { HeroBand } from "../hero-band";
 import Link from "next/link";
 import React, { useCallback, useEffect, useState } from "react";
@@ -267,13 +268,12 @@ export function TestnetView({ onReplay }: { onReplay: (rollupId: string) => void
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                   <Field label={kind === "deposit" ? "Credit L2 account" : "From L2 account"}>
-                    <select value={acct} onChange={(e) => setAcct(e.target.value)} className={inputCls}>
-                      {s.l2.map((a) => (
-                        <option key={a.label} value={a.label}>
-                          {a.label} · {a.balanceQor ?? "—"} QOR
-                        </option>
-                      ))}
-                    </select>
+                    <Select
+                      aria-label="L2 account"
+                      value={acct}
+                      onChange={setAcct}
+                      options={s.l2.map((a) => ({ value: a.label, label: `Account ${a.label}`, hint: `${a.balanceQor ?? "—"} QOR` }))}
+                    />
                   </Field>
                   <Field label="QOR">
                     <input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" className={inputCls} />

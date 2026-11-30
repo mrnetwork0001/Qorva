@@ -1,5 +1,6 @@
 "use client";
 
+import { Select, plural } from "../select";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FileCheck2, GitFork, Play, Square } from "lucide-react";
 import type { ReplayEvent } from "../../lib/replay-engine";
@@ -131,19 +132,15 @@ export function ReplayView({ initialRollup }: { initialRollup?: string }) {
               Rollup to fork
             </label>
             <div className="mt-3 flex gap-2">
-              <select
-                id="rollup"
-                value={rollupId}
-                onChange={(e) => setRollupId(e.target.value)}
-                className="h-10 min-w-0 flex-1 rounded-md border border-line-strong bg-paper px-3 font-mono text-[13px] text-fg outline-none focus:border-line-bold"
-              >
-                {!candidates.length && <option value="">Loading rollups…</option>}
-                {candidates.map((c) => (
-                  <option key={c.rollupId} value={c.rollupId}>
-                    {c.rollupId} · {c.batchCount} batches
-                  </option>
-                ))}
-              </select>
+              <div className="min-w-0 flex-1">
+                <Select
+                  id="rollup"
+                  value={rollupId}
+                  onChange={setRollupId}
+                  placeholder="Loading rollups…"
+                  options={candidates.map((c) => ({ value: c.rollupId, label: c.rollupId, hint: plural(c.batchCount, "batch", "batches") }))}
+                />
+              </div>
               {running ? (
                 <Button variant="secondary" onClick={() => abortRef.current?.abort()} className="h-10">
                   <Square className="h-3.5 w-3.5" /> Stop
