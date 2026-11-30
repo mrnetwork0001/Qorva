@@ -5,6 +5,7 @@ import {
   FleetSection,
   HonestSection,
   HowSection,
+  LatticeInterlude,
   ProblemSection,
   SectionIndex,
   StackSection,
@@ -18,6 +19,7 @@ export default function LandingPage() {
         <HeroField withField={false} />
         <SectionIndex />
         <ProblemSection />
+        <LatticeInterlude />
         <HowSection />
         <FleetSection />
         <StackSection />

@@ -241,3 +241,8 @@ html, body { overflow-x: clip; }
   input, select, textarea { font-size: 16px !important; }
   table { min-width: 0; }
 }
+
+/* very slow drift for decorative section images */
+.q-drift { animation: q-drift 28s ease-in-out infinite alternate; transform-origin: 50% 55%; }
+@keyframes q-drift { from { transform: scale(1.04) translate3d(-0.6%, 0, 0); } to { transform: scale(1.0) translate3d(0.6%, 0, 0); } }
+@media (prefers-reduced-motion: reduce) { .q-drift { animation: none; } }

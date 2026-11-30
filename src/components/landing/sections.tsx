@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 import { ArrowUpRight } from "lucide-react";
@@ -175,6 +176,32 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
+/** FIG. 01: the lattice. The post-quantum answer to the problem above, between "why" and "how". */
+export function LatticeInterlude() {
+  return (
+    <section className="mx-auto max-w-page px-6 pt-24">
+      <Reveal className="hx-fig relative overflow-hidden bg-paper-2">
+        <div className="relative aspect-[3/1] min-h-[300px] w-full">
+          <Image
+            src="/images/lattice-cube.webp"
+            alt="A cube of lattice points with one signed path through it, ending in a green anchor point"
+            fill
+            sizes="(max-width: 900px) 100vw, 1340px"
+            className="q-drift object-cover object-bottom"
+          />
+          <div className="absolute inset-x-0 top-0 flex flex-col items-center px-6 pt-10 text-center md:pt-14">
+            <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-fg-faint">Fig. 01 · The lattice</div>
+            <p className="mt-4 max-w-2xl text-balance text-[clamp(1.1rem,2vw,1.6rem)] font-light leading-snug tracking-[-0.01em] text-fg">
+              ML-DSA and ML-KEM rest on lattice problems believed to stay hard even for a quantum computer.{" "}
+              <span className="text-fg-faint">Every anchor Qorva checks is signed this way.</span>
+            </p>
+          </div>
+        </div>
+      </Reveal>
+    </section>
+  );
+}
+
 export function HowSection() {
   return (
     <section id="how" className="mx-auto max-w-page scroll-mt-20 px-6 pt-32">
@@ -256,7 +283,7 @@ export function FleetSection() {
           <span>Fig. 02 · The fleet · latest settled batches</span>
           <span>{data ? `read ${new Date(data.timestamp).toISOString().slice(11, 19)} UTC` : "reading…"}</span>
         </div>
-        <FleetTable overview={data} loading={loading} error={error} onReload={reload} limit={10} />
+        <FleetTable overview={data} loading={loading} error={error} onReload={reload} pageSize={5} />
       </Reveal>
       <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
         <p className="text-[13px] text-fg-faint">
@@ -451,18 +478,30 @@ export function HonestSection() {
         ))}
       </div>
 
-      <Reveal className="mt-32 rounded-2xl border border-line bg-paper-2 px-8 py-16 text-center md:px-16">
-        <Kicker className="justify-center">The console</Kicker>
-        <h2 className="display-l mx-auto mt-5 max-w-3xl text-balance">
-          Take the sequencer seat. <span className="text-fg-faint">Anchor a batch in under a minute.</span>
-        </h2>
-        <div className="mt-9 flex flex-wrap justify-center gap-3">
+      <Reveal className="relative mt-32 overflow-hidden rounded-2xl border border-line bg-paper-2 px-8 py-16 text-center md:px-16 md:py-24">
+        {/* The anchor field at rest: lattice, an anchored root, and a settlement receipt (decorative). */}
+        <Image
+          src="/images/cta-field.webp"
+          alt=""
+          aria-hidden
+          fill
+          sizes="(max-width: 900px) 100vw, 1340px"
+          className="q-drift pointer-events-none object-cover object-center opacity-90"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(42%_60%_at_50%_45%,rgb(10_10_10/0.92),rgb(10_10_10/0.55)_60%,transparent)]" />
+        <div className="relative">
+          <Kicker className="justify-center">The console</Kicker>
+          <h2 className="display-l mx-auto mt-5 max-w-3xl text-balance">
+            Take the watchtower seat. <span className="text-fg-faint">Replay a rollup in under a minute.</span>
+          </h2>
+          <div className="mt-9 flex flex-wrap justify-center gap-3">
           <Button href="/console">
             Launch console
           </Button>
           <Button href="/console?view=watchtower" variant="secondary">
             Audit a rollup
           </Button>
+          </div>
         </div>
       </Reveal>
     </section>
