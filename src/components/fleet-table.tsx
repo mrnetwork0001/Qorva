@@ -36,6 +36,7 @@ export function FleetTable({
   onReload,
   onAudit,
   limit,
+  pageSize,
   auditHref = (id: string) => `/console?view=watchtower&rollup=${encodeURIComponent(id)}`,
 }: {
   overview: LiveSentinelOverview | null;
@@ -44,12 +45,15 @@ export function FleetTable({
   onReload?: () => void;
   onAudit?: (rollupId: string) => void;
   limit?: number;
+  /** Show this many rows per page with a pager underneath (instead of a fixed `limit`). */
+  pageSize?: number;
   auditHref?: (id: string) => string;
 }) {
   const [filter, setFilter] = useState<Filter>("all");
+  const [page, setPage] = useState(0);
   const tip = overview?.network.consensusHeight ?? 0;
 
-  const rows = useMemo(() => {
+  const allRows = useMemo(() => {
     if (!overview) return [];
     let r = [...overview.rollups];
     if (filter === "unanchored") r = r.filter((x) => x.anchorStatus === "unanchored");
@@ -59,6 +63,10 @@ export function FleetTable({
     return limit ? r.slice(0, limit) : r;
   }, [overview, filter, limit]);
 
+  const pages = pageSize ? Math.max(1, Math.ceil(allRows.length / pageSize)) : 1;
+  const current = Math.min(page, pages - 1);
+  const rows = pageSize ? allRows.slice(current * pageSize, current * pageSize + pageSize) : allRows;
+
   return (
     <div className="overflow-hidden rounded-xl border border-line bg-paper-2">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
@@ -66,7 +74,10 @@ export function FleetTable({
           {(["all", "active", "unanchored"] as Filter[]).map((f) => (
             <button
               key={f}
-              onClick={() => setFilter(f)}
+              onClick={() => {
+                setFilter(f);
+                setPage(0);
+              }}
               className={cx(
                 "rounded px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors",
                 filter === f ? "bg-surface-muted text-fg" : "text-fg-faint hover:text-fg-muted"
@@ -115,7 +126,7 @@ export function FleetTable({
             </thead>
             <tbody>
               {loading && !overview
-                ? Array.from({ length: limit ?? 8 }).map((_, i) => (
+                ? Array.from({ length: pageSize ?? limit ?? 8 }).map((_, i) => (
                     <tr key={i} className="border-b border-line last:border-b-0">
                       {Array.from({ length: 8 }).map((__, j) => (
                         <td key={j} className="px-4 py-3.5">
@@ -198,6 +209,32 @@ export function FleetTable({
               )}
             </tbody>
           </table>
+        </div>
+      )}
+      {pageSize && allRows.length > pageSize && (
+        <div className="flex items-center justify-between gap-4 border-t border-line px-4 py-3">
+          <span className="num font-mono text-[11px] uppercase tracking-[0.1em] text-fg-faint">
+            {current * pageSize + 1}–{Math.min(allRows.length, (current + 1) * pageSize)} of {allRows.length}
+          </span>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => setPage(current - 1)}
+              disabled={current === 0}
+              className="h-8 rounded-md border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-fg-muted transition-colors hover:border-line-bold hover:text-fg disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              Previous
+            </button>
+            <span className="num px-2 font-mono text-[11px] text-fg-faint">
+              {current + 1} / {pages}
+            </span>
+            <button
+              onClick={() => setPage(current + 1)}
+              disabled={current >= pages - 1}
+              className="h-8 rounded-md border border-line-strong px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-fg-muted transition-colors hover:border-line-bold hover:text-fg disabled:cursor-not-allowed disabled:opacity-35"
+            >
+              Next
+            </button>
+          </div>
         </div>
       )}
     </div>
