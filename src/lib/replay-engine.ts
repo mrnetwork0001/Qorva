@@ -1,4 +1,5 @@
-import { existsSync, promises as fs } from "node:fs";
+import { createReadStream, existsSync, promises as fs } from "node:fs";
+import { createInterface } from "node:readline";
 import path from "node:path";
 import { breathe } from "./breathe";
 import {
@@ -123,54 +124,84 @@ const b64 = (s: string) => new Uint8Array(Buffer.from(s, "base64"));
  * inbox sequence. Unlike the SDK's per-range fetch, it does not need the chain to still
  * hold old accumulators: each batch range is checked against the batch's own dataHash.
  */
+const SCAN_PAGE = 100;
+
+/**
+ * Walk every transaction matching `query` in ascending height, one page at a time, handing each
+ * page to `onPage` and then letting it go. The SDK's searchTxs keeps every page in memory until the
+ * end; for a busy rollup (sealed-scouts-1: ~19k posts, each tx carrying ML-DSA-87 signatures and
+ * keys) that held around a gigabyte at once. Paging by height keeps one page alive at a time.
+ */
+async function scanTxs(rest: RestLike, query: string, sinceHeight: number, onPage: (txs: TxResponse[]) => Promise<void>): Promise<void> {
+  const seen = new Set<string>();
+  let h = sinceHeight;
+  const take = async (list: TxResponse[]) => {
+    const fresh = list.filter((t) => !seen.has(String(t.txhash)));
+    for (const t of fresh) seen.add(String(t.txhash));
+    if (fresh.length) await onPage(fresh);
+  };
+  for (;;) {
+    const q = h > 0 ? `${query} AND tx.height>=${h}` : query;
+    const page = (await rest.searchTxs(q, { maxPages: 1, pageLimit: SCAN_PAGE })) as unknown as TxResponse[];
+    await take(page);
+    if (page.length < SCAN_PAGE) return;
+    const last = Number(page[page.length - 1]?.height ?? 0);
+    if (last <= h) {
+      // A whole page inside one block: read that block completely, then move past it.
+      const block = (await rest.searchTxs(`${query} AND tx.height=${h}`, { maxPages: 1000, pageLimit: SCAN_PAGE })) as unknown as TxResponse[];
+      await take(block);
+      h += 1;
+    } else {
+      h = last; // inclusive: the rest of that block comes on the next page
+    }
+    await breathe();
+  }
+}
+
 async function fetchInboxFrom(rest: RestLike, rollupId: string, sinceHeight: number): Promise<Map<number, QledgerEntry>> {
   const bySeq = new Map<number, QledgerEntry>();
-  const q = (t: string) => `${t}.rollup_id='${rollupId}'${sinceHeight > 0 ? ` AND tx.height>=${sinceHeight}` : ""}`;
-  const [posts, deposits] = (await Promise.all([
-    // The SDK pages at most 50 × 100 txs by default; a busy rollup (sealed-scouts-1 has ~19k posts)
-    // would silently lose the tail of its inbox and look like an index gap. Read all of it.
-    rest.searchTxs(q("rdk_data_posted"), { maxPages: 1000 }),
-    rest.searchTxs(q("rdk_rollup_deposit"), { maxPages: 1000 }),
-  ])) as unknown as [TxResponse[], TxResponse[]];
-
-  for (const tx of posts) {
-    await breathe();
-    const height = BigInt(String(tx.height ?? "0"));
-    // Posts can arrive wrapped in authz MsgExec (the SDK's own reader misses these).
-    const flatten = (list: Array<Record<string, unknown>>): Array<Record<string, unknown>> =>
-      list.flatMap((m) =>
-        m["@type"] === "/cosmos.authz.v1beta1.MsgExec" && Array.isArray(m.msgs)
-          ? flatten(m.msgs as Array<Record<string, unknown>>)
-          : [m]
-      );
-    const msgs = flatten(tx.tx?.body?.messages ?? []).filter(
-      (m) => m["@type"] === "/qorechain.rdk.v1.MsgPostRollupData"
+  const q = (t: string) => `${t}.rollup_id='${rollupId}'`;
+  // Posts can arrive wrapped in authz MsgExec (the SDK's own reader misses these).
+  const flatten = (list: Array<Record<string, unknown>>): Array<Record<string, unknown>> =>
+    list.flatMap((m) =>
+      m["@type"] === "/cosmos.authz.v1beta1.MsgExec" && Array.isArray(m.msgs) ? flatten(m.msgs as Array<Record<string, unknown>>) : [m]
     );
-    for (const ev of tx.events ?? []) {
-      if (ev.type !== "rdk_data_posted") continue;
-      const a = attrs(ev);
-      if (a.rollup_id !== rollupId) continue;
-      const m = msgs.find(
-        (x) => bytesToHex(postedDataHash(b64(String(x.data ?? "")))) === a.data_hash && String(x.poster) === a.poster
-      );
-      if (!m) throw new Error(`Post ${a.sequence} in tx ${tx.txhash} could not be matched to its payload.`);
-      bySeq.set(Number(a.sequence), { height, poster: a.poster, payload: b64(String(m.data)) });
+
+  const onPosts = async (txs: TxResponse[]) => {
+    for (const tx of txs) {
+      await breathe();
+      const height = BigInt(String(tx.height ?? "0"));
+      const msgs = flatten(tx.tx?.body?.messages ?? []).filter((m) => m["@type"] === "/qorechain.rdk.v1.MsgPostRollupData");
+      for (const ev of tx.events ?? []) {
+        if (ev.type !== "rdk_data_posted") continue;
+        const a = attrs(ev);
+        if (a.rollup_id !== rollupId) continue;
+        const m = msgs.find((x) => bytesToHex(postedDataHash(b64(String(x.data ?? "")))) === a.data_hash && String(x.poster) === a.poster);
+        if (!m) throw new Error(`Post ${a.sequence} in tx ${tx.txhash} could not be matched to its payload.`);
+        // Copy the strings out of the page so the page itself can be collected.
+        bySeq.set(Number(a.sequence), { height, poster: (" " + a.poster).slice(1), payload: b64(String(m.data)) });
+      }
     }
-  }
-  for (const tx of deposits) {
-    await breathe();
-    const height = BigInt(String(tx.height ?? "0"));
-    for (const ev of tx.events ?? []) {
-      if (ev.type !== "rdk_rollup_deposit") continue;
-      const a = attrs(ev);
-      if (a.rollup_id !== rollupId) continue;
-      bySeq.set(Number(a.sequence), {
-        height,
-        poster: `deposit:${a.depositor}`,
-        payload: encodeQledgerDeposit(hexToBytes(a.account), BigInt((a.amount ?? "0").replace(/uqor$/, ""))),
-      });
+  };
+  const onDeposits = async (txs: TxResponse[]) => {
+    for (const tx of txs) {
+      const height = BigInt(String(tx.height ?? "0"));
+      for (const ev of tx.events ?? []) {
+        if (ev.type !== "rdk_rollup_deposit") continue;
+        const a = attrs(ev);
+        if (a.rollup_id !== rollupId) continue;
+        bySeq.set(Number(a.sequence), {
+          height,
+          poster: `deposit:${a.depositor}`,
+          payload: encodeQledgerDeposit(hexToBytes(a.account), BigInt((a.amount ?? "0").replace(/uqor$/, ""))),
+        });
+      }
     }
-  }
+  };
+  await Promise.all([
+    scanTxs(rest, q("rdk_data_posted"), sinceHeight, onPosts),
+    scanTxs(rest, q("rdk_rollup_deposit"), sinceHeight, onDeposits),
+  ]);
   return bySeq;
 }
 
@@ -192,21 +223,38 @@ const IG = globalThis as unknown as { __qorvaInbox?: Map<string, InboxCache> };
 const inboxCache: Map<string, InboxCache> = (IG.__qorvaInbox ??= new Map());
 const INBOX_FRESH_MS = 4_000;
 const INBOX_PERSIST_MIN = 300;
-const inboxFile = (rollupId: string) => path.join(process.cwd(), ".qorva", "inbox", `${rollupId}.json`);
+const inboxFile = (rollupId: string) => path.join(process.cwd(), ".qorva", "inbox", `${rollupId}.ndjson`);
 
+// Cache format: one JSON header line, then one entry per line: [sequence, height, poster, payloadBase64].
+// Read and written line by line, so a 100 MB inbox never sits in memory as one string.
 async function loadInboxFromDisk(rollupId: string): Promise<InboxCache | null> {
+  let stream: ReturnType<typeof createReadStream> | null = null;
   try {
-    const j = JSON.parse(await fs.readFile(inboxFile(rollupId), "utf8")) as { v: number; rollupId: string; entries: [number, string, string, string][] };
-    if (j.v !== 1 || j.rollupId !== rollupId) return null;
+    if (!existsSync(inboxFile(rollupId))) return null;
+    stream = createReadStream(inboxFile(rollupId), { encoding: "utf8" });
+    const lines = createInterface({ input: stream, crlfDelay: Infinity });
     const entries = new Map<number, QledgerEntry>();
     let maxHeight = 0;
-    for (const [seq, height, poster, payload] of j.entries) {
+    let header = true;
+    let n = 0;
+    for await (const line of lines) {
+      if (!line) continue;
+      if (header) {
+        const h = JSON.parse(line) as { v?: number; rollupId?: string };
+        if (h.v !== 2 || h.rollupId !== rollupId) return null;
+        header = false;
+        continue;
+      }
+      const [seq, height, poster, payload] = JSON.parse(line) as [number, string, string, string];
       entries.set(seq, { height: BigInt(height), poster, payload: b64(payload) });
       maxHeight = Math.max(maxHeight, Number(height));
+      if (++n % 500 === 0) await breathe();
     }
-    return { entries, maxHeight, at: 0, savedSize: entries.size, inflight: null };
+    return header ? null : { entries, maxHeight, at: 0, savedSize: entries.size, inflight: null };
   } catch {
     return null;
+  } finally {
+    stream?.destroy();
   }
 }
 
@@ -216,10 +264,24 @@ async function saveInboxToDisk(rollupId: string, c: InboxCache) {
   // bundle this file and must not write cache files into someone else's repository.
   if (!existsSync(path.join(process.cwd(), ".qorva"))) return;
   try {
-    const rows = [...c.entries].map(([seq, e]) => [seq, String(e.height), e.poster, Buffer.from(e.payload).toString("base64")]);
     await fs.mkdir(path.dirname(inboxFile(rollupId)), { recursive: true });
     const tmp = `${inboxFile(rollupId)}.${process.pid}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify({ v: 1, rollupId, entries: rows }));
+    const fh = await fs.open(tmp, "w");
+    try {
+      await fh.write(JSON.stringify({ v: 2, rollupId }) + "\n");
+      let chunk: string[] = [];
+      for (const [seq, e] of c.entries) {
+        chunk.push(JSON.stringify([seq, String(e.height), e.poster, Buffer.from(e.payload).toString("base64")]));
+        if (chunk.length >= 500) {
+          await fh.write(chunk.join("\n") + "\n");
+          chunk = [];
+          await breathe();
+        }
+      }
+      if (chunk.length) await fh.write(chunk.join("\n") + "\n");
+    } finally {
+      await fh.close();
+    }
     await fs.rename(tmp, inboxFile(rollupId));
     c.savedSize = c.entries.size;
   } catch {
