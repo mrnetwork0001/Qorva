@@ -148,7 +148,7 @@ export function WatchtowerView({ initialRollup, onReplay }: { initialRollup?: st
         </Panel>
       )}
 
-      <FleetTable overview={data} loading={loading} error={error} onReload={reload} onAudit={runAudit} />
+      <FleetTable overview={data} loading={loading} error={error} onReload={reload} onAudit={runAudit} pageSize={10} />
       <p className="flex items-center gap-2 text-[12px] text-fg-faint">
         <ShieldCheck className="h-3.5 w-3.5" /> Audits run live against the testnet; nothing is cached or precomputed.
       </p>
