@@ -5,7 +5,7 @@ import React, { useEffect, useState } from "react";
 import { Eye, LogOut, Wallet, X } from "lucide-react";
 import type { QorexSignAndBroadcastResult } from "@qorechain/qorex-types";
 import { Button, Pill, cx } from "../ui";
-import { QOREX_INSTALL_URL, buildTx, shortAddr, useQorex, type UnsignedTx } from "./wallet";
+import { buildTx, shortAddr, useQorex, type UnsignedTx } from "./wallet";
 
 const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
 
@@ -42,21 +42,14 @@ export function WalletChip({ collapsed = false, compact = false }: { collapsed?:
     );
   }
 
-  const label = w.status === "absent" ? "Get QoreX" : w.status === "connecting" ? "Connecting…" : w.status === "checking" ? "Looking for QoreX…" : "Connect QoreX";
-  const action =
-    w.status === "absent" ? (
-      <a href={QOREX_INSTALL_URL} target="_blank" rel="noreferrer" className="contents">
-        {label}
-      </a>
-    ) : (
-      label
-    );
+  const label = w.status === "connecting" ? "Connecting…" : "Connect wallet";
+  const action = label;
   if (collapsed)
     return (
       <button
-        onClick={w.status === "disconnected" ? w.connect : undefined}
-        title={w.status === "absent" ? "Install QoreX to connect" : "Connect QoreX"}
-        aria-label="Connect QoreX"
+        onClick={w.connect}
+        title="Connect a wallet"
+        aria-label="Connect a wallet"
         className="flex items-center justify-center"
       >
         {icon}
@@ -68,8 +61,8 @@ export function WalletChip({ collapsed = false, compact = false }: { collapsed?:
       <span className="min-w-0 flex-1">
         {!compact && <span className="block text-[13px] text-fg">Read-only</span>}
         <button
-          onClick={w.status === "disconnected" ? w.connect : undefined}
-          disabled={w.status === "connecting" || w.status === "checking"}
+          onClick={w.connect}
+          disabled={w.status === "connecting"}
           className={cx(
             "font-mono uppercase tracking-[0.1em] transition-colors disabled:opacity-60",
             compact ? "rounded-full border border-line-strong px-3 py-1.5 text-[10.5px] text-fg" : "text-[10.5px] text-fg-muted hover:text-fg"
@@ -185,15 +178,9 @@ export function ChallengeButton({ rollupId, batchIndex }: { rollupId: string; ba
   };
   return (
     <div>
-      {w.status === "absent" ? (
-        <Button size="sm" variant="secondary" href={QOREX_INSTALL_URL}>
-          Install QoreX to challenge
-        </Button>
-      ) : (
-        <Button size="sm" onClick={start} disabled={busy || w.status === "checking" || w.status === "connecting"}>
-          {busy ? "Rebuilding the fraud proof…" : w.status === "connected" ? `Challenge #${batchIndex} with QoreX` : "Connect QoreX to challenge"}
-        </Button>
-      )}
+      <Button size="sm" onClick={start} disabled={busy || w.status === "connecting"}>
+        {busy ? "Rebuilding the fraud proof…" : w.status === "connected" ? `Challenge #${batchIndex} with QoreX` : "Connect a wallet to challenge"}
+      </Button>
       <p className="mt-2 text-[12px] leading-relaxed text-fg-faint">
         Qorva rebuilds the proof from the chain and checks it exactly as the chain will. If the chain upholds it, the
         sequencer&apos;s bond is slashed and half goes to you.

@@ -4,6 +4,7 @@ import "./globals.css";
 import "../components/heroes/heroes.css";
 import { PageField } from "../components/heroes/hero-1-field";
 import { WalletProvider } from "../components/wallet/wallet";
+import { WalletPicker } from "../components/wallet/wallet-picker";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -40,7 +41,10 @@ export default function RootLayout({
         {/* The anchor field: one fixed canvas behind every page of the app. */}
         <PageField />
         <div className="relative z-10">
-          <WalletProvider>{children}</WalletProvider>
+          <WalletProvider>
+            {children}
+            <WalletPicker />
+          </WalletProvider>
         </div>
       </body>
     </html>

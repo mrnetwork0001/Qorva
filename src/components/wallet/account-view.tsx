@@ -1,10 +1,11 @@
 "use client";
 
+import { HeroBand } from "../hero-band";
 import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { ml_kem1024 } from "@noble/post-quantum/ml-kem.js";
 import { Button, Hex, Kicker, Panel, Pill, Spec, cx, type Tone } from "../ui";
-import { QOREX_INSTALL_URL, buildTx, useQorex, type UnsignedTx } from "./wallet";
+import { buildTx, useQorex, type UnsignedTx } from "./wallet";
 import { ConfirmTx } from "./wallet-ui";
 
 interface AccountCheck {
@@ -138,6 +139,7 @@ export function AccountView() {
 
   return (
     <div className="space-y-6">
+      <HeroBand src="/images/account.webp">
       <div className="max-w-3xl">
         <Kicker index="Y">My account</Kicker>
         <h1 className="display-m mt-3">
@@ -148,22 +150,19 @@ export function AccountView() {
           qor1 address. Anything that changes the chain is shown to you first and signed by QoreX, never by Qorva.
         </p>
       </div>
+      </HeroBand>
 
       {w.status !== "connected" ? (
-        <Panel title={w.status === "absent" ? "QoreX is not installed" : "Connect your wallet"} kicker="QoreX">
+        <Panel title="Connect your wallet" kicker="QoreChain wallet">
           <ul className="space-y-2 text-[13.5px] leading-relaxed text-fg-muted">
             <li><strong className="text-fg">What Qorva sees:</strong> your public qor1 address. Nothing else.</li>
             <li><strong className="text-fg">What you can do:</strong> check your ML-DSA-87 and ML-KEM-1024 keys, register an ML-KEM key, and challenge a batch whose root does not reproduce.</li>
             <li><strong className="text-fg">What you never do here:</strong> type a seed phrase or a private key.</li>
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
-            {w.status === "absent" ? (
-              <Button href={QOREX_INSTALL_URL}>Install QoreX</Button>
-            ) : (
-              <Button onClick={w.connect} disabled={w.status === "connecting" || w.status === "checking"}>
-                {w.status === "connecting" ? "Connecting…" : "Connect QoreX"}
-              </Button>
-            )}
+            <Button onClick={w.connect} disabled={w.status === "connecting"}>
+              {w.status === "connecting" ? "Connecting…" : "Connect a wallet"}
+            </Button>
           </div>
           {w.error && <p className="mt-3 text-[13px] text-bad">{w.error}</p>}
         </Panel>

@@ -34,7 +34,12 @@ interface WalletState {
   status: Status;
   address?: string;
   error?: string;
-  connect(): Promise<void>;
+  /** Open the wallet picker (every Connect button in the app calls this). */
+  connect(): void;
+  /** Connect QoreX directly; used by the picker. Resolves true when connected. */
+  connectQorex(): Promise<boolean>;
+  pickerOpen: boolean;
+  closePicker(): void;
   disconnect(): void;
   /** Hand an unsigned transaction to QoreX. Resolves with QoreX's result (code 0 = included). */
   sign(tx: UnsignedTx): Promise<QorexSignAndBroadcastResult>;
@@ -55,6 +60,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [status, setStatus] = useState<Status>("checking");
   const [address, setAddress] = useState<string>();
   const [error, setError] = useState<string>();
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   // Extensions inject after the page starts, so look for QoreX for a couple of seconds.
   useEffect(() => {
@@ -83,11 +89,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     return () => clearInterval(id);
   }, []);
 
-  const connect = useCallback(async () => {
+  const connectQorex = useCallback(async () => {
     const native = getQorexNative();
     if (!native) {
       setStatus("absent");
-      return;
+      return false;
     }
     setError(undefined);
     setStatus("connecting");
@@ -97,11 +103,20 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       setAddress(key.bech32Address);
       setStatus("connected");
       localStorage.setItem(REMEMBER, "connected");
+      setPickerOpen(false);
+      return true;
     } catch (e) {
       setError(explain(e));
       setStatus("disconnected");
+      return false;
     }
   }, []);
+
+  const connect = useCallback(() => {
+    setError(undefined);
+    setPickerOpen(true);
+  }, []);
+  const closePicker = useCallback(() => setPickerOpen(false), []);
 
   const disconnect = useCallback(() => {
     localStorage.removeItem(REMEMBER);
@@ -121,7 +136,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     [address]
   );
 
-  const value = useMemo(() => ({ status, address, error, connect, disconnect, sign }), [status, address, error, connect, disconnect, sign]);
+  const value = useMemo(
+    () => ({ status, address, error, connect, connectQorex, pickerOpen, closePicker, disconnect, sign }),
+    [status, address, error, connect, connectQorex, pickerOpen, closePicker, disconnect, sign]
+  );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
