@@ -254,14 +254,25 @@ export function buildBoard(
 export async function fetchUpheldChallenges(
   rest: RestLike
 ): Promise<{ challenges: UpheldChallenge[]; source: BountyBoard["source"] }> {
-  try {
-    const txs = (await rest.searchTxs(QUERY, { maxPages: 1000 })) as unknown as RawTx[];
-    return { challenges: upheldFromTxs(txs), source: "indexed-query" };
-  } catch {
+  // The testnet API rate-limits bursts (HTTP 429), most often right after a restart when every
+  // board sweeps at once. Retry the one indexed query before falling back.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const txs = (await rest.searchTxs(QUERY, { maxPages: 1000 })) as unknown as RawTx[];
+      return { challenges: upheldFromTxs(txs), source: "indexed-query" };
+    } catch {
+      if (attempt < 2) await new Promise((r) => setTimeout(r, 2_000 * (attempt + 1) ** 2));
+    }
+  }
+  {
     const views = await rest.listRollups();
     const all: UpheldChallenge[] = [];
     for (const v of views) {
-      const evs = await fraudUpheldEvents(rest, v.rollupId).catch(() => []);
+      // A read that fails must fail the whole board: an unreadable rollup is not a rollup with
+      // no challenges, and the page must never show "0, verified" for "could not read".
+      const evs = await fraudUpheldEvents(rest, v.rollupId).catch((e: unknown) => {
+        throw new Error(`Could not read upheld challenges for ${v.rollupId}: ${e instanceof Error ? e.message : String(e)}`);
+      });
       for (const e of evs) {
         const hash = e.tx.toUpperCase();
         all.push({
