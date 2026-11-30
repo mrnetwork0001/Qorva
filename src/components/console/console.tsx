@@ -45,7 +45,6 @@ const LABEL: Record<View, string> = {
 const ITEMS: SideItem[] = [
   { id: "replay", label: "Replay", icon: GitFork },
   { id: "debugger", label: "Debugger", icon: Bug },
-  { id: "reliability", label: "Reliability", line: "Cadence, anchoring, finality and liveness per rollup.", icon: Gauge },
   { id: "whatif", label: "What-if", icon: Split },
   { id: "receipts", label: "Receipts", icon: FileCheck2, href: "/receipt" },
   { id: "watchtower", label: "Watchtower", icon: ShieldCheck },
@@ -75,6 +74,7 @@ const MORE_TOOLS = [
   { id: "testnet", label: "Testnet rollup", line: "qorva-l2 on diana and its drills.", icon: Radio },
   { id: "sequencer", label: "Sequencer sandbox", line: "A local qledger-v1 node; nothing is posted.", icon: Layers },
   { id: "inbox", label: "Inbox", line: "Messages sealed with ML-KEM-1024, opened only by you.", icon: Mail },
+  { id: "reliability", label: "Reliability", line: "Cadence, anchoring, finality and liveness per rollup.", icon: Gauge },
   { id: "whatif", label: "What-if", line: "Fork a rollup, add hypothetical entries, see the root.", icon: Split },
 ];
 
