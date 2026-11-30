@@ -1,0 +1,110 @@
+name: Qorva Rollup CI
+description: >-
+  Re-execute every settled batch of a QoreChain qledger-v1 rollup from its L1 inbox
+  and fail the job if any state root does not reproduce.
+author: Qorva
+branding:
+  icon: shield
+  color: purple
+
+inputs:
+  rollup-id:
+    description: One or more rollup ids, separated by spaces, commas or newlines.
+    required: true
+  max-batches:
+    description: Replay at most this many batches per rollup. Empty replays all of them.
+    required: false
+    default: ""
+  fail-on-skip:
+    description: >-
+      Fail (exit 2) when batches cannot be replayed because their inbox is no longer in the
+      chain's transaction index. Inbox/dataHash mismatches and divergences always fail.
+    required: false
+    default: "true"
+  from-batch:
+    description: Only list batches from this index on. Replay still starts at genesis.
+    required: false
+    default: ""
+  rest-url:
+    description: QoreChain REST (LCD) endpoint serving qorechain-diana. Empty means the public testnet endpoint.
+    required: false
+    default: ""
+  node-version:
+    description: Node.js version to run the CLI with.
+    required: false
+    default: "22"
+  qorva-version:
+    description: >-
+      Run this published version of the `qorva` npm package (e.g. 0.1.0). Empty builds the
+      CLI from this action's own source, so the action and the CLI cannot drift.
+    required: false
+    default: ""
+
+outputs:
+  exit-code:
+    description: "CLI exit code: 0 match, 1 divergence, 2 inbox mismatch or skip, 3 error."
+    value: ${{ steps.replay.outputs.exit-code }}
+  report:
+    description: Path to the JSON report written by `qorva replay --report`.
+    value: ${{ steps.replay.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Prepare qorva CLI
+      id: cli
+      shell: bash
+      env:
+        QORVA_VERSION: ${{ inputs.qorva-version }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        if [ -n "$QORVA_VERSION" ]; then
+          echo "mode=npm" >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+        PKG="$(cd "$ACTION_DIR/.." && pwd)"
+        if [ ! -f "$PKG/dist/cli.js" ]; then
+          # Bundles ../../src/lib/replay-engine.ts (the Qorva replay core) into dist/cli.js.
+          npm install --prefix "$PKG" --no-audit --no-fund --no-package-lock --loglevel=error
+          npm run --prefix "$PKG" --silent build
+        elif ! (cd "$PKG" && node -e 'import("@qorechain/rdk")' >/dev/null 2>&1); then
+          npm install --prefix "$PKG" --omit=dev --no-audit --no-fund --no-package-lock --loglevel=error
+        fi
+        echo "mode=local" >> "$GITHUB_OUTPUT"
+        echo "path=$PKG/dist/cli.js" >> "$GITHUB_OUTPUT"
+        node "$PKG/dist/cli.js" --version
+
+    - name: Replay rollup from the L1 inbox
+      id: replay
+      shell: bash
+      env:
+        MODE: ${{ steps.cli.outputs.mode }}
+        CLI_JS: ${{ steps.cli.outputs.path }}
+        QORVA_VERSION: ${{ inputs.qorva-version }}
+        ROLLUP_IDS: ${{ inputs.rollup-id }}
+        MAX_BATCHES: ${{ inputs.max-batches }}
+        FROM_BATCH: ${{ inputs.from-batch }}
+        FAIL_ON_SKIP: ${{ inputs.fail-on-skip }}
+        REST_URL: ${{ inputs.rest-url }}
+      run: |
+        set -uo pipefail
+        REPORT="${RUNNER_TEMP:-/tmp}/qorva-report.json"
+        args=(replay "$ROLLUP_IDS" --github --report "$REPORT")
+        [ -n "$MAX_BATCHES" ] && args+=(--max "$MAX_BATCHES")
+        [ -n "$FROM_BATCH" ] && args+=(--from-batch "$FROM_BATCH")
+        [ -n "$REST_URL" ] && args+=(--rest "$REST_URL")
+        case "$FAIL_ON_SKIP" in false|False|FALSE|0|no) args+=(--allow-skip) ;; esac
+        if [ "$MODE" = "npm" ]; then
+          npx --yes "qorva@$QORVA_VERSION" "${args[@]}"
+        else
+          node "$CLI_JS" "${args[@]}"
+        fi
+        code=$?
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        echo "report=$REPORT" >> "$GITHUB_OUTPUT"
+        exit $code
