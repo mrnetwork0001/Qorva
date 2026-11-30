@@ -9,10 +9,11 @@ export default function PrivacyPage() {
       title="Privacy Policy"
       summary={
         <>
-          Qorva has no accounts, no cookies, no analytics and no wallet connection. Your browser stores one setting (whether
-          the console sidebar is open). Rollup ids, batch numbers and receipts you enter are used to answer your request and
-          are not stored. Our hosting provider keeps standard request logs. Everything Qorva shows about rollups is public
-          blockchain data.
+          Qorva has no accounts, no cookies and no analytics. If you choose to connect your QoreX wallet, Qorva learns your
+          public qor1 address and nothing else; it never sees a key, and only QoreX can sign. Your browser stores two small
+          settings. Rollup ids, batch numbers, receipts and addresses you look up are used to answer your request and are not
+          stored. Our hosting provider keeps standard request logs. Everything Qorva shows about rollups is public blockchain
+          data.
         </>
       }
     >
@@ -41,6 +42,18 @@ export default function PrivacyPage() {
             "Not stored, beyond appearing in request paths in the logs above",
           ],
           [
+            "Your public qor1 address, if you connect QoreX",
+            "Your QoreX wallet, after you approve the connection",
+            "Shown to you; sent to our server only to read your account's post-quantum status or to build an unsigned transaction you asked for",
+            "Not stored on our server. Your browser remembers that you connected (see below) until you disconnect",
+          ],
+          [
+            "An ML-KEM-1024 key pair you create on My account",
+            "Your browser",
+            "The secret seed stays in your browser and is saved only to your own device as a file. Only the public key is sent, to build the registration transaction",
+            "Not stored by us; the public key becomes public on chain once you register it",
+          ],
+          [
             "A settlement receipt you paste into /receipt",
             "You",
             "Verified against the chain and returned to you",
@@ -48,10 +61,11 @@ export default function PrivacyPage() {
           ],
           [
             <span key="ls">
-              The <C>qorva.sidebar</C> setting (<C>open</C> or <C>collapsed</C>)
+              Two settings: <C>qorva.sidebar</C> (<C>open</C> or <C>collapsed</C>) and <C>qorva.wallet</C> (<C>connected</C>, only
+              after you connect; never your address)
             </span>,
-            "Your browser, when you toggle the console sidebar",
-            "Remembering your layout choice. It stays in your browser's local storage and is never sent to us",
+            "Your browser",
+            "Remembering your layout and that you connected QoreX. They stay in your browser's local storage and are never sent to us",
             "Until you clear your browser storage",
           ],
           [
@@ -67,11 +81,15 @@ export default function PrivacyPage() {
       <UL>
         <li>No accounts, sign-up or login.</li>
         <li>No cookies, and no advertising, analytics or tracking scripts.</li>
-        <li>No wallet connection: the hosted service never asks for, receives or stores keys, seed phrases or signatures.</li>
+        <li>
+          No custody: the hosted service never asks for, receives or stores private keys or seed phrases. Connecting QoreX is
+          optional, and every transaction is shown to you and signed inside QoreX, not by Qorva.
+        </li>
         <li>We do not sell or share personal data, and we do not build profiles of visitors.</li>
         <li>
-          Your browser only talks to Qorva&apos;s own server. Fonts are served by Qorva, not loaded from a third party.
-          Third-party sites are contacted only if you follow a link to them.
+          Qorva&apos;s pages only talk to Qorva&apos;s own server. Fonts are served by Qorva, not loaded from a third party.
+          If you sign a transaction, QoreX (your wallet, not Qorva) sends it to QoreChain. Third-party sites are contacted
+          only if you follow a link to them.
         </li>
       </UL>
 
@@ -122,8 +140,8 @@ export default function PrivacyPage() {
 
       <H2 id="changes">10. Changes</H2>
       <P>
-        If what we collect changes (for example if wallet connection is added), we will update this policy before the change
-        goes live, and the version and effective date at the top of this page will change.
+        If what we collect changes, we will update this policy before the change goes live, and the version and effective
+        date at the top of this page will change. Version 1.1 added the optional QoreX connection and in-browser ML-KEM keys.
       </P>
     </LegalPage>
   );

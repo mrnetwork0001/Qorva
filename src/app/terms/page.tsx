@@ -40,7 +40,9 @@ export default function TermsPage() {
         </li>
         <li>
           <strong className="text-fg">No accounts, no custody.</strong> You do not sign up, and the hosted Service never
-          asks for, receives or stores your wallet, private keys, seed phrase or funds.
+          asks for, receives or stores your private keys, seed phrase or funds. Connecting the QoreX wallet is optional; Qorva
+          builds unsigned transactions you asked for, and you review and sign them in QoreX. You are responsible for what
+          you sign and for keeping any key file you download (for example an ML-KEM-1024 seed) safe.
         </li>
         <li>
           <strong className="text-fg">Not an audit, not advice.</strong> A &quot;MATCH&quot;, &quot;VALID&quot;, grade or badge
