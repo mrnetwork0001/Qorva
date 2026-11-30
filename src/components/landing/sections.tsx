@@ -268,22 +268,58 @@ export function HowSection() {
 /* 02 · Toolkit                                                             */
 /* ------------------------------------------------------------------------ */
 
-const TOOLS: { name: string; line: string; href: string; needs: "none" | "QoreX" }[] = [
-  { name: "Replay", line: "Re-execute any qledger-v1 rollup from its L1 inbox and compare every state root.", href: "/console?view=replay", needs: "none" },
-  { name: "Debugger", line: "Step through a settled batch one inbox entry at a time, with diffs and no-op reasons.", href: "/console?view=debugger", needs: "none" },
-  { name: "What-if", line: "Fork a rollup, add hypothetical entries, and see the exact root before anyone posts.", href: "/console?view=whatif", needs: "none" },
-  { name: "Settlement receipts", line: "Rebuild a post-quantum receipt from chain state; a tampered copy must fail.", href: "/receipt", needs: "none" },
-  { name: "Watchtower", line: "Two lanes, one verdict: the native receipt and the EVM precompile must agree.", href: "/console?view=watchtower", needs: "none" },
-  { name: "PQC hygiene", line: "Nine evidence-backed post-quantum checks per rollup, each re-runnable.", href: "/console?view=hygiene", needs: "none" },
-  { name: "Reliability", line: "Cadence, anchoring, finality and liveness, measured from the chain.", href: "/console?view=reliability", needs: "none" },
-  { name: "Network board", line: "Every rollup on QoreChain re-executed continuously, with README badges.", href: "/network", needs: "none" },
-  { name: "Alerts", line: "Divergence, missing anchors, open windows and upheld fraud proofs, to Telegram or a signed webhook.", href: "/alerts", needs: "none" },
-  { name: "Bounties", line: "Every upheld fraud challenge on QoreChain, and a hunter that only challenges proven fraud.", href: "/bounties", needs: "none" },
-  { name: "Rollup CI", line: "A CLI and GitHub Action that fail your build the moment a root diverges.", href: "/docs/rollup-ci", needs: "none" },
-  { name: "Exits", line: "Withdrawals owed to you on any rollup, claimed with a Merkle proof in one signature.", href: "/console?view=exits", needs: "QoreX" },
-  { name: "Inbox", line: "Messages sealed with ML-KEM-1024 in your browser; only the recipient can open them.", href: "/console?view=inbox", needs: "QoreX" },
-  { name: "My account", line: "Your address's ML-DSA-87 and ML-KEM-1024 status, and in-browser key registration.", href: "/console?view=account", needs: "QoreX" },
+type Tool = { name: string; line: string; href: string };
+type ToolGroup = { name: string; job: string; wallet: boolean; tools: Tool[] };
+
+// Grouped the way the console's sidebar is, so the landing page and the app read the same.
+const TOOL_GROUPS: ToolGroup[] = [
+  {
+    name: "Verify",
+    job: "Check that a rollup did what it claims.",
+    wallet: false,
+    tools: [
+      { name: "Replay", line: "Re-execute any qledger-v1 rollup from its L1 inbox and compare every state root.", href: "/console?view=replay" },
+      { name: "Debugger", line: "Step through a settled batch one entry at a time, with diffs and no-op reasons.", href: "/console?view=debugger" },
+      { name: "What-if", line: "Fork a rollup, add hypothetical entries, and see the exact root before anyone posts.", href: "/console?view=whatif" },
+      { name: "Settlement receipts", line: "Rebuild a post-quantum receipt from chain state; a tampered copy must fail.", href: "/receipt" },
+    ],
+  },
+  {
+    name: "Watch",
+    job: "Keep every rollup on QoreChain honest, all the time.",
+    wallet: false,
+    tools: [
+      { name: "Watchtower", line: "Two lanes, one verdict: the native receipt and the EVM precompile must agree.", href: "/console?view=watchtower" },
+      { name: "Network board", line: "Every rollup re-executed continuously, with README badges.", href: "/network" },
+      { name: "Reliability", line: "Cadence, anchoring, finality and liveness, measured from the chain.", href: "/console?view=reliability" },
+      { name: "PQC hygiene", line: "Nine evidence-backed post-quantum checks per rollup, each re-runnable.", href: "/console?view=hygiene" },
+      { name: "Alerts", line: "Divergence, missing anchors and upheld fraud proofs, to Telegram or a signed webhook.", href: "/alerts" },
+      { name: "Bounties", line: "Every upheld fraud challenge and who earned the bond, plus a hunter that only challenges proven fraud.", href: "/bounties" },
+    ],
+  },
+  {
+    name: "Build",
+    job: "Run your own rollup on the same rules.",
+    wallet: false,
+    tools: [
+      { name: "Rollup CI", line: "A CLI and GitHub Action that fail your build the moment a root diverges.", href: "/docs/rollup-ci" },
+      { name: "Sequencer sandbox", line: "A local qledger-v1 sequencer: deposit, transfer, batch and replay, with nothing posted.", href: "/console?view=sequencer" },
+      { name: "qorva-l2", line: "Our own rollup on testnet, with every transaction and its receipt to inspect.", href: "/console?view=testnet" },
+    ],
+  },
+  {
+    name: "Your account",
+    job: "Act on your own funds and messages.",
+    wallet: true,
+    tools: [
+      { name: "Exits", line: "Withdrawals owed to you on any rollup, claimed with a Merkle proof in one signature.", href: "/console?view=exits" },
+      { name: "Inbox", line: "Messages sealed with ML-KEM-1024 in your browser; only the recipient can open them.", href: "/console?view=inbox" },
+      { name: "My account", line: "Your address's ML-DSA-87 and ML-KEM-1024 status, and in-browser key registration.", href: "/console?view=account" },
+    ],
+  },
 ];
+
+const cxs = (...c: (string | false)[]) => c.filter(Boolean).join(" ");
 
 export function ToolkitSection() {
   return (
@@ -291,20 +327,41 @@ export function ToolkitSection() {
       <SectionHeader
         index="02"
         label="The toolkit"
-        lead="Twelve tools, one console."
-        muted="Most need no wallet at all."
-        aside="Everything that only reads the chain works for anyone, straight away. The three that change it are signed in your QoreX wallet with ML-DSA-87; Qorva never sees a key."
+        lead="One console, four jobs."
+        muted="Only your own account needs a wallet."
+        aside="Verify, Watch and Build only read the chain, so they open for anyone: no sign-up, no wallet. The tools under Your account move your funds or post your messages, so they ask you to sign in QoreX, QoreChain's post-quantum wallet. Qorva never sees your key."
       />
-      <div className="mt-14 grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
-        {TOOLS.map((t, i) => (
-          <Reveal key={t.name} delay={(i % 3) * 60} className="bg-paper">
-            <Link href={t.href} className="group flex h-full flex-col bg-paper/90 p-6 transition-colors hover:bg-surface">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-[16px] text-fg">{t.name}</span>
-                <Pill tone={t.needs === "QoreX" ? "sim" : "idle"}>{t.needs === "QoreX" ? "QoreX" : "no wallet"}</Pill>
+      <div className="mt-14 border-t border-line">
+        {TOOL_GROUPS.map((g, gi) => (
+          <Reveal key={g.name} className="grid gap-6 border-b border-line py-9 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)] md:gap-12">
+            <div>
+              <div className="flex items-baseline gap-3">
+                <span className="font-mono text-[11px] text-fg-faint">0{gi + 1}</span>
+                <h3 className="text-[22px] font-light tracking-[-0.01em] text-fg">{g.name}</h3>
               </div>
-              <p className="mt-2.5 text-[13.5px] leading-relaxed text-fg-muted">{t.line}</p>
-            </Link>
+              <p className="mt-2 text-[14px] leading-relaxed text-fg-muted">{g.job}</p>
+              {g.wallet ? (
+                <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-line-strong px-3 py-1.5 text-[12px] text-fg">
+                  <Image src="/brand/qorex.png" alt="" width={14} height={14} className="h-3.5 w-3.5 rounded-[3px]" />
+                  Sign with your QoreX wallet
+                </p>
+              ) : (
+                <p className="mt-4 inline-flex items-center gap-2 text-[12px] text-fg-faint">
+                  <span className="h-1.5 w-1.5 rounded-full bg-ok" />
+                  Open to anyone, no wallet needed
+                </p>
+              )}
+            </div>
+            <ul className="grid gap-px overflow-hidden rounded-xl border border-line bg-line sm:grid-cols-2">
+              {g.tools.map((t, ti) => (
+                <li key={t.name} className={cxs("bg-paper", g.tools.length % 2 === 1 && ti === g.tools.length - 1 && "sm:col-span-2")}>
+                  <Link href={t.href} className="group flex h-full flex-col p-5 transition-colors hover:bg-surface">
+                    <span className="text-[15.5px] text-fg underline-offset-4 group-hover:underline">{t.name}</span>
+                    <span className="mt-1.5 text-[13.5px] leading-relaxed text-fg-muted">{t.line}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
           </Reveal>
         ))}
       </div>
