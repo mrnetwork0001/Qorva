@@ -271,7 +271,7 @@ sequenceDiagram
   end
 ```
 
-The watchtower trusts nothing the operator saved: the parent ledger, the starting accumulator and the batch's entries are all rebuilt from the chain (`rebuildBatchContext`). The honest and forged branches are tested read-only on a real finalized `vigil-pay-1` batch in `tests/watchtower-drills.test.ts`. **Qorva has never sent `challengeBatch` on chain**; the drill (`cheat`, then `challenge`) waits for funding, and `cheat` refuses to run unless a funded watchtower (at least 2 QOR) is configured, so a fault is never injected without a funded watchtower ready to answer it.
+The watchtower trusts nothing the operator saved: the parent ledger, the starting accumulator and the batch's entries are all rebuilt from the chain (`rebuildBatchContext`). The honest and forged branches are tested read-only on a real finalized `vigil-pay-1` batch in `tests/watchtower-drills.test.ts`. **Qorva has not sent `challengeBatch` on chain yet**; the drill (`cheat`, then `challenge`) is run deliberately for the demo, and `cheat` refuses to run unless a funded watchtower (at least 2 QOR) is configured, so a fault is never injected without a funded watchtower ready to answer it.
 
 ### Getting started, as a developer
 
@@ -333,7 +333,7 @@ Qorva is a verification tool, so its worst failure would be a false "verified". 
 - **A root counts only with its data.** Replay marks a batch as diverged when its inbox range fails the `dataHash` check, even if the root matches. Receipts are re-verified against the chain on every check, alongside a tampered copy that must fail.
 - **Unknown is not a verdict.** The health board reports unmeasured values as `null`; receipt checks report rate limits and network errors as `error`, not "unanchored"; the hygiene score counts unreadable facts as unmeasured points, not failures; the watchtower fleet column reads the latest anchor instead of assuming it; the sandbox never reports a local signature check as an on-chain one.
 - **Input checks.** The replay, receipt, health-board, debugger, hygiene and badge routes check every rollup id against `^[a-z0-9][a-z0-9._-]{2,63}$`. Replay runs are capped (400 batches per API call, 5,000 per board replay); the sentinel overview is cached for 15 s and shares one in-flight request.
-- **Tests: 28 of 28 passed** on 2026-11-30 (4 files, Vitest 3.2.7). Several tests read the live testnet: the dual-lane audit of an anchored `ledgerpump` batch, detection of an unanchored `quill-ledger-1` batch, and the honest-vs-forged fraud proof on a finalized `vigil-pay-1` batch.
+- **Tests: 116 of 116 passed** on 2026-11-30 (10 files, Vitest 3.2.7). Several tests read the live testnet: the dual-lane audit of an anchored `ledgerpump` batch, detection of an unanchored `quill-ledger-1` batch, and the honest-vs-forged fraud proof on a finalized `vigil-pay-1` batch.
 - **Reporting issues.** The app's `/security` page explains responsible disclosure.
 - **What is not protected.** The read-only API has no authentication and no rate limit, the operator key is a plaintext file on one host, and every read trusts one REST provider (inbox content is bound to `dataHash`, but `dataHash` comes from the same provider). Fine for localhost and testnet; not for mainnet. [LIMITS.md](LIMITS.md) lists what mainnet would need.
 
@@ -409,14 +409,14 @@ npm run qorva:evidence             # regenerates EVIDENCE.md from the transactio
 npm run contracts:compile   # compiles contracts/QorvaAnchorVerifier.sol, writes src/lib/artifacts/, runs it via eth_call on testnet
 ```
 
-**Test status (2026-11-30, 16:20 UTC):**
+**Test status (2026-11-30, 20:01 UTC):**
 
 ```
- Test Files  4 passed (4)
-      Tests  28 passed (28)
+ Test Files  10 passed (10)
+      Tests  116 passed (116)
 ```
 
-`tests/pqc-hygiene.test.ts` (13: `0x0A02` decoding from captured testnet data, score aggregation and grades), `tests/qore-sentinel.test.ts` (8: sandbox, dual-lane audit, unanchored detection, QoreSeal, identity), `tests/watchtower-drills.test.ts` (5: fraud proof on a real batch, payload read-back, ML-KEM sealed posts), `tests/batch-debugger.test.ts` (2: per-entry reasons match `executeQledger`).
+`tests/pqc-hygiene.test.ts` (13: `0x0A02` decoding from captured testnet data, score aggregation and grades), `tests/qore-sentinel.test.ts` (8: sandbox, dual-lane audit, unanchored detection, QoreSeal, identity), `tests/watchtower-drills.test.ts` (5: fraud proof on a real batch, payload read-back, ML-KEM sealed posts), `tests/batch-debugger.test.ts` (2: per-entry reasons match `executeQledger`), plus `tests/whatif.test.ts`, `tests/reliability.test.ts`, `tests/exits.test.ts`, `tests/inbox.test.ts`, `tests/alerts.test.ts` and `tests/bounty-hunter.test.ts` for the newer tools (several of them against the live testnet).
 
 ## Deploying
 
