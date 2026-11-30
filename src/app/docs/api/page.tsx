@@ -15,7 +15,7 @@ export default function ApiDoc() {
             Every page in Qorva is a thin client over a handful of JSON routes under <C>/api</C>, and you can call them
             directly.
           </strong>{" "}
-          There is no authentication and no rate limiting on any route. Run Qorva on localhost; do not expose it.
+          There is no authentication: every route is public and reads public chain data. In production each IP gets 120 requests a minute, and 20 a minute on routes that re-execute rollups or build transactions (429 with Retry-After beyond that). The public deployment at qorva.dev holds no operator key, so nothing on it can sign.
         </>
       }
     >
@@ -174,8 +174,8 @@ curl -s -X POST -H 'content-type: application/json' --data @r.json http://127.0.
       <Callout tone="bad" title="These guards are not authentication">
         <p>
           <C>Host</C> and <C>Origin</C> are request headers, and a non-browser client can set both. The real protection is
-          the bind address: <C>npm run dev</C> listens on 127.0.0.1 only. <C>npm start</C> (<C>next start -p 3098</C>) does
-          not pass <C>-H</C>, so it listens on every interface; never run it with an operator key on a reachable machine.
+          the bind address: <C>npm run dev</C> listens on 127.0.0.1 only, and <C>npm start</C>
+          listens on 127.0.0.1 too, behind a reverse proxy in production. Never put an operator key on a machine others can reach: the public deployment runs without one and shows qorva-l2 from its public state file (<C>npm run qorva:public-state</C>).
         </p>
       </Callout>
 

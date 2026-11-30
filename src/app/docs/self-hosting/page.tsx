@@ -27,7 +27,7 @@ npm test                             # Vitest, against the live testnet`}</Pre>
         minWidth={720}
         rows={[
           ["dev", "next dev -p 3098 -H 127.0.0.1", "The app, bound to loopback only."],
-          ["build / start", "next build / next start -p 3098", "Production build and server. start does not bind to 127.0.0.1."],
+          ["build / start", "next build / next start -p 3098 -H 127.0.0.1", "Production build and server, loopback only; put a reverse proxy in front."],
           ["test", "vitest run", "The test suite in tests/, against the live testnet."],
           ["test:drills", "vitest run tests/watchtower-drills.test.ts", "The fraud-proof and ML-KEM drills only."],
           ["qorva:replay", "tsx scripts/replay-rollup.mts", "Replay one rollup (up to 400 batches)."],
@@ -93,16 +93,17 @@ npm test                             # Vitest, against the live testnet`}</Pre>
 
       <H2 id="deploy">Deploying</H2>
       <P>
-        This repository has no deployment configuration and no hosted instance. <C>npm run build</C> then{" "}
-        <C>npm start</C> serves the app on port 3098. If you serve it beyond your own machine, do it without an operator
-        key, and put authentication and rate limits in front of it: no route has either.
+        <C>npm run build</C> then <C>npm start</C> serves the app on 127.0.0.1:3098. To serve it publicly, follow{" "}
+        <C>deploy/README.md</C>: Caddy in front for HTTPS, Docker or systemd behind it, and no operator key on the server.
+        Copy only <C>.qorva/testnet-qorva-l2.public.json</C> (made by <C>npm run qorva:public-state</C>) so the site can
+        show qorva-l2. Production enables per-IP rate limits on every API route.
       </P>
 
       <H2 id="bite">Things that will bite you</H2>
       <UL>
         <li>
-          <strong>The bind address.</strong> <C>npm start</C> listens on all interfaces, and the testnet control route&apos;s
-          Host and Origin checks can be forged by any non-browser client. Keep operator keys on loopback-only servers.
+          <strong>Operator keys.</strong> The testnet control route&apos;s Host and Origin checks can be forged by any
+          non-browser client. Keep operator keys on your own machine, never on a server others can reach.
         </li>
         <li>
           <strong>The first board sweep is slow.</strong> It replays every rollup from genesis; a large one took 222 s on

@@ -87,6 +87,15 @@ nano .env.production        # NEXT_PUBLIC_QORVA_URL, Telegram token + username
 mkdir -p .qorva
 ```
 
+To show qorva-l2 on the live site, copy its **public** state from your laptop (never the full
+`testnet-qorva-l2.json`, which holds the L2 and ML-KEM seeds):
+
+```bash
+# on your laptop
+npm run qorva:public-state
+scp .qorva/testnet-qorva-l2.public.json root@YOUR_VPS:/opt/qorva/.qorva/
+```
+
 Every variable is commented in `deploy/env.production.example`. The minimum is
 `NEXT_PUBLIC_QORVA_URL=https://your.domain`. Without `TELEGRAM_BOT_TOKEN` the worker runs
 webhooks only and /alerts shows a placeholder instead of the bot button.
