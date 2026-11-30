@@ -91,11 +91,16 @@ export function WalletChip({ collapsed = false, compact = false }: { collapsed?:
 /** Review an unsigned transaction, then hand it to QoreX. A bottom sheet on phones, a dialog from 640px. */
 type SignStep = "review" | "signing" | "done" | "refused";
 
-/** QoreX's refusal for a message type it cannot display, e.g. "cannot show what /qorechain.rdk.v1.MsgPostRollupData does". */
+/**
+ * QoreX refusals that retrying cannot fix: a message type it cannot display ("cannot show what
+ * /qorechain.rdk.v1.MsgPostRollupData does"), or one it reserves for itself ("/qorechain.pqc.v1.
+ * MsgRegisterKEMKey is managed by the wallet itself, not by a website").
+ */
 function unsupportedType(error: string): string | null {
-  const m = /cannot show what (\/[\w.]+) does/i.exec(error);
+  const m = /cannot show what (\/[\w.]+) does/i.exec(error) ?? /(\/[\w.]+) is managed by the wallet itself/i.exec(error);
   return m ? m[1] : null;
 }
+const walletManaged = (error: string) => /managed by the wallet itself/i.test(error);
 
 /**
  * The one review-and-sign sheet every on-chain action opens. Styled like the wallet picker: the user
@@ -258,13 +263,26 @@ export function ConfirmTx({
 
           {error && unsupportedType(error) ? (
             <div className="mt-4 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px] leading-relaxed text-fg-muted">
-              <p className="font-medium text-fg">QoreX can&apos;t sign this message type yet</p>
-              <p className="mt-1.5">
-                QoreX only signs messages it can show you, and this build cannot display{" "}
-                <code className="font-mono text-[12px] text-fg">{unsupportedType(error)}</code>. Nothing was signed or sent.
-                QoreChain plans a QoreX release that signs any QoreChain message; until then this action can&apos;t be signed from a
-                browser.
-              </p>
+              {walletManaged(error) ? (
+                <>
+                  <p className="font-medium text-fg">QoreX registers this key itself</p>
+                  <p className="mt-1.5">
+                    QoreX keeps <code className="font-mono text-[12px] text-fg">{unsupportedType(error)}</code> for itself: your
+                    encryption key is registered from inside QoreX, never by a website. Nothing was signed or sent. Once QoreX has
+                    registered a key for you, My account shows it here.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <p className="font-medium text-fg">QoreX can&apos;t sign this message type yet</p>
+                  <p className="mt-1.5">
+                    QoreX only signs messages it can show you, and this build cannot display{" "}
+                    <code className="font-mono text-[12px] text-fg">{unsupportedType(error)}</code>. Nothing was signed or sent.
+                    QoreChain plans a QoreX release that signs any QoreChain message; until then this action can&apos;t be signed from
+                    a browser.
+                  </p>
+                </>
+              )}
             </div>
           ) : error ? (
             <p className="mt-4 rounded-xl border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] leading-relaxed text-bad">

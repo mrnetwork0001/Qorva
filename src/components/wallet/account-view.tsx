@@ -273,9 +273,11 @@ export function AccountView() {
             >
               {data?.kem.registered && <p className="mt-2 font-mono text-[11.5px] text-fg-faint">fingerprint {data.kem.fingerprint} · block {data.kem.registeredHeight}</p>}
               {data && data.kem.registered === false && !kemOpen && (
-                <Button size="sm" className="mt-3" onClick={() => setKemOpen(true)}>
-                  Register an ML-KEM-1024 key
-                </Button>
+                <p className="mt-3 rounded-lg border border-line bg-surface/50 px-3 py-2.5 text-[12.5px] leading-relaxed text-fg-muted">
+                  QoreX registers ML-KEM keys itself and refuses to let any website do it (it answers that{" "}
+                  <code className="font-mono text-[11.5px]">MsgRegisterKEMKey</code> &ldquo;is managed by the wallet itself&rdquo;).
+                  Register one from inside QoreX; Qorva reads it from the chain and shows it here.
+                </p>
               )}
               {kemOpen && w.address && <RegisterKem address={w.address} onDone={() => { setKemOpen(false); setTimeout(load, 6000); }} />}
             </Check>

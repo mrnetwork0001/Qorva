@@ -315,7 +315,7 @@ const TOOL_GROUPS: ToolGroup[] = [
     tools: [
       { name: "Exits", line: "Withdrawals owed to you on any rollup, claimed with a Merkle proof in one signature.", href: "/console?view=exits" },
       { name: "Inbox", line: "Messages sealed with ML-KEM-1024 in your browser; only the recipient can open them.", href: "/console?view=inbox" },
-      { name: "My account", line: "Your address's ML-DSA-87 and ML-KEM-1024 status, and in-browser key registration.", href: "/console?view=account" },
+      { name: "My account", line: "Your address's ML-DSA-87 and ML-KEM-1024 status, read live from the chain.", href: "/console?view=account" },
     ],
   },
 ];
@@ -490,7 +490,7 @@ export function StackSection() {
             },
             {
               t: "Your wallet signs, not Qorva",
-              b: "Exits, the inbox and key registration are built unsigned on the server and signed in QoreX with the hybrid secp256k1 + ML-DSA-87 signature. ML-KEM keys are made in your browser.",
+              b: "Exits and the inbox are built unsigned on the server and handed to QoreX, which adds the hybrid secp256k1 + ML-DSA-87 signature. Qorva never holds a key. Messages are sealed in your browser.",
             },
             {
               t: "Contract, not a mock",

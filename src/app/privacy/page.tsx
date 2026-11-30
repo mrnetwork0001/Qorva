@@ -48,10 +48,10 @@ export default function PrivacyPage() {
             "Not stored on our server. Your browser remembers that you connected (see below) until you disconnect",
           ],
           [
-            "An ML-KEM-1024 key pair you create on My account",
-            "Your browser",
-            "The secret seed stays in your browser and is saved only to your own device as a file. Only the public key is sent, to build the registration transaction",
-            "Not stored by us; the public key becomes public on chain once you register it",
+            "An ML-KEM-1024 key you load or paste in the Inbox, to open messages sealed to you",
+            "You",
+            "Read in your browser and kept in memory only, to open messages. Never uploaded. (QoreX registers ML-KEM keys itself; Qorva does not register them)",
+            "Not stored by us; forgotten when you close the tab",
           ],
           [
             "Inbox messages you send",
