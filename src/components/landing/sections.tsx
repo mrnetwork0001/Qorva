@@ -277,6 +277,8 @@ const TOOLS: { name: string; line: string; href: string; needs: "none" | "QoreX"
   { name: "PQC hygiene", line: "Nine evidence-backed post-quantum checks per rollup, each re-runnable.", href: "/console?view=hygiene", needs: "none" },
   { name: "Reliability", line: "Cadence, anchoring, finality and liveness, measured from the chain.", href: "/console?view=reliability", needs: "none" },
   { name: "Network board", line: "Every rollup on QoreChain re-executed continuously, with README badges.", href: "/network", needs: "none" },
+  { name: "Alerts", line: "Divergence, missing anchors, open windows and upheld fraud proofs, to Telegram or a signed webhook.", href: "/alerts", needs: "none" },
+  { name: "Bounties", line: "Every upheld fraud challenge on QoreChain, and a hunter that only challenges proven fraud.", href: "/bounties", needs: "none" },
   { name: "Rollup CI", line: "A CLI and GitHub Action that fail your build the moment a root diverges.", href: "/docs/rollup-ci", needs: "none" },
   { name: "Exits", line: "Withdrawals owed to you on any rollup, claimed with a Merkle proof in one signature.", href: "/console?view=exits", needs: "QoreX" },
   { name: "Inbox", line: "Messages sealed with ML-KEM-1024 in your browser; only the recipient can open them.", href: "/console?view=inbox", needs: "QoreX" },

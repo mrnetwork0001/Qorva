@@ -195,6 +195,8 @@ export function SiteFooter() {
       links: [
         { label: "Console", href: "/console" },
         { label: "Network health", href: "/network" },
+        { label: "Alerts", href: "/alerts" },
+        { label: "Bounties", href: "/bounties" },
         { label: "Verify a receipt", href: "/receipt" },
         { label: "PQC hygiene", href: "/console?view=hygiene" },
         { label: "Watchtower", href: "/#fleet" },

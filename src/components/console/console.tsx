@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
-import { Activity, Atom, BookOpen, Bug, FileCheck2, Gauge, GitFork, Layers, LogOut, Mail, Radio, ShieldCheck, Split, Wallet } from "lucide-react";
+import { Activity, Atom, Bell, BookOpen, Trophy, Bug, FileCheck2, Gauge, GitFork, Layers, LogOut, Mail, Radio, ShieldCheck, Split, Wallet } from "lucide-react";
 import { PulsePill, QorvaMark } from "../chrome";
 import { useOverview } from "../use-network";
 import { ReplayView } from "./replay-view";
@@ -53,6 +53,8 @@ const ITEMS: SideItem[] = [
   { id: "hygiene", label: "PQC hygiene", icon: Atom },
   { id: "reliability", label: "Reliability", icon: Gauge },
   { id: "network", label: "Network board", icon: Activity, href: "/network" },
+  { id: "alerts", label: "Alerts", icon: Bell, href: "/alerts" },
+  { id: "bounties", label: "Bounties", icon: Trophy, href: "/bounties" },
   { id: "sequencer", label: "Sequencer sandbox", icon: Layers },
   { id: "testnet", label: "Testnet rollup", icon: Radio },
   { id: "account", label: "My account", icon: Wallet },
@@ -64,7 +66,7 @@ const ITEMS: SideItem[] = [
 // Ordered the way a session runs: check a rollup, watch the network, then build on QoreChain.
 const GROUPS: SideGroup[] = [
   { label: "Verify", ids: ["replay", "debugger", "whatif", "receipts"] },
-  { label: "Watch", ids: ["watchtower", "hygiene", "reliability", "network"] },
+  { label: "Watch", ids: ["watchtower", "hygiene", "reliability", "network", "alerts", "bounties"] },
   { label: "Build", ids: ["sequencer", "testnet"] },
   { label: "You", ids: ["account", "exits", "inbox"] },
   { label: "Learn", ids: ["docs"] },
@@ -80,6 +82,8 @@ const MORE_TOOLS = [
   { id: "inbox", label: "Inbox", line: "Messages sealed with ML-KEM-1024, opened only by you.", icon: Mail },
   { id: "reliability", label: "Reliability", line: "Cadence, anchoring, finality and liveness per rollup.", icon: Gauge },
   { id: "whatif", label: "What-if", line: "Fork a rollup, add hypothetical entries, see the root.", icon: Split },
+  { id: "alerts", label: "Alerts", line: "Telegram or signed webhooks when a rollup misbehaves.", icon: Bell, href: "/alerts" },
+  { id: "bounties", label: "Bounties", line: "Every upheld fraud challenge, and who earned the bond.", icon: Trophy, href: "/bounties" },
 ];
 
 export function Console() {
