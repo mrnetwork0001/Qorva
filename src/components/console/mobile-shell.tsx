@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { BookOpen, ChevronRight, Ellipsis, Eye, GitFork, House, RefreshCw, ShieldAlert, ShieldCheck, Bug } from "lucide-react";
+import { BookOpen, Bug, ChevronRight, Ellipsis, Eye, GitFork, House, RefreshCw, Scale, ShieldAlert, ShieldCheck } from "lucide-react";
 import { PulsePill, QorvaMark } from "../chrome";
 import { cx } from "../ui";
 import { fmt, useOverview } from "../use-network";
@@ -244,6 +244,7 @@ export function MoreView({ go, tools }: { go: (view: string) => void; tools: { i
         <h2 className="mb-2.5 px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-faint">Help</h2>
         <List>
           <Row icon={BookOpen} title="Docs" line="How every tool works, the API and the limits." href="/docs" />
+          <Row icon={Scale} title="Terms & privacy" line="Terms of use, privacy, disclaimer and security." href="/terms" />
           <Row icon={House} title="Back to the site" line="The Qorva landing page." href="/" />
         </List>
       </section>

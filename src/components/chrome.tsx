@@ -208,7 +208,8 @@ export function SiteFooter() {
         <div className="md:col-span-4">
           <Wordmark />
           <p className="mt-4 max-w-xs text-[14px] leading-relaxed text-fg-faint">
-            A post-quantum app-chain and public watchtower for QoreChain. Built for the Developer Fest, Expert track.
+            Rollup devtools for QoreChain: replay any rollup from its L1 inbox, verify every state root and ML-DSA-87
+            anchor, and fail CI the moment one diverges.
           </p>
           <div className="mt-6">
             <PulsePill />
@@ -234,9 +235,21 @@ export function SiteFooter() {
           </div>
         ))}
       </div>
-      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-4 border-t border-line px-6 py-6 font-mono text-[11px] uppercase tracking-[0.1em] text-fg-faint">
-        <span>qorva-l2 · qorechain-diana · evm 9800</span>
-        <span>Testnet only. Not audited. No value at risk.</span>
+      <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-line px-6 py-6 font-mono text-[11px] uppercase tracking-[0.1em] text-fg-faint">
+        <span>© 2026 Qorva · code under Apache-2.0</span>
+        <nav aria-label="Legal" className="flex flex-wrap gap-x-6 gap-y-2">
+          {[
+            ["Terms", "/terms"],
+            ["Privacy", "/privacy"],
+            ["Disclaimer", "/disclaimer"],
+            ["Security", "/security"],
+          ].map(([l, h]) => (
+            <Link key={h} href={h} className="transition-colors hover:text-fg">
+              {l}
+            </Link>
+          ))}
+        </nav>
+        <span>Testnet only · not audited · no value at risk</span>
       </div>
     </footer>
   );
