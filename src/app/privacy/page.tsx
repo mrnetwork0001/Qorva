@@ -66,6 +66,18 @@ export default function PrivacyPage() {
             "Addresses: not stored. Key file: forgotten when you close the tab",
           ],
           [
+            "Telegram alert subscriptions: your chat id, the rollups you watch, the alert kinds you mute, when you subscribed",
+            "You, by messaging the Qorva bot",
+            "Sending you the alerts you asked for",
+            "Until you send /unwatch all or remove the bot from the group; then deleted",
+          ],
+          [
+            "Webhook subscriptions: the URL, its signing secret, the rollup and alert kinds, when you subscribed, and delivery health (failure count, last error, last success)",
+            "You, on /alerts",
+            "Delivering signed alerts to your URL. Your IP address is held in memory only, to rate-limit sign-ups",
+            "Until you unsubscribe with the secret; a webhook that keeps failing is paused",
+          ],
+          [
             "A settlement receipt you paste into /receipt",
             "You",
             "Verified against the chain and returned to you",
@@ -153,7 +165,7 @@ export default function PrivacyPage() {
       <H2 id="changes">10. Changes</H2>
       <P>
         If what we collect changes, we will update this policy before the change goes live, and the version and effective
-        date at the top of this page will change. Version 1.1 added the optional QoreX connection and in-browser ML-KEM keys.
+        date at the top of this page will change. Version 1.1 added the optional QoreX connection and in-browser ML-KEM keys; version 1.2 added Telegram and webhook alerts.
       </P>
     </LegalPage>
   );

@@ -18,7 +18,7 @@ export const LEGAL = {
   logRetention: "[log retention period]",
   /** Date these documents take effect (UTC). */
   effective: "30 November 2026",
-  version: "1.1",
+  version: "1.2",
 } as const;
 
 export const isPlaceholder = (v: string) => /^\[.*\]$/.test(v);
