@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { X } from "lucide-react";
+import { ChevronDown, ShieldCheck, X } from "lucide-react";
 import { QOREX_DOWNLOAD_URLS } from "@qorechain/qorex-types";
 import { QOREX_ICON_DATA_URI } from "@qorechain/qorex-types/icon";
-import { Pill, cx } from "../ui";
+import { QorvaMark } from "../chrome";
+import { Accent } from "../heroes/shared";
+import { cx } from "../ui";
 import { useQorex } from "./wallet";
 
 /**
- * The one wallet picker every Connect button opens. It lists QoreChain wallets with an honest
- * status: only a wallet that can add QoreChain's hybrid ML-DSA-87 signature can be selected.
+ * The one wallet picker every Connect button opens. Only a wallet that can add QoreChain's hybrid
+ * ML-DSA-87 signature can be chosen; the others are explained, not offered.
  */
 
 type Detected = { keplr: boolean; leap: boolean; evm: boolean };
@@ -25,37 +27,15 @@ function useDetected(open: boolean): Detected {
   return d;
 }
 
-function Tile({ letter }: { letter: string }) {
-  return (
-    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-line-strong bg-surface font-mono text-[15px] text-fg-faint">
-      {letter}
-    </span>
-  );
-}
-
-function Unsupported({ letter, name, line, installed, why }: { letter: string; name: string; line: string; installed: boolean; why: string }) {
-  return (
-    <li className="flex gap-3.5 px-4 py-3.5 opacity-60">
-      <Tile letter={letter} />
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[15px] text-fg">{name}</span>
-          <Pill tone="idle">{installed ? "installed · can't sign here" : "not compatible"}</Pill>
-        </div>
-        <p className="mt-0.5 text-[12.5px] text-fg-faint">{line}</p>
-        <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-muted">{why}</p>
-      </div>
-    </li>
-  );
-}
-
 export function WalletPicker() {
   const w = useQorex();
   const detected = useDetected(w.pickerOpen);
-  const qorexFound = w.status !== "absent" && w.status !== "checking";
+  const [why, setWhy] = useState(false);
+  const found = w.status !== "absent" && w.status !== "checking";
 
   useEffect(() => {
     if (!w.pickerOpen) return;
+    setWhy(false);
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && w.closePicker();
     window.addEventListener("keydown", onKey);
     const root = document.documentElement;
@@ -69,119 +49,137 @@ export function WalletPicker() {
 
   if (!w.pickerOpen) return null;
 
+  const others = [
+    { name: "Keplr", installed: detected.keplr },
+    { name: "Leap", installed: detected.leap },
+    { name: "MetaMask / EVM", installed: detected.evm },
+  ];
+
   return (
     <div
-      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/65 backdrop-blur-[2px] sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-[3px] sm:items-center sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && w.closePicker()}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="wallet-picker-title"
-        className="hx-fig max-h-[94dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl bg-paper shadow-elev-3 sm:max-w-[480px] sm:rounded-2xl"
+        className="relative max-h-[94dvh] w-full overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl border border-line-strong bg-paper shadow-elev-3 [scrollbar-width:thin] sm:max-w-[440px] sm:rounded-3xl"
       >
-        <div className="sticky top-0 z-10 flex items-start justify-between gap-4 border-b border-line bg-paper/95 px-5 pb-4 pt-5 backdrop-blur">
-          <div>
-            <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-fg-faint">QoreChain testnet · qorechain-diana</div>
-            <h2 id="wallet-picker-title" className="mt-1.5 text-[20px] font-medium tracking-[-0.01em] text-fg">
-              Connect a wallet
-            </h2>
-          </div>
-          <button onClick={w.closePicker} aria-label="Close" className="flex h-9 w-9 items-center justify-center rounded-md text-fg-faint hover:bg-surface hover:text-fg">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+        {/* faint drafting grid behind the top of the card */}
+        <div aria-hidden className="grid-paper pointer-events-none absolute inset-x-0 top-0 h-56 opacity-70 [mask-image:linear-gradient(to_bottom,#000,transparent)]" />
 
-        <div className="px-5 pt-4" style={{ paddingBottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}>
-          <p className="text-[13.5px] leading-relaxed text-fg-muted">
-            QoreChain&apos;s native lane only accepts transactions that also carry an ML-DSA-87 signature, so a wallet has to
-            add that post-quantum layer to be used here.
+        <div className="relative px-7 pt-7" style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
+          <div className="flex items-start justify-between">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl border border-line-strong bg-surface/80">
+              <QorvaMark className="h-6 w-6" />
+            </span>
+            <button onClick={w.closePicker} aria-label="Close" className="-mr-2 -mt-1 flex h-9 w-9 items-center justify-center rounded-md text-fg-faint hover:bg-surface hover:text-fg">
+              <X className="h-[18px] w-[18px]" />
+            </button>
+          </div>
+
+          <h2 id="wallet-picker-title" className="mt-6 text-[34px] font-light leading-[1.05] tracking-[-0.03em] text-fg">
+            Connect to <Accent className="text-ok">Qorva.</Accent>
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">
+            QoreX adds the post-quantum ML-DSA-87 signature QoreChain requires. Qorva only reads your public qor1 address: no
+            seed phrase, no sign-up.
           </p>
 
-          <div className="mt-4 font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-faint">Works with Qorva</div>
-          <ul className="mt-2 overflow-hidden rounded-xl border border-line-strong">
-            <li>
-              <button
-                onClick={() => (qorexFound ? w.connectQorex() : undefined)}
-                disabled={!qorexFound || w.status === "connecting"}
-                className={cx(
-                  "flex w-full gap-3.5 px-4 py-4 text-left transition-colors",
-                  qorexFound ? "hover:bg-surface active:bg-surface" : "cursor-default"
-                )}
+          {/* primary */}
+          {found ? (
+            <button
+              onClick={() => w.connectQorex()}
+              disabled={w.status === "connecting"}
+              className="mt-7 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-fg text-[15.5px] font-medium text-paper transition-[background-color,transform] hover:bg-[#e4e4e7] active:scale-[0.99] disabled:opacity-70"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={QOREX_ICON_DATA_URI} alt="" width={24} height={24} className="h-6 w-6 rounded-md" />
+              {w.status === "connecting" ? "Approve in QoreX…" : w.status === "connected" ? "Connected" : "Continue with QoreX"}
+            </button>
+          ) : w.status === "checking" ? (
+            <div className="mt-7 flex h-14 w-full items-center justify-center rounded-full border border-line-strong text-[14px] text-fg-faint">Looking for QoreX…</div>
+          ) : (
+            <div className="mt-7">
+              <a
+                href={QOREX_DOWNLOAD_URLS.chrome}
+                target="_blank"
+                rel="noreferrer"
+                className="flex h-14 w-full items-center justify-center gap-3 rounded-full bg-fg text-[15.5px] font-medium text-paper transition-colors hover:bg-[#e4e4e7]"
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={QOREX_ICON_DATA_URI} alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />
-                <span className="min-w-0 flex-1">
-                  <span className="flex flex-wrap items-center gap-2">
-                    <span className="text-[15.5px] text-fg">QoreX</span>
-                    <Pill tone={w.status === "connected" ? "ok" : qorexFound ? "ok" : w.status === "checking" ? "checking" : "warn"}>
-                      {w.status === "connected" ? "connected" : w.status === "connecting" ? "check QoreX…" : qorexFound ? "detected" : w.status === "checking" ? "looking…" : "not installed"}
-                    </Pill>
-                  </span>
-                  <span className="mt-0.5 block text-[12.5px] text-fg-faint">Official QoreChain wallet · hybrid secp256k1 + ML-DSA-87</span>
-                  <span className="mt-1.5 block text-[12.5px] leading-relaxed text-fg-muted">
-                    {qorexFound
-                      ? "Select to connect. QoreX asks you to approve this site; Qorva then sees your public qor1 address only."
-                      : "Install QoreX, then reload this page."}
-                  </span>
-                </span>
-              </button>
-              {!qorexFound && w.status !== "checking" && (
-                <div className="flex flex-wrap gap-2 border-t border-line px-4 py-3">
-                  {(
-                    [
-                      ["Chrome, Brave, Edge", QOREX_DOWNLOAD_URLS.chrome],
-                      ["Firefox", QOREX_DOWNLOAD_URLS.firefox],
-                      ["Safari (Mac)", QOREX_DOWNLOAD_URLS.safari],
-                    ] as const
-                  ).map(([label, href]) => (
-                    <a
-                      key={href}
-                      href={href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-full border border-line-strong px-3.5 py-1.5 text-[12.5px] text-fg transition-colors hover:border-line-bold hover:bg-surface"
-                    >
-                      Install for {label}
-                    </a>
+                <img src={QOREX_ICON_DATA_URI} alt="" width={24} height={24} className="h-6 w-6 rounded-md" />
+                Install QoreX
+              </a>
+              <p className="mt-2.5 text-center text-[12.5px] text-fg-faint">
+                For{" "}
+                <a href={QOREX_DOWNLOAD_URLS.chrome} target="_blank" rel="noreferrer" className="u-link text-fg-muted">
+                  Chrome, Brave, Edge
+                </a>
+                {" · "}
+                <a href={QOREX_DOWNLOAD_URLS.firefox} target="_blank" rel="noreferrer" className="u-link text-fg-muted">
+                  Firefox
+                </a>
+                {" · "}
+                <a href={QOREX_DOWNLOAD_URLS.safari} target="_blank" rel="noreferrer" className="u-link text-fg-muted">
+                  Safari
+                </a>
+                . Reload this page after installing.
+              </p>
+            </div>
+          )}
+          {found && w.status !== "connected" && (
+            <p className="mt-2.5 text-center font-mono text-[10.5px] uppercase tracking-[0.14em] text-ok">QoreX detected in this browser</p>
+          )}
+          {w.error && <p className="mt-3 rounded-lg border border-bad/30 bg-bad-soft px-3 py-2 text-center text-[12.5px] text-bad">{w.error}</p>}
+
+          {/* or */}
+          <div className="my-6 flex items-center gap-4 text-[13px] text-fg-faint">
+            <span className="h-px flex-1 bg-line-strong" />
+            or
+            <span className="h-px flex-1 bg-line-strong" />
+          </div>
+
+          <button
+            onClick={w.closePicker}
+            className="flex h-12 w-full items-center justify-center rounded-full border border-line-strong text-[14.5px] text-fg transition-colors hover:border-line-bold hover:bg-surface"
+          >
+            Browse without a wallet
+          </button>
+          <p className="mt-2.5 text-center text-[12.5px] text-fg-faint">Replay, receipts, the debugger and the network board need no wallet.</p>
+
+          {/* why only QoreX */}
+          <div className="mt-6 rounded-2xl border border-line">
+            <button onClick={() => setWhy((v) => !v)} aria-expanded={why} className="flex w-full items-center justify-between px-4 py-3 text-left text-[13px] text-fg-muted hover:text-fg">
+              Why only QoreX?
+              <ChevronDown className={cx("h-4 w-4 text-fg-faint transition-transform", why && "rotate-180")} />
+            </button>
+            {why && (
+              <div className="border-t border-line px-4 pb-4 pt-3">
+                <p className="text-[12.5px] leading-relaxed text-fg-muted">
+                  QoreChain refuses native transactions that lack an ML-DSA-87 (FIPS 204) signature next to the classical one.
+                  Today only QoreX adds it. Keplr and Leap sign classically, and EVM wallets reach the EVM lane only.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {others.map((o) => (
+                    <span key={o.name} className="rounded-full border border-line-strong px-2.5 py-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-fg-faint">
+                      {o.name} · {o.installed ? "installed, can't sign" : "not supported"}
+                    </span>
                   ))}
                 </div>
-              )}
-            </li>
-          </ul>
-          {w.error && <p className="mt-3 rounded-lg border border-bad/30 bg-bad-soft px-3 py-2 text-[12.5px] text-bad">{w.error}</p>}
+              </div>
+            )}
+          </div>
 
-          <div className="mt-5 font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-faint">Not compatible yet</div>
-          <ul className="mt-2 divide-y divide-line overflow-hidden rounded-xl border border-line">
-            <Unsupported
-              letter="K"
-              name="Keplr"
-              line="Cosmos wallet"
-              installed={detected.keplr}
-              why="Signs with a classical key only; QoreChain refuses native transactions without the ML-DSA-87 layer."
-            />
-            <Unsupported
-              letter="L"
-              name="Leap"
-              line="Cosmos wallet"
-              installed={detected.leap}
-              why="Signs with a classical key only; QoreChain refuses native transactions without the ML-DSA-87 layer."
-            />
-            <Unsupported
-              letter="E"
-              name="MetaMask and other EVM wallets"
-              line="QoreChain EVM, chain 9800"
-              installed={detected.evm}
-              why="Reach QoreChain's EVM lane only. Qorva's actions (key registration, fraud challenges) are native-lane messages."
-            />
-          </ul>
-
-          <p className="mt-5 text-[12px] leading-relaxed text-fg-faint">
-            Qorva never asks for a seed phrase or private key. Every transaction is shown to you and signed inside your
-            wallet.{" "}
-            <Link href="/privacy" onClick={w.closePicker} className="u-link text-fg-muted">
-              What Qorva sees
-            </Link>
+          <p className="mt-6 flex items-center justify-center gap-2 text-center text-[12px] text-fg-faint">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+            <span>
+              Signed in QoreX with ML-DSA-87 · Qorva never holds your keys ·{" "}
+              <Link href="/privacy" onClick={w.closePicker} className="u-link text-fg-muted">
+                Privacy
+              </Link>
+            </span>
           </p>
         </div>
       </div>
