@@ -223,3 +223,21 @@ body {
   [data-reveal] .kicker-line, [data-reveal] .rw > span { clip-path: none !important; transform: none !important; }
   [data-reveal] .kicker-line::after { transform: none !important; }
 }
+
+/* ----- Phone layout (≤ 900px) ----- */
+
+/* burger that turns into an x */
+.q-burger { display: inline-flex; width: 38px; height: 38px; flex-direction: column; align-items: center; justify-content: center; gap: 4.5px; border: 1px solid var(--line-strong); border-radius: 8px; color: rgb(var(--fg)); }
+.q-burger span { width: 16px; height: 1.5px; background: currentColor; transition: transform 0.22s, opacity 0.2s; }
+.q-burger.open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.q-burger.open span:nth-child(2) { opacity: 0; }
+.q-burger.open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+@media (min-width: 901px) { .q-burger { display: none; } }
+
+/* overflow guards: nothing may widen the page on a phone. `clip`, not `hidden`, keeps sticky headers working. */
+html, body { overflow-x: clip; }
+@media (max-width: 900px) {
+  main, section, aside { min-width: 0; max-width: 100%; }
+  input, select, textarea { font-size: 16px !important; }
+  table { min-width: 0; }
+}
