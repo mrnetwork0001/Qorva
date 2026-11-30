@@ -50,7 +50,7 @@ import {
 /* Env: only the keys this worker uses; operator keys are never loaded      */
 /* ------------------------------------------------------------------------ */
 
-const ENV_KEYS = /^(ALERTS_[A-Z0-9_]+|TELEGRAM_BOT_TOKEN|TELEGRAM_API_BASE|NEXT_PUBLIC_QORVA_URL|NEXT_PUBLIC_TELEGRAM_BOT)$/;
+const ENV_KEYS = /^(ALERTS_[A-Z0-9_]+|QORVA_GATE_PASSWORD|TELEGRAM_BOT_TOKEN|TELEGRAM_API_BASE|NEXT_PUBLIC_QORVA_URL|NEXT_PUBLIC_TELEGRAM_BOT)$/;
 for (const f of [".env.production.local", ".env.local", ".env.production", ".env"]) {
   const file = path.join(process.cwd(), f);
   if (!existsSync(file)) continue;
@@ -192,7 +192,11 @@ async function collectSnapshot(state: WorkerState): Promise<{ snap: ChainSnapsho
         // Reuse the web app's board: ask it to refresh in the background (its own sweep, under its
         // own memory cap), then read what it saved. The worker itself replays nothing.
         const web = (process.env.ALERTS_WEB_ORIGIN || "http://127.0.0.1:3098").replace(/\/+$/, "");
-        await fetch(`${web}/api/health-board?wait=0`, { signal: AbortSignal.timeout(15_000) }).catch(() => {});
+        // Behind the private-preview gate the worker signs in like a visitor, with the same cookie.
+        const { GATE_COOKIE, gateToken } = await import("../src/lib/gate");
+        const pw = (process.env.QORVA_GATE_PASSWORD ?? "").trim();
+        const headers: Record<string, string> = pw ? { cookie: `${GATE_COOKIE}=${await gateToken(pw)}` } : {};
+        await fetch(`${web}/api/health-board?wait=0`, { headers, signal: AbortSignal.timeout(15_000) }).catch(() => {});
         b = await nh.readSavedHealthBoard();
       } else {
         let res = await nh.getHealthBoard({ wait: true });

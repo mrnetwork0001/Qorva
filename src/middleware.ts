@@ -1,7 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { GATE_COOKIE, gatePassword, gateToken, sameString } from "@/lib/gate";
 
 /**
- * For a public deployment: per-IP rate limits on /api/*. Every API route turns into calls to QoreChain's public testnet
+ * For a public deployment: per-IP rate limits on /api/*, and an optional private-preview password
+ * gate (QORVA_GATE_PASSWORD; see src/lib/gate.ts and /gate). Every API route turns into calls to QoreChain's public testnet
  *    endpoints, which rate-limit us in turn, so one busy visitor must not exhaust them for everyone.
  *    Heavy routes (re-execution, forks, transaction building) get a tighter budget than reads.
  * (Early design previews, /legacy and /heroes/*, are hidden in production by their own layouts.)
@@ -18,7 +20,7 @@ const buckets = new Map<string, Bucket>();
 // /api/pqc-hygiene, /api/reliability, /api/bounties) serve a cached sweep, so they count as reads
 // unless ?fresh=1 forces new work.
 const HEAVY = ["/api/replay", "/api/whatif", "/api/debug", "/api/exits", "/api/inbox/build", "/api/wallet/build", "/api/account"];
-const HEAVY_POST = ["/api/appchain", "/api/sentinel", "/api/receipt", "/api/alerts/subscribe"];
+const HEAVY_POST = ["/api/appchain", "/api/sentinel", "/api/receipt", "/api/alerts/subscribe", "/api/gate"];
 
 const num = (v: string | undefined, d: number) => (v && Number.isFinite(Number(v)) && Number(v) > 0 ? Number(v) : d);
 const LIMITS = {
@@ -60,29 +62,50 @@ function sweep() {
   if (buckets.size > 50_000) buckets.clear();
 }
 
-export function middleware(req: NextRequest) {
+export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
   if (pathname.startsWith("/api/")) {
     // On in production; QORVA_RATE_LIMIT=1 turns it on in development, =0 turns it off.
     const on = process.env.QORVA_RATE_LIMIT ? process.env.QORVA_RATE_LIMIT === "1" : process.env.NODE_ENV === "production";
-    if (!on) return NextResponse.next();
-    sweep();
-    const under = (list: string[]) => list.some((p) => pathname === p || pathname.startsWith(p + "/"));
-    const heavy =
-      under(HEAVY) || (req.method !== "GET" && under(HEAVY_POST)) || req.nextUrl.searchParams.get("fresh") === "1";
-    const cls = heavy ? "heavy" : "read";
-    const r = take(`${cls}:${clientIp(req)}`, LIMITS[cls].perMinute);
-    if (!r.ok) {
-      return NextResponse.json(
-        { error: "Too many requests from your address. Wait a moment and try again.", retryAfterSeconds: r.retryAfter },
-        { status: 429, headers: { "retry-after": String(r.retryAfter) } },
-      );
+    if (on) {
+      sweep();
+      const under = (list: string[]) => list.some((p) => pathname === p || pathname.startsWith(p + "/"));
+      const heavy =
+        under(HEAVY) || (req.method !== "GET" && under(HEAVY_POST)) || req.nextUrl.searchParams.get("fresh") === "1";
+      const cls = heavy ? "heavy" : "read";
+      const r = take(`${cls}:${clientIp(req)}`, LIMITS[cls].perMinute);
+      if (!r.ok) {
+        return NextResponse.json(
+          { error: "Too many requests from your address. Wait a moment and try again.", retryAfterSeconds: r.retryAfter },
+          { status: 429, headers: { "retry-after": String(r.retryAfter) } },
+        );
+      }
+    }
+  }
+
+  // Private-preview gate (only when QORVA_GATE_PASSWORD is set on the server).
+  const password = gatePassword();
+  if (password && pathname !== "/gate" && pathname !== "/api/gate") {
+    const cookie = req.cookies.get(GATE_COOKIE)?.value ?? "";
+    if (!sameString(cookie, await gateToken(password))) {
+      if (pathname.startsWith("/api/")) {
+        return NextResponse.json({ error: "Qorva is in private preview. Sign in at /gate." }, { status: 401 });
+      }
+      // Behind Caddy, Next's own idea of the URL is http://localhost:3098; the browser's is in the
+      // Host and X-Forwarded-Proto headers Caddy passes through.
+      const proto = (req.headers.get("x-forwarded-proto") ?? req.nextUrl.protocol.replace(":", "")).split(",")[0].trim();
+      const host = req.headers.get("host") ?? req.nextUrl.host;
+      const next = encodeURIComponent(pathname + req.nextUrl.search);
+      return NextResponse.redirect(`${proto}://${host}/gate?next=${next}`, 307);
     }
   }
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ["/api/:path*"],
+  // Node.js runtime, so the gate password is read from the server's environment at run time.
+  runtime: "nodejs",
+  // Everything except build assets and the public images the sign-in page itself needs.
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icon.svg|apple-icon|images/|brand/).*)"],
 };
