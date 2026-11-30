@@ -267,6 +267,16 @@ describe("dedupe and triage", () => {
     expect(chatWants({ rollups: ["*"], muted: ["quiet"] }, e)).toBe(false);
     expect(chatWants({ rollups: ["veil-pay-1"], muted: [] }, e)).toBe(true);
   });
+
+  it("watch all skips routine challenge-window notices unless the rollup is also watched by name", () => {
+    const win = { rollupId: "sealed-scouts-1", kind: "window-open" as const };
+    const crit = { rollupId: "sealed-scouts-1", kind: "divergence" as const };
+    expect(chatWants({ rollups: ["*"], muted: [] }, crit)).toBe(true);
+    expect(chatWants({ rollups: ["*"], muted: [] }, win)).toBe(false);
+    expect(chatWants({ rollups: ["*", "sealed-scouts-1"], muted: [] }, win)).toBe(true);
+    expect(chatWants({ rollups: ["sealed-scouts-1"], muted: [] }, win)).toBe(true);
+    expect(chatWants({ rollups: ["sealed-scouts-1"], muted: ["window-open"] }, win)).toBe(false);
+  });
 });
 
 /* ------------------------------------------------------------------------ */
@@ -411,8 +421,11 @@ describe("Telegram command parsing", () => {
     expect(chats["42"].muted).toEqual(["window-open"]);
     expect(handleTelegramUpdate(msg("/list"), chats, ctx).reply).toContain("Muted: window");
     handleTelegramUpdate(msg("/watch all"), chats, ctx);
+    // Named rollups stay next to "*": they keep their challenge-window notices.
+    expect(chats["42"].rollups).toEqual(["*", "veil-pay-1"]);
+    expect(handleTelegramUpdate(msg("/list"), chats, ctx).reply).toContain("warnings and critical alerts");
+    handleTelegramUpdate(msg("/unwatch veil-pay-1"), chats, ctx);
     expect(chats["42"].rollups).toEqual(["*"]);
-    expect(handleTelegramUpdate(msg("/unwatch tree-rings"), chats, ctx).reply).toContain("/unwatch all");
     r = handleTelegramUpdate(msg("/unwatch all"), chats, ctx);
     expect(r.changed).toBe(true);
     expect(chats).toEqual({});

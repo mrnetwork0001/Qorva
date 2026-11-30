@@ -590,8 +590,17 @@ export function webhookWants(s: Pick<WebhookSubscription, "rollup" | "kinds">, e
   return (s.rollup === "*" || s.rollup === e.rollupId) && (s.kinds.length === 0 || s.kinds.includes(e.kind));
 }
 
+/**
+ * Whether a Telegram chat gets an alert. "/watch all" means every warning and critical alert on every
+ * rollup; routine challenge-window notices (several an hour on busy rollups) come only for rollups the
+ * chat watches by name, so a person watching everything is not flooded.
+ */
 export function chatWants(c: Pick<TelegramChat, "rollups" | "muted">, e: Pick<AlertEvent, "rollupId" | "kind">) {
-  return (c.rollups.includes("*") || c.rollups.includes(e.rollupId)) && !c.muted.includes(e.kind);
+  const named = c.rollups.includes(e.rollupId);
+  if (!named && !c.rollups.includes("*")) return false;
+  if (c.muted.includes(e.kind)) return false;
+  if (e.kind === "window-open" && !named) return false;
+  return true;
 }
 
 export function newWebhookCredentials() {
@@ -1026,7 +1035,8 @@ export interface TelegramUpdate {
 export const TELEGRAM_HELP = [
   "<b>Qorva alerts</b> for QoreChain testnet rollups.",
   "",
-  "/watch &lt;rollup|all&gt; — get alerts for a rollup (or every rollup)",
+  "/watch all — warnings and critical alerts for every rollup",
+  "/watch &lt;rollup&gt; — everything for one rollup, including each new challenge window",
   "/unwatch &lt;rollup|all&gt; — stop",
   "/list — what this chat watches",
   "/status — the worker's last check and open issues",
@@ -1038,7 +1048,11 @@ export const TELEGRAM_HELP = [
 
 export function describeChat(c: TelegramChat | undefined) {
   if (!c || !c.rollups.length) return "This chat watches nothing yet. Try /watch all or /watch &lt;rollup&gt;.";
-  const what = c.rollups.includes("*") ? "every rollup" : c.rollups.map((r) => `<code>${escapeHtml(r)}</code>`).join(", ");
+  const named = c.rollups.filter((r) => r !== "*");
+  const list = named.map((r) => `<code>${escapeHtml(r)}</code>`).join(", ");
+  const what = c.rollups.includes("*")
+    ? `every rollup (warnings and critical alerts)${named.length ? `, plus challenge-window notices for ${list}` : ". Challenge-window notices come only for rollups you /watch by name"}`
+    : list;
   const muted = c.muted.length ? `\nMuted: ${c.muted.map((k) => KIND_INFO[k].short).join(", ")}` : "";
   return `Watching ${what}.${muted}`;
 }
@@ -1107,7 +1121,8 @@ export function handleTelegramUpdate(u: TelegramUpdate, chats: Record<string, Te
         );
       if (cmd.cmd === "watch") {
         const c = (chats[key] ??= { chatId, rollups: [], muted: [], createdAt: (ctx.now ?? new Date()).toISOString() });
-        c.rollups = ids.includes("*") || c.rollups.includes("*") ? ["*"] : [...new Set([...c.rollups, ...ids])];
+        // Named rollups are kept next to "*": they still select challenge-window notices.
+        c.rollups = [...new Set([...c.rollups, ...ids])].sort((a, b) => (a === "*" ? -1 : b === "*" ? 1 : a.localeCompare(b)));
         return out(`${describeChat(c)}\nYou will get one message per event. /status shows what is open right now.`, true);
       }
       if (!chat) return out("This chat watches nothing.");
@@ -1115,7 +1130,6 @@ export function handleTelegramUpdate(u: TelegramUpdate, chats: Record<string, Te
         delete chats[key];
         return out("Stopped all alerts for this chat. Nothing about it is kept.", true);
       }
-      if (chat.rollups.includes("*")) return out("This chat watches every rollup. Send /unwatch all, then /watch the ones you want.");
       chat.rollups = chat.rollups.filter((r) => !ids.includes(r));
       if (!chat.rollups.length) delete chats[key];
       return out(describeChat(chats[key]), true);

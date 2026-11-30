@@ -10,7 +10,8 @@ import { WebhookForm } from "./webhook-form";
 import { useAlerts, type WorkerView } from "./use-alerts";
 
 const COMMANDS: Array<[string, string]> = [
-  ["/watch <rollup|all>", "alerts for one rollup, or every rollup"],
+  ["/watch all", "warnings and critical alerts for every rollup"],
+  ["/watch <rollup>", "everything for one rollup, incl. each challenge window"],
   ["/unwatch <rollup|all>", "stop"],
   ["/list", "what this chat watches"],
   ["/status", "last check and open issues"],
