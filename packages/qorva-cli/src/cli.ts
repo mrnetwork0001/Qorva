@@ -208,11 +208,11 @@ function batchRow(b: BatchEv) {
 }
 
 /**
- * The replay core reads the inbox through the SDK's searchTxs, which stops after 50 pages
- * of 100 transactions. A rollup with more posts than that reports its later batches as
- * "not in the transaction index", which is misleading, so say what actually happened.
+ * The replay core reads the inbox through the SDK's searchTxs with up to 1,000 pages of 100
+ * transactions (src/lib/replay-engine.ts). A rollup with more posts than that would report its
+ * later batches as "not in the transaction index", which is misleading, so say what happened.
  */
-const SEARCH_CAP = 50 * 100;
+const SEARCH_CAP = 1000 * 100;
 async function indexCapNote(rollupId: string, rest: string): Promise<string | null> {
   try {
     const q = encodeURIComponent(`rdk_data_posted.rollup_id='${rollupId}'`);
@@ -221,7 +221,7 @@ async function indexCapNote(rollupId: string, rest: string): Promise<string | nu
     if (total <= SEARCH_CAP) return null;
     return (
       `Note: this rollup has ${total} posting transactions and the replay core reads the first ${SEARCH_CAP} ` +
-      `(SDK searchTxs page cap), so later batches were not replayed. Use --max to verify a prefix.`
+      `(the replay core's page cap), so later batches were not replayed. Use --max to verify a prefix.`
     );
   } catch {
     return null;
