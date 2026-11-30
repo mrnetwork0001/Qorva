@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { Eye, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { PulsePill, QorvaMark } from "../chrome";
 import { cx } from "../ui";
+import { WalletChip } from "../wallet/wallet-ui";
 
 export type Icon = React.ComponentType<{ className?: string }>;
 
@@ -176,7 +177,7 @@ export function ConsoleSidebar({
         })}
       </nav>
 
-      {/* Pinned footer: network status, then who is using it (read-only until a wallet is connected) */}
+      {/* Pinned footer: network status, then the connected QoreX account (read-only until one connects) */}
       <div className={cx("border-t border-line", collapsed ? "flex flex-col items-center gap-3 py-3" : "space-y-3 p-4")}>
         {collapsed ? (
           <span title="QoreChain testnet status" className="flex h-8 w-8 items-center justify-center">
@@ -185,20 +186,7 @@ export function ConsoleSidebar({
         ) : (
           <PulsePill compact />
         )}
-        <div
-          className={cx("flex items-center gap-2.5 text-fg-muted", collapsed && "justify-center")}
-          title="Read-only: Qorva reads the chain. No wallet is connected."
-        >
-          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-line-strong">
-            <Eye className="h-3.5 w-3.5" />
-          </span>
-          {!collapsed && (
-            <span className="min-w-0">
-              <span className="block text-[13px] text-fg">Read-only</span>
-              <span className="block truncate font-mono text-[10.5px] uppercase tracking-[0.1em] text-fg-faint">qorechain-diana</span>
-            </span>
-          )}
-        </div>
+        <WalletChip collapsed={collapsed} />
       </div>
 
       <style>{`

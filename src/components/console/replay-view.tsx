@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { FileCheck2, GitFork, Play, Square } from "lucide-react";
 import type { ReplayEvent } from "../../lib/replay-engine";
 import { Button, Hex, Kicker, Panel, Pill, Spec, cx } from "../ui";
+import { ChallengeButton } from "../wallet/wallet-ui";
 import { fmt, useOverview } from "../use-network";
 
 type BatchEv = Extract<ReplayEvent, { type: "batch" }>;
@@ -311,6 +312,15 @@ export function ReplayView({ initialRollup }: { initialRollup?: string }) {
                         </div>
                       </div>
                     </div>
+                    {!sel.match && (
+                      <div className="mt-5 rounded-lg border border-bad/30 bg-bad-soft p-4">
+                        <div className="mb-3 text-[13px] text-bad">
+                          This batch&apos;s settled root does not reproduce from its inbox. If it is still inside its challenge
+                          window, anyone can prove it on chain.
+                        </div>
+                        <ChallengeButton rollupId={rollupId} batchIndex={sel.batchIndex} />
+                      </div>
+                    )}
                     <div className="mt-5 border-t border-line pt-4">
                       <Button size="sm" variant="secondary" href={`/receipt/${rollupId}/${sel.batchIndex}`}>
                         <FileCheck2 className="h-3.5 w-3.5" /> Settlement receipt for #{sel.batchIndex}

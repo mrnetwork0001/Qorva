@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
-import { Activity, Atom, BookOpen, Bug, FileCheck2, GitFork, Layers, Radio, ShieldCheck } from "lucide-react";
+import { Activity, Atom, BookOpen, Bug, FileCheck2, GitFork, Layers, Radio, ShieldCheck, Wallet } from "lucide-react";
 import { PulsePill, QorvaMark } from "../chrome";
 import { useOverview } from "../use-network";
 import { ReplayView } from "./replay-view";
@@ -14,12 +14,14 @@ import { DebuggerView } from "./debugger-view";
 import { WatchtowerView } from "./watchtower-view";
 import { ConsoleSidebar, type Counts, type SideGroup, type SideItem } from "./sidebar";
 import { BottomBar, MoreView, TodayView, type PhoneTab } from "./mobile-shell";
+import { AccountView } from "../wallet/account-view";
+import { WalletChip } from "../wallet/wallet-ui";
 
-type DeskView = "replay" | "debugger" | "watchtower" | "hygiene" | "sequencer" | "testnet";
+type DeskView = "replay" | "debugger" | "watchtower" | "hygiene" | "sequencer" | "testnet" | "account";
 /** `today` and `more` exist on phones only; a wide window shows Replay for them. */
 type View = DeskView | "today" | "more";
 
-const DESK: DeskView[] = ["replay", "debugger", "watchtower", "hygiene", "sequencer", "testnet"];
+const DESK: DeskView[] = ["replay", "debugger", "watchtower", "hygiene", "sequencer", "testnet", "account"];
 const ALL: View[] = [...DESK, "today", "more"];
 
 const LABEL: Record<View, string> = {
@@ -29,6 +31,7 @@ const LABEL: Record<View, string> = {
   hygiene: "PQC hygiene",
   sequencer: "Sequencer sandbox",
   testnet: "Testnet rollup",
+  account: "My account",
   today: "Today",
   more: "More",
 };
@@ -42,6 +45,7 @@ const ITEMS: SideItem[] = [
   { id: "network", label: "Network board", icon: Activity, href: "/network" },
   { id: "sequencer", label: "Sequencer sandbox", icon: Layers },
   { id: "testnet", label: "Testnet rollup", icon: Radio },
+  { id: "account", label: "My account", icon: Wallet },
   { id: "docs", label: "Docs", icon: BookOpen, href: "/docs" },
 ];
 
@@ -50,6 +54,7 @@ const GROUPS: SideGroup[] = [
   { label: "Verify", ids: ["replay", "debugger", "receipts"] },
   { label: "Watch", ids: ["watchtower", "hygiene", "network"] },
   { label: "Build", ids: ["sequencer", "testnet"] },
+  { label: "You", ids: ["account"] },
   { label: "Learn", ids: ["docs"] },
 ];
 
@@ -112,7 +117,12 @@ export function Console() {
               </>
             )}
           </div>
-          <PulsePill compact />
+          <div className="flex items-center gap-2.5">
+            <span className="min-[901px]:hidden">
+              <WalletChip compact />
+            </span>
+            <PulsePill compact />
+          </div>
         </header>
 
         <main className="mx-auto max-w-[calc(50%+640px)] px-4 pb-28 pt-6 min-[901px]:px-8 min-[901px]:pb-12 min-[901px]:pt-10">
@@ -147,12 +157,13 @@ export function Console() {
             {deskView === "hygiene" && <HygieneView key={rollup ?? "hy"} initialRollup={rollup} />}
             {deskView === "sequencer" && <SequencerView />}
             {deskView === "testnet" && <TestnetView onReplay={(id) => go("replay", id)} />}
+            {deskView === "account" && <AccountView />}
           </div>
         </main>
       </div>
 
       <BottomBar
-        active={view === "hygiene" || view === "sequencer" || view === "testnet" ? "more" : view}
+        active={view === "hygiene" || view === "sequencer" || view === "testnet" || view === "account" ? "more" : view}
         onChange={(t: PhoneTab) => go(t)}
         alarm={unanchored || undefined}
       />

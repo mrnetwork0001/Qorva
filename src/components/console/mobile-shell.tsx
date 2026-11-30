@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { BookOpen, Bug, ChevronRight, Ellipsis, Eye, GitFork, House, RefreshCw, Scale, ShieldAlert, ShieldCheck } from "lucide-react";
+import { BookOpen, Bug, ChevronRight, Ellipsis, Eye, GitFork, House, RefreshCw, Scale, ShieldAlert, ShieldCheck, Wallet } from "lucide-react";
 import { PulsePill, QorvaMark } from "../chrome";
 import { cx } from "../ui";
 import { fmt, useOverview } from "../use-network";
 import type { Icon } from "./sidebar";
+import { shortAddr, useQorex } from "../wallet/wallet";
 
 /* Phone shell for the console (≤ 900px): bottom bar, a Today screen that answers "what now?",
    and a More screen of plain rows. Desktop never renders these. */
@@ -230,7 +231,7 @@ export function MoreView({ go, tools }: { go: (view: string) => void; tools: { i
     <div className="space-y-6 pb-4">
       <h1 className="text-[32px] font-light tracking-[-0.03em]">More</h1>
       <List>
-        <Row icon={Eye} title="Read-only" line="Qorva reads the chain; there is nothing to sign in to." href="/docs" />
+        <WalletRow onOpen={() => go("account")} />
       </List>
       <section>
         <h2 className="mb-2.5 px-1 font-mono text-[11px] uppercase tracking-[0.14em] text-fg-faint">Tools</h2>
@@ -253,5 +254,20 @@ export function MoreView({ go, tools }: { go: (view: string) => void; tools: { i
         <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg-faint">qorechain-diana · testnet</span>
       </div>
     </div>
+  );
+}
+
+/** The account row on More: connect, or open My account once connected. */
+function WalletRow({ onOpen }: { onOpen: () => void }) {
+  const w = useQorex();
+  if (w.status === "connected")
+    return <Row icon={Wallet} tone="ok" title={shortAddr(w.address)} line="QoreX connected · see your post-quantum status" onClick={onOpen} />;
+  return (
+    <Row
+      icon={Eye}
+      title={w.status === "absent" ? "Read-only · QoreX not installed" : "Connect QoreX"}
+      line="Check your own keys and challenge bad batches. Only your public address is shared."
+      onClick={onOpen}
+    />
   );
 }
