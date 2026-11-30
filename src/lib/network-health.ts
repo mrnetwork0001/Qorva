@@ -123,7 +123,8 @@ const ROLLUP_TTL_MS = 60_000;
 const RECEIPT_OK_TTL_MS = 10 * 60_000;
 const RECEIPT_RETRY_TTL_MS = 60_000;
 const CONCURRENCY = 3;
-const MAX_BATCHES = 2000;
+// Covers the busiest testnet rollup (sealed-scouts-1, ~2,960 batches) with headroom.
+const MAX_BATCHES = 5000;
 /** A rollup whose replay took longer than this is re-replayed at most every HEAVY_INTERVAL_MS. */
 const HEAVY_REPLAY_MS = 30_000;
 const HEAVY_INTERVAL_MS = 30 * 60_000;
