@@ -1311,10 +1311,11 @@ export async function inspectPqcIdentityAndEvmWindow(
   // Also test Sign-In-With-QoreChain (SIWQ) hybrid secp256k1 + ML-DSA-87 authentication
   const nowIso = new Date().toISOString();
   const siwqText = createSiwqMessage({
-    domain: "sentinel.qorechain.io",
+    // Qorva's own origin: a sign-in message must never claim a domain we do not operate.
+    domain: "localhost",
     address: demoAddress,
-    statement: "Authenticate as QoreSentinel RDK App-Chain Operator with Hybrid secp256k1 + ML-DSA-87",
-    uri: "https://sentinel.qorechain.io",
+    statement: "Sign in to the Qorva watchtower demo with hybrid secp256k1 + ML-DSA-87",
+    uri: "http://localhost:3098",
     version: "1",
     chainId: "qorechain-diana",
     nonce: "qoresen2026pop",
@@ -1328,7 +1329,7 @@ export async function inspectPqcIdentityAndEvmWindow(
   const siwqVerified = verifySiwq({
     message: siwqText,
     signature: siwqSig,
-    domain: "sentinel.qorechain.io",
+    domain: "localhost",
     nonce: "qoresen2026pop",
     chainId: "qorechain-diana",
     pqPublicKey: pqKey.publicKey,
