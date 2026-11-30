@@ -52,7 +52,7 @@ export default function LimitsDoc() {
 
       <H2 id="data">Keys and your data</H2>
       <UL>
-        <li>Qorva has no accounts, no sign-in and no wallet connection. Nothing you do in the app is stored about you.</li>
+        <li>Qorva has no accounts and no sign-in. Connecting the QoreX wallet is optional and shares only your public address; Qorva builds unsigned transactions and QoreX signs them, so Qorva never sees a key. Nothing you do in the app is stored about you.</li>
         <li>
           The only keys are the optional qorva-l2 operator and watchtower keys in <C>.env.local</C>, and the custodial L2 demo
           seeds in <C>.qorva/</C>, all on the machine that runs Qorva. The key scripts never print a mnemonic.
