@@ -172,7 +172,7 @@ const CHAPTERS: Chapter[] = [
     you: "Verify it yourself: every anchor ships its canonical sign bytes.",
     qorva: "Signs the v2 anchor bytes with ML-DSA-87 (4,627-byte signature) and has QoreChain's EVM verify it through precompile 0x0A01.",
     leaves: "Anchor · 0x0A01 verdict · PRISM epoch",
-    status: { tone: "ok", label: "Verified on-chain", note: "eth_call on testnet EVM 9800. x/rdk MsgSubmitBatch wiring is next." },
+    status: { tone: "sim", label: "Local sandbox", note: "Signature checked by 0x0A01 with eth_call; nothing is posted to x/rdk until qorva-l2 is funded." },
   },
 ];
 
@@ -210,7 +210,7 @@ export function HowSection() {
         label="How it works"
         lead="Four chapters."
         muted="One quantum-safe path from wallet to L1."
-        aside="The same four steps every Qorva transaction takes. Each one says what you do, what Qorva does, what it leaves behind, and whether that step is live on-chain yet."
+        aside="The four steps a transaction takes in Qorva's own sequencer. Each one says what you do, what Qorva does, what it leaves behind, and whether that step runs on-chain or only in the local sandbox today."
       />
       <div className="mt-14 border-t border-line">
         {CHAPTERS.map((c, i) => (
@@ -260,7 +260,7 @@ export function FleetSection() {
         label="Watchtower"
         lead={s ? `${s.total} rollups on QoreChain.` : "Every rollup on QoreChain."}
         muted="Qorva checks all of them."
-        aside="Qorva's watchtower reads every RDK rollup from x/rdk and re-verifies each anchor two ways: the native x/multilayer receipt, and ML-DSA-87 inside the EVM via 0x0A01. When an anchor is missing, the alert is sealed with QoreSeal."
+        aside="Qorva's watchtower reads every RDK rollup from x/rdk and checks that each latest batch's state root is anchored in x/multilayer. Audit any rollup to re-verify a batch two ways: the native settlement receipt, and ML-DSA-87 inside the EVM via 0x0A01."
       />
       <div className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-line bg-line md:grid-cols-5">
         {[
@@ -344,7 +344,7 @@ export function StackSection() {
       <div className="mt-14 grid gap-10 lg:grid-cols-12">
         <Reveal className="hx-fig bg-paper/80 p-5 backdrop-blur-sm lg:col-span-7">
           <div className="mb-4 font-mono text-[10.5px] uppercase tracking-[0.14em] text-fg-faint">Fig. 03 · Architecture</div>
-          <Box title="Qorva console" sub="Next.js · React" items={["wallet: QoreX", "watchtower", "RDK studio"]} />
+          <Box title="Qorva console" sub="Next.js · React" items={["replay", "debugger", "watchtower", "receipts"]} />
           <Wire label="JSON-RPC 2.0 · /api/appchain/rpc" />
           <Box
             title="Qorva sequencer node"
@@ -370,7 +370,7 @@ export function StackSection() {
             },
             {
               t: "Watchtower by default",
-              b: "The fraud-proof path uses the chain's own qledger verifier. When Qorva says a batch is wrong, the chain will agree.",
+              b: "Fraud proofs are built and checked with the SDK's checkQledgerFraud, the same qledger rules the chain re-executes. Verified against real testnet batches; no on-chain challenge has been sent yet.",
             },
           ].map((c, i) => (
             <Reveal key={c.t} delay={i * 80} className="rounded-lg border border-line p-5">
@@ -421,7 +421,7 @@ export function BuildSection() {
         label="Build on Qorva"
         lead="One JSON-RPC endpoint."
         muted="Post-quantum by construction."
-        aside="Bring your dApp's account, post signed transfers, and get back batches anchored on QoreChain, with nothing to wire up yourself."
+        aside="A local qledger-v1 sandbox: post signed transfers and get back executed batches with ML-DSA-87 anchors you can check, without spending testnet QOR. It does not post to x/rdk."
       />
       <div className="mt-14 grid gap-6 lg:grid-cols-12">
         <Reveal className="hx-fig overflow-hidden bg-[#070707] lg:col-span-7">
