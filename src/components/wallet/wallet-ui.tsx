@@ -43,34 +43,42 @@ export function WalletChip({ collapsed = false, compact = false }: { collapsed?:
   }
 
   const label = w.status === "connecting" ? "Connecting…" : "Connect wallet";
-  const action = label;
   if (collapsed)
     return (
       <button
         onClick={w.connect}
         title="Connect a wallet"
         aria-label="Connect a wallet"
-        className="flex items-center justify-center"
+        className="flex h-9 w-9 items-center justify-center rounded-full bg-fg text-paper transition-colors hover:bg-[#e4e4e7]"
       >
-        {icon}
+        <Wallet className="h-4 w-4" />
       </button>
     );
+  // Phone header: a compact pill.
+  if (compact)
+    return (
+      <button
+        onClick={w.connect}
+        disabled={w.status === "connecting"}
+        className="inline-flex h-8 items-center gap-1.5 rounded-full bg-fg px-3 text-[12px] font-medium text-paper transition-colors hover:bg-[#e4e4e7] disabled:opacity-60"
+      >
+        <Wallet className="h-3.5 w-3.5" />
+        {w.status === "connecting" ? "Connecting…" : "Connect"}
+      </button>
+    );
+
+  // Sidebar: a real primary button, with a one-line note that browsing needs no wallet.
   return (
-    <div className={cx("flex items-center gap-2.5", compact && "gap-2")}>
-      {!compact && icon}
-      <span className="min-w-0 flex-1">
-        {!compact && <span className="block text-[13px] text-fg">Read-only</span>}
-        <button
-          onClick={w.connect}
-          disabled={w.status === "connecting"}
-          className={cx(
-            "font-mono uppercase tracking-[0.1em] transition-colors disabled:opacity-60",
-            compact ? "rounded-full border border-line-strong px-3 py-1.5 text-[10.5px] text-fg" : "text-[10.5px] text-fg-muted hover:text-fg"
-          )}
-        >
-          {action}
-        </button>
-      </span>
+    <div className="space-y-2">
+      <button
+        onClick={w.connect}
+        disabled={w.status === "connecting"}
+        className="flex h-10 w-full items-center justify-center gap-2 rounded-md bg-fg text-[13.5px] font-medium text-paper transition-colors hover:bg-[#e4e4e7] disabled:opacity-60"
+      >
+        <Wallet className="h-4 w-4" />
+        {label}
+      </button>
+      <p className="text-center text-[11.5px] leading-snug text-fg-faint">Browsing without a wallet. Connect to sign.</p>
     </div>
   );
 }
