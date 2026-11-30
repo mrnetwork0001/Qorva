@@ -40,6 +40,8 @@ function RegisterKem({ address, onDone }: { address: string; onDone: () => void 
   const [seed, setSeed] = useState<Uint8Array>();
   const [publicKey, setPublicKey] = useState<Uint8Array>();
   const [saved, setSaved] = useState(false);
+  const [note, setNote] = useState<string>();
+  const [showKey, setShowKey] = useState(false);
   const [tx, setTx] = useState<UnsignedTx>();
   const [error, setError] = useState<string>();
 
@@ -48,23 +50,66 @@ function RegisterKem({ address, onDone }: { address: string; onDone: () => void 
     setSeed(s);
     setPublicKey(ml_kem1024.keygen(s).publicKey);
     setSaved(false);
+    setNote(undefined);
+    setShowKey(false);
   };
+  const keyText = () =>
+    seed && publicKey
+      ? JSON.stringify(
+          {
+            kind: "qorva-ml-kem-1024-key",
+            warning: "This seed is your ML-KEM-1024 secret. Anyone with it can open messages sealed to you. Keep it offline.",
+            address,
+            algorithm: "ML-KEM-1024 (FIPS 203)",
+            seedHex: toHex(seed),
+            publicKeyHex: toHex(publicKey),
+            createdAt: new Date().toISOString(),
+          },
+          null,
+          2
+        )
+      : "";
+  const fileName = `qorva-ml-kem-1024-${address.slice(-6)}.json`;
+  // In-app wallet browsers (QoreX on Android) often ignore downloads silently, so nothing here
+  // marks the key as saved: the user confirms it, after downloading, copying or sharing it.
   const download = () => {
-    if (!seed || !publicKey) return;
-    const file = {
-      kind: "qorva-ml-kem-1024-key",
-      warning: "This seed is your ML-KEM-1024 secret. Anyone with it can open messages sealed to you. Keep it offline.",
-      address,
-      algorithm: "ML-KEM-1024 (FIPS 203)",
-      seedHex: toHex(seed),
-      publicKeyHex: toHex(publicKey),
-      createdAt: new Date().toISOString(),
-    };
+    const text = keyText();
+    if (!text) return;
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 2)], { type: "application/json" }));
-    a.download = `qorva-ml-kem-1024-${address.slice(-6)}.json`;
+    a.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    a.download = fileName;
     a.click();
-    setSaved(true);
+    setNote("If no file appeared (some in-app browsers ignore downloads), use Copy key or Share instead.");
+  };
+  const copy = async () => {
+    const text = keyText();
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const t = document.createElement("textarea");
+      t.value = text;
+      t.style.position = "fixed";
+      t.style.opacity = "0";
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand("copy");
+      t.remove();
+    }
+    setNote("Copied. Paste it somewhere private you control (a password manager or private note), then tick the box below.");
+  };
+  const canShare = typeof navigator !== "undefined" && typeof navigator.share === "function";
+  const share = async () => {
+    const text = keyText();
+    if (!text) return;
+    try {
+      const file = new File([text], fileName, { type: "application/json" });
+      if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file], title: fileName });
+      else await navigator.share({ title: fileName, text });
+      setNote("Shared. Make sure it landed somewhere private, then tick the box below.");
+    } catch {
+      /* cancelled */
+    }
   };
   const register = async () => {
     if (!publicKey) return;
@@ -85,11 +130,39 @@ function RegisterKem({ address, onDone }: { address: string; onDone: () => void 
             {seed ? "Create a new one" : "Create"}
           </Button>
         </li>
-        <li className={cx("flex items-center justify-between gap-3", !seed && "opacity-40")}>
-          <span>2. Save the secret to your device (Qorva never sees it)</span>
-          <Button size="sm" variant="secondary" onClick={download} disabled={!seed}>
-            {saved ? "Saved" : "Download"}
-          </Button>
+        <li className={cx("space-y-2.5", !seed && "opacity-40")}>
+          <span className="block">2. Save the secret somewhere private (Qorva never sees it)</span>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="secondary" onClick={download} disabled={!seed}>
+              Download
+            </Button>
+            <Button size="sm" variant="secondary" onClick={copy} disabled={!seed}>
+              Copy key
+            </Button>
+            {canShare && (
+              <Button size="sm" variant="secondary" onClick={share} disabled={!seed}>
+                Share
+              </Button>
+            )}
+            <Button size="sm" variant="ghost" onClick={() => setShowKey((v) => !v)} disabled={!seed}>
+              {showKey ? "Hide key" : "Show key"}
+            </Button>
+          </div>
+          {showKey && seed && (
+            <textarea
+              readOnly
+              value={keyText()}
+              rows={6}
+              onFocus={(e) => e.currentTarget.select()}
+              className="w-full rounded-md border border-line-strong bg-paper p-2.5 font-mono text-[11px] leading-relaxed text-fg-muted"
+              aria-label="Your ML-KEM key (secret)"
+            />
+          )}
+          {note && <p className="text-[12.5px] text-fg-faint">{note}</p>}
+          <label className={cx("flex items-start gap-2 text-[13px]", seed ? "text-fg" : "text-fg-faint")}>
+            <input type="checkbox" checked={saved} onChange={(e) => setSaved(e.target.checked)} disabled={!seed} className="mt-0.5 accent-white" />
+            I have saved this key. Without it, messages sealed to me cannot be opened, by anyone.
+          </label>
         </li>
         <li className={cx("flex items-center justify-between gap-3", !saved && "opacity-40")}>
           <span>3. Register the public half with QoreX</span>

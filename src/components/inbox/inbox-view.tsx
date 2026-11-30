@@ -414,6 +414,22 @@ function Inbox({ refreshKey }: { refreshKey: number }) {
     setOpened({});
   }, [w.address]);
 
+  const [pasting, setPasting] = useState(false);
+  const [pasted, setPasted] = useState("");
+  const onPaste = async () => {
+    setKeyError(undefined);
+    try {
+      if (pasted.length > 64_000) throw new Error("That is too long to be a key.");
+      const k = await readKeyFile(pasted.trim());
+      if (k.address && w.address && k.address !== w.address) throw new Error(`This key belongs to ${shortAddr(k.address)}, not the connected ${shortAddr(w.address)}.`);
+      setKey(k);
+      setOpened({});
+      setPasting(false);
+      setPasted("");
+    } catch (e) {
+      setKeyError(errText(e));
+    }
+  };
   const onFile = async (f: File | undefined) => {
     setKeyError(undefined);
     if (!f) return;
@@ -479,9 +495,14 @@ function Inbox({ refreshKey }: { refreshKey: number }) {
                   Forget key
                 </Button>
               ) : (
-                <Button size="sm" onClick={() => fileRef.current?.click()}>
-                  Load key file
-                </Button>
+                <span className="flex gap-2">
+                  <Button size="sm" variant="secondary" onClick={() => setPasting((v) => !v)}>
+                    Paste key
+                  </Button>
+                  <Button size="sm" onClick={() => fileRef.current?.click()}>
+                    Load key file
+                  </Button>
+                </span>
               )}
               <input ref={fileRef} type="file" accept=".json,application/json,text/plain" className="hidden" onChange={(e) => onFile(e.target.files?.[0])} />
             </div>
@@ -491,6 +512,21 @@ function Inbox({ refreshKey }: { refreshKey: number }) {
                 {keyMatches === true && " · matches your registered key"}
                 {keyMatches === false && " · not your currently registered key (opens only messages sealed to it)"}
               </p>
+            )}
+            {!key && pasting && (
+              <div className="mt-3 space-y-2">
+                <textarea
+                  value={pasted}
+                  onChange={(e) => setPasted(e.target.value)}
+                  rows={5}
+                  placeholder="Paste the key you copied from My account (it stays in this browser)"
+                  className="w-full rounded-md border border-line-strong bg-paper p-2.5 font-mono text-[11px] text-fg outline-none focus:border-line-bold"
+                  aria-label="Paste your ML-KEM key"
+                />
+                <Button size="sm" onClick={onPaste} disabled={!pasted.trim()}>
+                  Use this key
+                </Button>
+              </div>
             )}
             {keyError && <p className="mt-2 text-[12.5px] text-bad">{keyError}</p>}
             <p className="mt-2 text-[12px] leading-relaxed text-fg-faint">
