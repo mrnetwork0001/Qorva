@@ -246,3 +246,13 @@ html, body { overflow-x: clip; }
 .q-drift { animation: q-drift 28s ease-in-out infinite alternate; transform-origin: 50% 55%; }
 @keyframes q-drift { from { transform: scale(1.04) translate3d(-0.6%, 0, 0); } to { transform: scale(1.0) translate3d(0.6%, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { .q-drift { animation: none; } }
+
+/* Wallet sign sheet: a dot travelling from Qorva to QoreX while the wallet is open. */
+@keyframes handoff {
+  0% { left: 0; opacity: 0.3; }
+  50% { opacity: 1; }
+  100% { left: calc(100% - 6px); opacity: 0.3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[handoff_1\.2s_ease-in-out_infinite\] { animation: none; left: 50%; }
+}

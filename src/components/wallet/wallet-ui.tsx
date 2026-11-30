@@ -2,7 +2,10 @@
 
 import Link from "next/link";
 import React, { useEffect, useState } from "react";
-import { Eye, LogOut, Wallet, X } from "lucide-react";
+import { ChevronDown, Eye, Loader2, LogOut, ShieldCheck, Wallet, X } from "lucide-react";
+import { QOREX_ICON_DATA_URI } from "@qorechain/qorex-types/icon";
+import { QorvaMark } from "../chrome";
+import { Accent } from "../heroes/shared";
 import type { QorexSignAndBroadcastResult } from "@qorechain/qorex-types";
 import { Button, Pill, cx } from "../ui";
 import { buildTx, shortAddr, useQorex, type UnsignedTx } from "./wallet";
@@ -86,6 +89,12 @@ export function WalletChip({ collapsed = false, compact = false }: { collapsed?:
 }
 
 /** Review an unsigned transaction, then hand it to QoreX. A bottom sheet on phones, a dialog from 640px. */
+type SignStep = "review" | "signing" | "done" | "refused";
+
+/**
+ * The one review-and-sign sheet every on-chain action opens. Styled like the wallet picker: the user
+ * sees what will be signed, hands it to QoreX, and gets the transaction hash back.
+ */
 export function ConfirmTx({
   tx,
   onClose,
@@ -99,73 +108,225 @@ export function ConfirmTx({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string>();
   const [result, setResult] = useState<QorexSignAndBroadcastResult>();
+  const [showDetails, setShowDetails] = useState(true);
+
+  const step: SignStep = result ? (result.code === 0 ? "done" : "refused") : busy ? "signing" : "review";
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && !busy && onClose();
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = "hidden";
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      root.style.overflow = prev;
+    };
   }, [busy, onClose]);
 
   const sign = async () => {
     setBusy(true);
     setError(undefined);
+    setShowDetails(false);
     try {
       const r = await w.sign(tx);
       setResult(r);
       onDone?.(r);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
+      setShowDetails(true);
     } finally {
       setBusy(false);
     }
   };
 
+  const rows: [string, string][] = [
+    ["From", w.address ?? ""],
+    ["Network", tx.chainId === "qorechain-diana" ? "QoreChain testnet · qorechain-diana" : tx.chainId],
+    ...Object.entries(tx.details).map(([k, v]) => [k, String(v)] as [string, string]),
+  ];
+
+  const title =
+    step === "done" ? (
+      <>
+        Signed and <Accent className="text-ok">on chain.</Accent>
+      </>
+    ) : step === "refused" ? (
+      <>
+        The chain <Accent className="text-bad">refused it.</Accent>
+      </>
+    ) : step === "signing" ? (
+      <>
+        Approve in <Accent className="text-ok">QoreX.</Accent>
+      </>
+    ) : (
+      <>
+        Review, then <Accent className="text-ok">sign.</Accent>
+      </>
+    );
+
   return (
     <div
-      className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 sm:items-center sm:p-4"
+      className="fixed inset-0 z-[70] flex items-end justify-center bg-black/70 backdrop-blur-[3px] sm:items-center sm:p-4"
       onMouseDown={(e) => e.target === e.currentTarget && !busy && onClose()}
     >
-      <div role="dialog" aria-modal="true" aria-label="Review transaction" className="max-h-[94dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border border-line-strong bg-paper sm:max-w-lg sm:rounded-2xl">
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-line bg-paper px-5 py-4">
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-fg-faint">Review, then sign in QoreX</span>
-          <button onClick={onClose} disabled={busy} aria-label="Close" className="flex h-8 w-8 items-center justify-center rounded-md text-fg-faint hover:bg-surface hover:text-fg">
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-        <div className="px-5 pt-5" style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
-          <p className="text-[16px] leading-relaxed text-fg">{tx.summary}</p>
-          <dl className="mt-4 divide-y divide-line rounded-xl border border-line">
-            {[["From", w.address ?? ""], ["Network", tx.chainId], ...Object.entries(tx.details).map(([k, v]) => [k, String(v)])].map(([k, v]) => (
-              <div key={k} className="flex items-baseline justify-between gap-4 px-4 py-2.5">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-tx-title"
+        className="relative max-h-[94dvh] w-full overflow-y-auto overflow-x-hidden overscroll-contain rounded-t-3xl border border-line-strong bg-paper shadow-elev-3 [scrollbar-width:thin] sm:max-w-[460px] sm:rounded-3xl"
+      >
+        <div aria-hidden className="grid-paper pointer-events-none absolute inset-x-0 top-0 h-56 opacity-70 [mask-image:linear-gradient(to_bottom,#000,transparent)]" />
+
+        <div className="relative px-7 pt-7" style={{ paddingBottom: "calc(1.5rem + env(safe-area-inset-bottom))" }}>
+          {/* Qorva hands the message to QoreX */}
+          <div className="flex items-start justify-between">
+            <div className="flex items-center gap-2.5">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-line-strong bg-surface/80">
+                <QorvaMark className="h-6 w-6" />
+              </span>
+              <span aria-hidden className="relative flex w-10 items-center">
+                <span className="h-px w-full border-t border-dashed border-line-bold" />
+                <span className={cx("absolute h-1.5 w-1.5 rounded-full", step === "signing" ? "animate-[handoff_1.2s_ease-in-out_infinite] bg-ok" : step === "done" ? "right-0 bg-ok" : step === "refused" ? "right-0 bg-bad" : "left-0 bg-fg-faint")} />
+              </span>
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-line-strong bg-surface/80">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={QOREX_ICON_DATA_URI} alt="QoreX" width={26} height={26} className="h-[26px] w-[26px] rounded-md" />
+              </span>
+            </div>
+            <button
+              onClick={onClose}
+              disabled={busy}
+              aria-label="Close"
+              className="-mr-2 -mt-1 flex h-9 w-9 items-center justify-center rounded-md text-fg-faint hover:bg-surface hover:text-fg disabled:opacity-40"
+            >
+              <X className="h-[18px] w-[18px]" />
+            </button>
+          </div>
+
+          {/* steps */}
+          <ol className="mt-6 flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.12em]">
+            {(["Review", "Sign in QoreX", "On chain"] as const).map((label, i) => {
+              const at = step === "review" ? 0 : step === "signing" ? 1 : 2;
+              const state = i < at || step === "done" ? "past" : i === at ? "now" : "next";
+              return (
+                <li key={label} className="flex items-center gap-2">
+                  {i > 0 && <span className={cx("h-px w-4", state === "next" ? "bg-line-strong" : "bg-fg-faint")} />}
+                  <span
+                    className={cx(
+                      "flex items-center gap-1.5",
+                      state === "now" && (step === "refused" ? "text-bad" : "text-fg"),
+                      state === "past" && "text-ok",
+                      state === "next" && "text-fg-faint",
+                    )}
+                  >
+                    <span className={cx("h-1.5 w-1.5 rounded-full", state === "now" ? (step === "refused" ? "bg-bad" : "bg-fg") : state === "past" ? "bg-ok" : "bg-line-bold")} />
+                    {label}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+
+          <h2 id="confirm-tx-title" className="mt-4 text-[32px] font-light leading-[1.05] tracking-[-0.03em] text-fg">
+            {title}
+          </h2>
+          <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">{tx.summary}</p>
+
+          {step !== "review" && (
+            <button onClick={() => setShowDetails((v) => !v)} aria-expanded={showDetails} className="mt-4 flex items-center gap-1.5 text-[13px] text-fg-muted hover:text-fg">
+              {showDetails ? "Hide what was signed" : "Show what was signed"}
+              <ChevronDown className={cx("h-4 w-4 transition-transform", showDetails && "rotate-180")} />
+            </button>
+          )}
+          {showDetails && (
+          <dl className="mt-5 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface/40">
+            {rows.map(([k, v]) => (
+              <div key={k} className="grid grid-cols-[118px_minmax(0,1fr)] items-baseline gap-3 px-4 py-2.5">
                 <dt className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-fg-faint">{k}</dt>
-                <dd className="min-w-0 text-right font-mono text-[12px] text-fg-muted [overflow-wrap:anywhere]">{v}</dd>
+                <dd className="text-right font-mono text-[12px] text-fg-muted [overflow-wrap:anywhere]">{v}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-4 text-[13px] leading-relaxed text-fg-faint">
-            QoreX will show you this message, set the fee, and sign it with your secp256k1 key and your ML-DSA-87 key. Qorva
-            never sees either key.
-          </p>
-          {error && <div className="mt-4 rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad">{error}</div>}
+          )}
+
+          {error && (
+            <p className="mt-4 rounded-xl border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] leading-relaxed text-bad">
+              {error}
+            </p>
+          )}
+
+          {/* action */}
           {!result && w.network === "mainnet" ? (
-            <div className="mt-5">
+            <div className="mt-6">
               <NetworkGuard compact />
             </div>
           ) : result ? (
-            <div className={cx("mt-5 rounded-xl border p-4", result.code === 0 ? "border-ok/30 bg-ok-soft" : "border-bad/30 bg-bad-soft")}>
-              <div className="flex items-center justify-between gap-3">
-                <Pill tone={result.code === 0 ? "ok" : "bad"}>{result.code === 0 ? "On chain" : `Refused · code ${result.code}`}</Pill>
-                <Pill tone={result.shield === "shielded" ? "ok" : result.shield === "downgraded" ? "bad" : "idle"}>ML-DSA-87 layer: {result.shield}</Pill>
+            <div className="mt-6">
+              <div className={cx("rounded-2xl border p-4", result.code === 0 ? "border-ok/30 bg-ok-soft" : "border-bad/30 bg-bad-soft")}>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Pill tone={result.code === 0 ? "ok" : "bad"}>{result.code === 0 ? "Included in a block" : `Refused · code ${result.code}`}</Pill>
+                  <Pill tone={result.shield === "shielded" ? "ok" : result.shield === "downgraded" ? "bad" : "idle"}>ML-DSA-87 {result.shield}</Pill>
+                </div>
+                <div className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.1em] text-fg-faint">Transaction</div>
+                <a
+                  href={`${EXPLORER_TX}${result.txHash}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="u-link mt-1 block font-mono text-[12px] text-fg [overflow-wrap:anywhere]"
+                >
+                  {result.txHash}
+                </a>
               </div>
-              <a href={`${EXPLORER_TX}${result.txHash}`} target="_blank" rel="noreferrer" className="u-link mt-3 block font-mono text-[12px] text-fg [overflow-wrap:anywhere]">
-                {result.txHash}
-              </a>
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <a
+                  href={`${EXPLORER_TX}${result.txHash}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[14px] text-fg transition-colors hover:border-line-bold hover:bg-surface"
+                >
+                  View on explorer
+                </a>
+                <button onClick={onClose} className="h-12 rounded-full bg-fg text-[14px] font-medium text-paper transition-colors hover:bg-[#e4e4e7]">
+                  Done
+                </button>
+              </div>
             </div>
           ) : (
-            <Button className="mt-5 w-full" onClick={sign} disabled={busy}>
-              {busy ? "Waiting for QoreX…" : "Sign with QoreX"}
-            </Button>
+            <>
+              <button
+                onClick={sign}
+                disabled={busy}
+                className="mt-6 flex h-14 w-full items-center justify-center gap-3 rounded-full bg-fg text-[15.5px] font-medium text-paper transition-[background-color,transform] hover:bg-[#e4e4e7] active:scale-[0.99] disabled:opacity-80"
+              >
+                {busy ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    Waiting for QoreX…
+                  </>
+                ) : (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={QOREX_ICON_DATA_URI} alt="" width={24} height={24} className="h-6 w-6 rounded-md" />
+                    {error ? "Try again" : "Sign with QoreX"}
+                  </>
+                )}
+              </button>
+              <p className="mt-2.5 text-center text-[12.5px] text-fg-faint">
+                {busy ? "Check the QoreX window: it shows this message and the fee before you approve." : "QoreX sets the fee and shows you everything before you approve."}
+              </p>
+              {!busy && (
+                <button onClick={onClose} className="mt-3 flex h-11 w-full items-center justify-center rounded-full text-[14px] text-fg-muted transition-colors hover:bg-surface hover:text-fg">
+                  Cancel
+                </button>
+              )}
+            </>
           )}
+
+          <p className="mt-6 flex items-center justify-center gap-2 text-center text-[12px] text-fg-faint">
+            <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+            <span>Signed in QoreX with secp256k1 + ML-DSA-87 · Qorva never sees your keys</span>
+          </p>
         </div>
       </div>
     </div>
