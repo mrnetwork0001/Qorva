@@ -25,10 +25,11 @@ export function LegalPage({ href, title, summary, children }: { href: string; ti
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto grid max-w-page gap-12 px-6 pb-24 pt-14 min-[901px]:grid-cols-[220px_1fr]">
-        <nav aria-label="Legal" className="min-[901px]:sticky min-[901px]:top-24 min-[901px]:self-start">
+      <main className="mx-auto grid max-w-page grid-cols-[minmax(0,1fr)] gap-8 px-6 pb-24 pt-10 min-[901px]:grid-cols-[220px_minmax(0,1fr)] min-[901px]:gap-12 min-[901px]:pt-14">
+        <nav aria-label="Legal" className="min-w-0 min-[901px]:sticky min-[901px]:top-24 min-[901px]:self-start">
           <div className="font-mono text-[11px] uppercase tracking-[0.18em] text-fg-faint">Legal</div>
-          <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1 border-line min-[901px]:block min-[901px]:border-l">
+          {/* Phones: one scrollable row of pills. Desktop: a list with a left rule, like the docs sidebar. */}
+          <ul className="-mx-6 mt-3 flex gap-2 overflow-x-auto px-6 pb-1 [scrollbar-width:none] min-[901px]:mx-0 min-[901px]:block min-[901px]:overflow-visible min-[901px]:border-l min-[901px]:border-line min-[901px]:px-0 min-[901px]:pb-0">
             {LEGAL_PAGES.map((p) => {
               const on = p.href === href;
               return (
@@ -36,8 +37,10 @@ export function LegalPage({ href, title, summary, children }: { href: string; ti
                   <Link
                     href={p.href}
                     aria-current={on ? "page" : undefined}
-                    className={`-ml-px block py-2 text-[14px] min-[901px]:border-l min-[901px]:px-4 ${
-                      on ? "border-fg text-fg" : "border-transparent text-fg-muted hover:text-fg"
+                    className={`block whitespace-nowrap rounded-full border px-3.5 py-2 text-[13.5px] min-[901px]:-ml-px min-[901px]:rounded-none min-[901px]:border-0 min-[901px]:border-l min-[901px]:px-4 min-[901px]:py-2 min-[901px]:text-[14px] ${
+                      on
+                        ? "border-fg bg-fg text-paper min-[901px]:bg-transparent min-[901px]:text-fg"
+                        : "border-line-strong text-fg-muted hover:text-fg min-[901px]:border-transparent"
                     }`}
                   >
                     {p.title}
@@ -48,7 +51,7 @@ export function LegalPage({ href, title, summary, children }: { href: string; ti
           </ul>
         </nav>
 
-        <article className="min-w-0 max-w-[760px] rounded-2xl border border-line bg-paper/80 px-6 py-10 backdrop-blur-sm sm:px-10">
+        <article className="min-w-0 max-w-[760px] min-[901px]:rounded-2xl min-[901px]:border min-[901px]:border-line min-[901px]:bg-paper/80 min-[901px]:px-10 min-[901px]:py-10 min-[901px]:backdrop-blur-sm">
           <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-faint">
             Version {LEGAL.version} · effective {LEGAL.effective}
           </div>
@@ -95,7 +98,21 @@ export function A({ href, children }: { href: string; children: React.ReactNode 
 }
 export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][] }) {
   return (
-    <div className="mt-5 overflow-x-auto rounded-xl border border-line">
+    <>
+      {/* Phones: one card per row, each field labelled with its column */}
+      <div className="mt-5 space-y-3 sm:hidden">
+        {rows.map((r, i) => (
+          <dl key={i} className="rounded-xl border border-line bg-paper-2/70 p-4">
+            {r.map((c, j) => (
+              <div key={j} className={j ? "mt-3" : ""}>
+                <dt className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg-faint">{head[j]}</dt>
+                <dd className={`mt-1 text-[14.5px] leading-relaxed [overflow-wrap:anywhere] ${j === 0 ? "text-fg" : "text-fg-muted"}`}>{c}</dd>
+              </div>
+            ))}
+          </dl>
+        ))}
+      </div>
+    <div className="mt-5 hidden overflow-x-auto rounded-xl border border-line sm:block">
       <table className="w-full min-w-[560px] text-left text-[14px]">
         <thead>
           <tr className="border-b border-line">
@@ -119,5 +136,6 @@ export function Table({ head, rows }: { head: string[]; rows: React.ReactNode[][
         </tbody>
       </table>
     </div>
+    </>
   );
 }
