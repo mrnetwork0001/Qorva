@@ -1,0 +1,62 @@
+# Qorva dogfooding its own Rollup CI action: every push, PR and six-hourly schedule
+# re-executes real qorechain-diana rollups from their L1 inbox and runs the test suite.
+name: Qorva self-check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qorva-self-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    name: Replay testnet rollups
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      # The local action builds packages/qorva-cli from this checkout, bundling
+      # src/lib/replay-engine.ts, so this job tests the code in this commit.
+      - name: Qorva replay
+        id: qorva
+        uses: ./packages/qorva-cli/action
+        with:
+          rollup-id: setoff-1 vigil-pay-1
+          fail-on-skip: "true"
+
+      - name: Settlement receipt (build + verify against chain)
+        run: node packages/qorva-cli/dist/cli.js receipt setoff-1 113 --out "$RUNNER_TEMP/receipt-setoff-1-113.json"
+
+      - name: Verify the receipt file independently
+        run: node packages/qorva-cli/dist/cli.js verify-receipt "$RUNNER_TEMP/receipt-setoff-1-113.json"
+
+      - name: Upload replay report
+        if: always() && steps.qorva.outputs.report != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: qorva-replay-report
+          path: ${{ steps.qorva.outputs.report }}
+          if-no-files-found: ignore
+
+  tests:
+    name: Vitest suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - run: npm ci
+      - run: npm test
