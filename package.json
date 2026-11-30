@@ -17,7 +17,8 @@
     "qorva:demo": "tsx scripts/testnet-demo.mts",
     "qorva:evidence": "tsx scripts/evidence.mts",
     "test:drills": "vitest run tests/watchtower-drills.test.ts",
-    "qorva:cli:build": "npm --prefix packages/qorva-cli run build"
+    "qorva:cli:build": "npm --prefix packages/qorva-cli run build",
+    "qorva:fund-watcher": "tsx scripts/fund-watcher.mts"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.7.1",
