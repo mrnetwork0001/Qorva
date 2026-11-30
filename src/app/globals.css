@@ -1,0 +1,225 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+ * Qorva design tokens.
+ * Ink-on-paper monochrome. Colour is reserved for state: ok / warn / bad / sim.
+ * If something is green, it was verified. If it is violet, it is simulated locally.
+ */
+:root {
+  color-scheme: dark;
+
+  --paper: 10 10 10;
+  --paper-2: 17 17 18;
+  --surface: 20 20 21;
+  --surface-muted: 28 28 30;
+
+  --fg: 250 250 250;
+  --fg-muted: 168 168 173;
+  --fg-faint: 118 118 124;
+  --fg-dim: rgba(250, 250, 250, 0.38);
+
+  --line: rgba(255, 255, 255, 0.08);
+  --line-strong: rgba(255, 255, 255, 0.16);
+  --line-bold: rgba(255, 255, 255, 0.36);
+
+  --ok: 74 222 128;
+  --ok-soft: rgba(74, 222, 128, 0.12);
+  --warn: 251 191 36;
+  --warn-soft: rgba(251, 191, 36, 0.12);
+  --bad: 248 113 113;
+  --bad-soft: rgba(248, 113, 113, 0.12);
+  --sim: 167 139 250;
+  --sim-soft: rgba(167, 139, 250, 0.12);
+
+  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.5), 0 12px 32px -14px rgba(0, 0, 0, 0.8);
+  --elev-3: 0 2px 4px rgba(0, 0, 0, 0.5), 0 28px 70px -24px rgba(0, 0, 0, 0.9);
+
+  --ease-thread: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: rgb(var(--paper));
+  color: rgb(var(--fg));
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: rgba(250, 250, 250, 0.9);
+  color: #0a0a0a;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--line-strong);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--line-bold);
+}
+
+@layer components {
+  /* Small tracked mono label: "01 · The problem" */
+  .kicker {
+    @apply font-mono text-[11px] uppercase tracking-[0.14em] text-fg-faint;
+  }
+  .display-xl {
+    @apply font-light tracking-[-0.035em] leading-[0.98];
+    font-size: clamp(2.75rem, 6.2vw, 5.5rem);
+  }
+  .display-l {
+    @apply font-light tracking-[-0.03em] leading-[1.04];
+    font-size: clamp(2rem, 4vw, 3.5rem);
+  }
+  .display-m {
+    @apply font-light tracking-[-0.025em] leading-[1.1];
+    font-size: clamp(1.5rem, 2.4vw, 2.125rem);
+  }
+  .body-l {
+    @apply text-[17px] leading-[1.6] text-fg-muted;
+  }
+  .hairline {
+    @apply border-line;
+  }
+  .hex {
+    @apply font-mono text-[12px] tracking-tight text-fg-muted;
+    font-variant-numeric: tabular-nums;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Faint engineering grid used behind heroes and diagrams */
+  .grid-paper {
+    background-image:
+      linear-gradient(to right, var(--line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--line) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 75%);
+  }
+}
+
+/* ----- Motion ----------------------------------------------------------- */
+
+@keyframes q-rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.45em);
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    clip-path: inset(-0.2em -0.2em -0.35em -0.2em);
+  }
+}
+@keyframes q-fade {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes q-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes q-scan {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.rise {
+  animation: q-rise 0.9s var(--ease-thread) both;
+  animation-delay: var(--at, 0ms);
+}
+.fade-in {
+  animation: q-fade 0.7s var(--ease-thread) both;
+  animation-delay: var(--at, 0ms);
+}
+.live-dot {
+  animation: q-pulse 2s ease-in-out infinite;
+}
+.scanline {
+  animation: q-scan 2.4s var(--ease-thread) infinite;
+}
+
+/* Scroll reveal, armed by <Reveal> */
+[data-reveal="armed"] {
+  opacity: 0;
+  transform: translateY(14px);
+}
+[data-reveal="shown"] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 0.8s var(--ease-thread),
+    transform 0.8s var(--ease-thread);
+  transition-delay: var(--at, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rise,
+  .fade-in,
+  .live-dot,
+  .scanline {
+    animation: none !important;
+  }
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* ----- Landing language: typed section labels, rising words, drawn underlines ----- */
+
+/* section label types in, then its hairline draws left to right */
+.kicker-line { position: relative; padding-bottom: 0.9rem; }
+.kicker-line::after { content: ""; position: absolute; left: 0; bottom: 0; width: 56px; height: 1px; background: rgb(var(--fg) / 0.55); transform-origin: left; }
+[data-reveal="armed"] .kicker-line { clip-path: inset(0 100% 0 0); }
+[data-reveal="armed"] .kicker-line::after { transform: scaleX(0); }
+[data-reveal="shown"] .kicker-line { clip-path: inset(0 0 0 0); transition: clip-path 0.7s steps(22, end); }
+[data-reveal="shown"] .kicker-line::after { transform: scaleX(1); transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) 0.6s; }
+
+/* headline words rise out of their own line masks, staggered */
+.rw { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: 0.14em; margin-bottom: -0.14em; }
+.rw > span { display: inline-block; }
+[data-reveal="armed"] .rw > span { transform: translate3d(0, 105%, 0); }
+[data-reveal="shown"] .rw > span { transform: none; transition: transform 0.8s cubic-bezier(0.16, 0.84, 0.24, 1) calc(var(--w, 0) * 45ms + 150ms); }
+
+/* links: an underline that grows from the left over a faint rule */
+.u-link {
+  background: linear-gradient(rgb(var(--fg)), rgb(var(--fg))) 0 100% / 0 1px no-repeat, linear-gradient(var(--line-strong), var(--line-strong)) 0 100% / 100% 1px no-repeat;
+  padding-bottom: 2px;
+  transition: background-size 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), color 0.15s;
+}
+.u-link:hover, .u-link:focus-visible { background-size: 100% 1px, 100% 1px; color: rgb(var(--fg)); }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] .kicker-line, [data-reveal] .rw > span { clip-path: none !important; transform: none !important; }
+  [data-reveal] .kicker-line::after { transform: none !important; }
+}
