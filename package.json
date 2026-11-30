@@ -1,0 +1,53 @@
+{
+  "name": "qorva",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Qorva — Quantum Rollup Verification & Programmable L2 App-Chain Engine on QoreChain Testnet (qorechain-diana / 9800). Features Live qledger-v1 Sequencer JSON-RPC, Dual-Lane ML-DSA-87 State-Anchor Verifier (0x0A01/0x0A02/0x0C01/0x0901), QoreSeal ML-KEM-1024 Confidential Watchtower & Developer SDK.",
+  "scripts": {
+    "dev": "next dev -p 3098 -H 127.0.0.1",
+    "build": "next build",
+    "start": "next start -p 3098",
+    "test": "vitest run",
+    "contracts:compile": "tsx scripts/compile-and-verify-contracts.ts",
+    "qorva:cli": "tsx scripts/sentinel-cli.ts",
+    "sentinel:cli": "tsx scripts/sentinel-cli.ts",
+    "qorva:replay": "tsx scripts/replay-rollup.mts",
+    "qorva:operator": "tsx scripts/operator-key.mts",
+    "qorva:watcher": "tsx scripts/watcher-key.mts",
+    "qorva:demo": "tsx scripts/testnet-demo.mts",
+    "qorva:evidence": "tsx scripts/evidence.mts",
+    "test:drills": "vitest run tests/watchtower-drills.test.ts",
+    "qorva:cli:build": "npm --prefix packages/qorva-cli run build"
+  },
+  "dependencies": {
+    "@qorechain/evm": "^0.14.0",
+    "@qorechain/pqc": "^0.2.3",
+    "@qorechain/qoreseal": "^0.1.0",
+    "@qorechain/qoresign": "^0.2.0",
+    "@qorechain/qorex-types": "^0.1.0",
+    "@qorechain/rdk": "^0.9.0",
+    "@qorechain/rdk-cli": "^0.9.0",
+    "@qorechain/react": "^0.14.0",
+    "@qorechain/sdk": "^0.14.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.16.0",
+    "next": "^15.5.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "tailwind-merge": "^3.4.0",
+    "viem": "^2.58.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.5.0",
+    "solc": "^0.8.28",
+    "tailwindcss": "^3.4.17",
+    "tsx": "^4.19.2",
+    "typescript": "5.8.2",
+    "vitest": "^3.0.5"
+  },
+  "license": "Apache-2.0"
+}
