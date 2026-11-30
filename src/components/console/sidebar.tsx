@@ -184,7 +184,7 @@ export function ConsoleSidebar({
             <span className="h-2 w-2 rounded-full bg-ok live-dot" />
           </span>
         ) : (
-          <PulsePill compact />
+          <PulsePill compact labeled />
         )}
         <WalletChip collapsed={collapsed} />
       </div>

@@ -121,7 +121,7 @@ export function Console() {
             <span className="min-[901px]:hidden">
               <WalletChip compact />
             </span>
-            <PulsePill compact />
+            <PulsePill compact labeled />
           </div>
         </header>
 

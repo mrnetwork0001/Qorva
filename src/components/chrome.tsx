@@ -30,7 +30,22 @@ export function Wordmark() {
   );
 }
 
-export function PulsePill({ compact = false }: { compact?: boolean }) {
+/**
+ * The live testnet tip. `labeled` puts "QoreChain testnet" on the same line, left of the pill
+ * (hidden on phones, where the header has no room for it).
+ */
+export function PulsePill({ compact = false, labeled = false }: { compact?: boolean; labeled?: boolean }) {
+  const pill = <PulseBadge compact={compact} />;
+  if (!labeled) return pill;
+  return (
+    <span className="inline-flex items-center gap-2.5 whitespace-nowrap">
+      <span className="hidden font-mono text-[10.5px] uppercase tracking-[0.12em] text-fg-faint min-[901px]:inline">QoreChain testnet</span>
+      {pill}
+    </span>
+  );
+}
+
+function PulseBadge({ compact }: { compact: boolean }) {
   const pulse = usePulse(5000);
   if (!pulse) {
     return (
