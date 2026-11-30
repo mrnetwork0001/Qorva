@@ -263,10 +263,9 @@ inbox is read and how it is checked.
   rollup's history. `--max N` checks only the first N batches.
 - The node must have transaction indexing on and still serve the rollup's posting
   transactions. If it doesn't, the affected batches are reported as skipped (exit 2).
-- The replay core reads the inbox through the SDK's `searchTxs`, which stops after 50 pages
-  of 100 transactions. A rollup with more than 5,000 posting transactions (on testnet,
-  `sealed-scouts-1` has about 18,800) gets its later batches reported as skipped (exit 2),
-  and the CLI says why. `--max N` verifies a prefix in the meantime.
+- The replay core reads the inbox through the SDK's `searchTxs` with up to 1,000 pages of 100
+  transactions per query (100,000 posts). The busiest testnet rollup, `sealed-scouts-1`, has
+  about 18,800 posts and replays in full: 2,950/2,950 batches on 2026-11-30, in about 9 minutes.
 - Testnet (`qorechain-diana`) only. The chain id is part of every hash, so pointing `--rest`
   at another chain produces divergences, not a pass.
 

@@ -27,34 +27,32 @@ Status: 2026-11-30. Network: QoreChain testnet `qorechain-diana` (EVM chain id 9
 - **`qorva-l2` has no transactions until it is funded.** On 2026-11-30 `GET /api/testnet` returned `configured: false` and `rollup.exists: false`. The code path (create → bond → deposit → ML-DSA-44 posts → anchored batch → withdrawal) is written in `src/lib/testnet-sequencer.ts`, but it has produced **no tx hashes** yet. Funding needs about 11,054 testnet QOR: stake 10,000 (1% burned), submitter bond 1,000, plus about 54 for deposits and fees (`npm run qorva:operator`).
 - Because of that, Qorva has no on-chain ML-DSA-signed batch, withdrawal or settlement receipt of its **own** yet. Every on-chain receipt and replay shown today is of **other teams' rollups** on the testnet.
 
-## In progress at the time of writing
+## Built since the first draft
 
-Other work streams are building these. This document has not reviewed them.
-
-- **Rollup CI**: `packages/qorva-cli`. Only `package.json` and `build.mjs` existed when this was written. Its description says it fails the build if a settled state root does not reproduce.
-- **Network health board + README badges**: `src/lib/network-health.ts` exists (it replays every qledger-v1 rollup and reports unmeasured values as `null`).
-- Step-through **batch debugger**, **PQC hygiene score**, and **fault-injection / watchtower-challenge / ML-KEM sealed-post drills**: not seen in code yet.
+- **Rollup CI** (`packages/qorva-cli`): CLI and GitHub Action, tested against live testnet. Not published to npm; the action builds from source.
+- **Network health board and badges** (`src/lib/network-health.ts`, `/network`, `/badge/<id>.svg`).
+- **Batch debugger** (`src/lib/batch-debugger.ts`), **PQC hygiene score** (`src/lib/pqc-hygiene.ts`), and the **fault-injection, watchtower-challenge and ML-KEM sealed-post drills** (`src/lib/testnet-sequencer.ts`, `src/lib/watchtower.ts`). The drills are verified offline against real testnet batches; they have not been sent on chain because qorva-l2 is not funded.
 
 ## Known limitations
 
 **Replay**
 - qledger-v1 only. Custom-VM rollups are refused with a message.
-- At most 400 batches per run (`maxBatches`; the API defaults to 200).
+- At most 400 batches per run in the console and API (`maxBatches`; the API defaults to 200). The CLI and the health board replay up to 5,000.
 - It needs the provider's **tx index** to still serve every post and deposit since genesis. It stops at the first missing entry or inbox gap and reports `skip`.
-- Inbox reads go through the SDK's `searchTxs` defaults: at most 50 pages × 100 txs per query, so 5,000 post txs and 5,000 deposit txs per rollup.
+- Inbox reads go through the SDK's `searchTxs` with up to 1,000 pages × 100 txs per query, so 100,000 post txs and 100,000 deposit txs per rollup (the busiest testnet rollup has about 18,800).
 - It trusts one REST provider (`api-testnet.qore.host`) for batch views and the tx index. Inbox content is checked against the on-chain `dataHash`, but both come from that provider, and there is no light-client verification.
-- A range whose hash does not match `dataHash` is shown (`range BAD` / `inboxVerified: false`) but is **not** counted in the diverged total yet (THREAT_MODEL F1).
+- A range whose hash does not match `dataHash` is shown (`range BAD` / `inboxVerified: false`) and counts as a divergence, so the sequencer refuses to build on it (fixed after THREAT_MODEL F1).
 - Forked ledgers ("what-if") live in server memory only.
 - It also needs the chain to keep listing old batches (for their `stateRoot`/`dataHash`). Testnet params report `finalizedBatchRetentionBlocks` = 432000, yet on 2026-11-30 `veil-pay-1` batch 0 was still listed 732,731 blocks after submission. We have not confirmed what that parameter prunes.
 
 **Watchtower**
-- The fleet table's `anchorStatus` column is **not measured**. It is hard-coded: `quill-ledger-1` = unanchored, everything else with a batch = verified (THREAT_MODEL F4). The per-batch audit (the "Audit" action) is measured.
-- Any error during a per-batch audit is reported as "unanchored" (THREAT_MODEL F2).
-- It detects and does not challenge.
+- The fleet table's `anchorStatus` is measured: the latest batch counts as anchored only when the chain's latest x/multilayer anchor carries its exact state root; a failed lookup shows "unknown" (fixed after THREAT_MODEL F4).
+- Only a missing anchor is reported as "unanchored"; network and RPC errors surface as errors (fixed after THREAT_MODEL F2).
+- The public watchtower detects and does not challenge. The challenge path exists for qorva-l2's own drill and has not been sent on chain yet.
 
 **Testnet sequencer**
 - Operator key in `.env.local`, L2 keys in `.qorva/`, both plaintext on one host. The L2 accounts are custodial demo accounts.
-- `POST /api/testnet` has only a same-origin check, and the dev server listens on all interfaces. **Use on localhost only.**
+- `POST /api/testnet` only answers on a localhost host header and with a same-origin `Origin` header, and both `npm run dev` and `npm start` bind to 127.0.0.1. Headers can be forged by a local non-browser client, so this protects against other websites and the network, not against software already running on the operator's machine.
 - New batches go through the SDK's `planQledgerBatch` and so inherit the authz `MsgExec` reader bug ([docs/upstream/01](docs/upstream/01-fetchQledgerEntries-ignores-authz-MsgExec.md)).
 - It refuses to batch when its own Replay shows a divergence or skip. That is safe but stops liveness if the tx index loses history.
 - Withdrawal claims depend on the withdrawal list saved in `.qorva/` at batch time.

@@ -143,10 +143,10 @@ batches. **890 of 890 replayed batches reproduce their settled state root**, wit
 inbox range matching its committed `dataHash`. Some per-rollup results: `setoff-1` 114/114,
 `lazarus-1` 97/97, `wicketgate-pay` 78/78, `vigil-pay-1` 59/59, `skyproof-1` 40/40,
 `vigil-1` 37/37, and `sealed-scouts-1` 400/400 (the first 400 of its 2,945 batches; that run
-used the engine's default 400-batch cap). A later full run of `sealed-scouts-1` with the CLI
-defaults reproduced 1,521 of 1,521 batches. It then reported the remaining 1,427 as skipped
-(exit 2), because the rollup has 18,822 posting transactions and the replay core reads the
-first 5,000 (see below).
+used the engine's default 400-batch cap). A later full run of `sealed-scouts-1` stopped at 1,521 batches
+because the replay core then read only the first 5,000 of its 18,822 posting transactions.
+After raising that limit, a full run on 2026-11-30 reproduced 2,950 of 2,950 batches, 0
+diverged (551 s).
 
 ```
 $ qorva replay augury-oracle exit-kit-diana lazarus-1 … vigil-pay-1 wicketgate-pay
@@ -174,9 +174,8 @@ every PR, and every six hours.
   verifiable.
 - Replay starts at genesis on every run, because state is cumulative. On testnet, `setoff-1`
   (114 batches, about 2,260 inbox entries) takes about 36 s, mostly network time.
-- The inbox read is capped at 5,000 posting transactions per rollup (the SDK `searchTxs`
-  page cap the replay core inherits). Batches beyond that are reported as skipped, with an
-  explanation.
+- The inbox read is capped at 100,000 posting transactions per rollup (1,000 pages of 100).
+  Batches beyond that would be reported as skipped, with an explanation.
 - Only qledger-v1 rollups. Custom-VM rollups exit 3.
 - It needs a node with transaction indexing that still serves the rollup's posting
   transactions. Otherwise the affected batches are reported as skipped (exit 2).
