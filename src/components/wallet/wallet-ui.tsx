@@ -32,7 +32,9 @@ export function WalletChip({ collapsed = false, compact = false }: { collapsed?:
           {icon}
           <span className="min-w-0">
             <span className="block truncate text-[13px] text-fg">{shortAddr(w.address)}</span>
-            <span className="block font-mono text-[10.5px] uppercase tracking-[0.1em] text-ok">QoreX connected</span>
+            <span className={cx("block font-mono text-[10.5px] uppercase tracking-[0.1em]", w.network === "mainnet" ? "text-warn" : "text-ok")}>
+              {w.network === "mainnet" ? "Mainnet · switch to testnet" : w.network === "testnet" ? "QoreX · testnet" : "QoreX connected"}
+            </span>
           </span>
         </Link>
         <button onClick={w.disconnect} aria-label="Disconnect" title="Disconnect (Qorva forgets your address)" className="flex h-8 w-8 items-center justify-center rounded-md text-fg-faint hover:bg-surface hover:text-fg">
@@ -145,7 +147,11 @@ export function ConfirmTx({
             never sees either key.
           </p>
           {error && <div className="mt-4 rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad">{error}</div>}
-          {result ? (
+          {!result && w.network === "mainnet" ? (
+            <div className="mt-5">
+              <NetworkGuard compact />
+            </div>
+          ) : result ? (
             <div className={cx("mt-5 rounded-xl border p-4", result.code === 0 ? "border-ok/30 bg-ok-soft" : "border-bad/30 bg-bad-soft")}>
               <div className="flex items-center justify-between gap-3">
                 <Pill tone={result.code === 0 ? "ok" : "bad"}>{result.code === 0 ? "On chain" : `Refused · code ${result.code}`}</Pill>
@@ -195,6 +201,43 @@ export function ChallengeButton({ rollupId, batchIndex }: { rollupId: string; ba
       </p>
       {error && <p className="mt-2 text-[12.5px] text-bad">{error}</p>}
       {tx && <ConfirmTx tx={tx} onClose={() => setTx(undefined)} />}
+    </div>
+  );
+}
+
+/**
+ * Shown whenever QoreX is on QoreChain Mainnet. QoreX does not let a website switch networks today,
+ * so this asks it to (works when QoreX allows it), explains the switch, and re-checks every few seconds.
+ */
+export function NetworkGuard({ compact = false }: { compact?: boolean }) {
+  const w = useQorex();
+  const [checking, setChecking] = useState(false);
+  if (w.status !== "connected" || w.network !== "mainnet") return null;
+  const recheck = async () => {
+    setChecking(true);
+    await w.ensureTestnet();
+    setChecking(false);
+  };
+  return (
+    <div role="alert" className={cx("rounded-xl border border-warn/40 bg-warn-soft text-left", compact ? "p-3" : "p-4")}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[14px] font-medium text-warn">QoreX is on QoreChain Mainnet</span>
+        <Pill tone="warn" live>
+          waiting for testnet
+        </Pill>
+      </div>
+      <p className="mt-2 text-[13px] leading-relaxed text-fg-muted">
+        Qorva runs on the testnet (<span className="font-mono">qorechain-diana</span>), and QoreX only signs on the network
+        it has selected. QoreX does not let websites switch it, so:
+      </p>
+      <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-fg-muted">
+        <li>Open QoreX.</li>
+        <li>In its network selector, choose QoreChain Testnet.</li>
+        <li>Come back here: Qorva detects the switch on its own.</li>
+      </ol>
+      <Button size="sm" variant="secondary" className="mt-3" onClick={recheck} disabled={checking}>
+        {checking ? "Checking…" : "I've switched"}
+      </Button>
     </div>
   );
 }

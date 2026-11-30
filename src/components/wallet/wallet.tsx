@@ -3,6 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import {
   QOREX_DOWNLOAD_URLS,
+  findQorexEip1193,
   getQorexNative,
   isQorexIntegrationError,
   qorexSignAndBroadcast,
@@ -18,6 +19,47 @@ import {
 export const CHAIN_ID = "qorechain-diana";
 export const QOREX_INSTALL_URL = QOREX_DOWNLOAD_URLS.chrome;
 const REMEMBER = "qorva.wallet"; // "connected" only; the address itself is never stored
+
+/**
+ * Which QoreChain network QoreX has selected. QoreX signs only on the selected network, and today it
+ * does not let a website switch it (wallet_switchEthereumChain is refused for any other chain and
+ * wallet_addEthereumChain is unsupported; both networks are built in). It does report the selection
+ * through its EVM provider: eth_chainId 0x2648 = testnet (9800), 0x2649 = mainnet (9801).
+ */
+export type QorexNetwork = "testnet" | "mainnet" | "unknown";
+const TESTNET_EVM = "0x2648";
+const MAINNET_EVM = "0x2649";
+
+/** QoreX's EVM provider: announced through EIP-6963, and also injected at window.qorex.evm. */
+function qorexEvm() {
+  const injected = (window as unknown as { qorex?: { evm?: { isQoreX?: boolean; request?: unknown } } }).qorex?.evm;
+  return findQorexEip1193() ?? (injected?.isQoreX && typeof injected.request === "function" ? (injected as ReturnType<typeof findQorexEip1193>) : undefined);
+}
+
+async function readNetwork(): Promise<QorexNetwork> {
+  const evm = qorexEvm();
+  if (!evm) return "unknown";
+  try {
+    const id = String(await evm.request({ method: "eth_chainId" })).toLowerCase();
+    return id === TESTNET_EVM ? "testnet" : id === MAINNET_EVM ? "mainnet" : "unknown";
+  } catch {
+    return "unknown";
+  }
+}
+
+/** Ask QoreX to move to the testnet. Refused by current QoreX builds; works as soon as QoreX allows it. */
+async function requestTestnet() {
+  try {
+    await getQorexNative()?.experimentalSuggestChain({ chainId: CHAIN_ID });
+  } catch {
+    /* built in; nothing to add */
+  }
+  try {
+    await qorexEvm()?.request({ method: "wallet_switchEthereumChain", params: [{ chainId: TESTNET_EVM }] });
+  } catch {
+    /* refused while another network is selected */
+  }
+}
 
 export interface UnsignedTx {
   chainId: string;
@@ -43,6 +85,10 @@ interface WalletState {
   disconnect(): void;
   /** Hand an unsigned transaction to QoreX. Resolves with QoreX's result (code 0 = included). */
   sign(tx: UnsignedTx): Promise<QorexSignAndBroadcastResult>;
+  /** The network QoreX has selected (checked on connect, before every signature, and every few seconds). */
+  network: QorexNetwork;
+  /** Request the testnet and re-read the selection. Resolves to the network now selected. */
+  ensureTestnet(): Promise<QorexNetwork>;
 }
 
 const Ctx = createContext<WalletState | null>(null);
@@ -61,6 +107,33 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [address, setAddress] = useState<string>();
   const [error, setError] = useState<string>();
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [network, setNetwork] = useState<QorexNetwork>("unknown");
+
+  const ensureTestnet = useCallback(async () => {
+    let n = await readNetwork();
+    if (n === "mainnet") {
+      await requestTestnet();
+      n = await readNetwork();
+    }
+    setNetwork(n);
+    return n;
+  }, []);
+
+  // QoreX does not emit chainChanged yet, so re-read the selection while connected and on focus.
+  useEffect(() => {
+    if (status !== "connected") return;
+    let alive = true;
+    const check = () => readNetwork().then((n) => alive && setNetwork(n));
+    // First look after (re)connecting also asks QoreX to move to the testnet if it is elsewhere.
+    ensureTestnet();
+    const id = setInterval(check, 4000);
+    window.addEventListener("focus", check);
+    return () => {
+      alive = false;
+      clearInterval(id);
+      window.removeEventListener("focus", check);
+    };
+  }, [status, ensureTestnet]);
 
   // Extensions inject after the page starts, so look for QoreX for a couple of seconds.
   useEffect(() => {
@@ -102,6 +175,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       const key = await native.getKey(CHAIN_ID);
       setAddress(key.bech32Address);
       setStatus("connected");
+      await ensureTestnet();
       localStorage.setItem(REMEMBER, "connected");
       setPickerOpen(false);
       return true;
@@ -110,7 +184,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       setStatus("disconnected");
       return false;
     }
-  }, []);
+  }, [ensureTestnet]);
 
   const connect = useCallback(() => {
     setError(undefined);
@@ -127,18 +201,22 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const sign = useCallback(
     async (tx: UnsignedTx) => {
       if (!address) throw new Error("Connect QoreX first.");
+      // Never hand QoreX a testnet transaction while it is on mainnet: it would fail in the wallet.
+      if ((await ensureTestnet()) === "mainnet") {
+        throw new Error("QoreX is on QoreChain Mainnet. Switch it to QoreChain Testnet, then sign again.");
+      }
       try {
         return await qorexSignAndBroadcast({ chainId: tx.chainId, messages: tx.messages, memo: tx.memo, gasLimit: tx.gasLimit });
       } catch (e) {
         throw new Error(explain(e));
       }
     },
-    [address]
+    [address, ensureTestnet]
   );
 
   const value = useMemo(
-    () => ({ status, address, error, connect, connectQorex, pickerOpen, closePicker, disconnect, sign }),
-    [status, address, error, connect, connectQorex, pickerOpen, closePicker, disconnect, sign]
+    () => ({ status, address, error, connect, connectQorex, pickerOpen, closePicker, disconnect, sign, network, ensureTestnet }),
+    [status, address, error, connect, connectQorex, pickerOpen, closePicker, disconnect, sign, network, ensureTestnet]
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
