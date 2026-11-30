@@ -1,3 +1,4 @@
+import { breathe } from "./breathe";
 import {
   QledgerLedger,
   batchChallengeWindow,
@@ -189,10 +190,9 @@ const isFinalized = (s: string) => String(s).toLowerCase().includes("finalized")
 const isRejected = (s: string) => String(s).toLowerCase().includes("rejected");
 
 /** Read inbox posts and deposits of `rollupId` at or above `height` (0 = all), through Replay's reader. */
-function inboxSince(rest: RestLike, rollupId: string, height: number) {
-  if (height <= 0) return fetchWholeInbox(rest, rollupId);
-  const scoped = { searchTxs: (q: string, o?: { maxPages?: number; pageLimit?: number }) => rest.searchTxs(`${q} AND tx.height>=${height}`, o) };
-  return fetchWholeInbox(scoped as unknown as RestLike, rollupId);
+function inboxSince(rest: RestLike, rollupId: string, _height: number) {
+  // Replay's reader keeps one shared, incrementally updated inbox per rollup.
+  return fetchWholeInbox(rest, rollupId);
 }
 
 function recOf(b: BatchView): Omit<BatchRec, "withdrawals" | "stateRootMatch"> {
@@ -288,7 +288,12 @@ async function refreshIndex(idx: RollupIndex, keepNote = false): Promise<void> {
       }
     }
     if (idx.phase === "reading-inbox") idx.phase = "executing";
-    const r = applyBatches(idx, fresh);
+    // In slices, handing the event loop back between them, so other requests keep answering.
+    let r: ReturnType<typeof applyBatches> = { applied: 0 };
+    for (let i = 0; i < fresh.length && !r.stopped; i += 20) {
+      await breathe();
+      r = applyBatches(idx, fresh.slice(i, i + 20));
+    }
     if (r.stopped) {
       idx.phase = "stalled";
       idx.note = r.stopped;

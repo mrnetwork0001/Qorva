@@ -1,3 +1,4 @@
+import { breathe } from "./breathe";
 import {
   createRdkClient,
   executeQledger,
@@ -548,6 +549,7 @@ async function run(rollupId: string, batchIndex: number): Promise<DebugResult> {
   let acc: Uint8Array = from ? from.acc : EMPTY_INBOX_ACC;
   let seq = from ? from.seq : 0;
   for (let i = from ? from.pos : 0; i < pos; i++) {
+    await breathe();
     const b = batches[i];
     if (b.inboxStart !== seq)
       throw new Error(`Inbox gap before batch #${b.batchIndex}: rebuilt to sequence ${seq}, batch starts at ${b.inboxStart}.`);

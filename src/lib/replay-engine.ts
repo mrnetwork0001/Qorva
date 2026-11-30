@@ -1,3 +1,6 @@
+import { existsSync, promises as fs } from "node:fs";
+import path from "node:path";
+import { breathe } from "./breathe";
 import {
   createRdkClient,
   qledgerAccumulate,
@@ -120,9 +123,9 @@ const b64 = (s: string) => new Uint8Array(Buffer.from(s, "base64"));
  * inbox sequence. Unlike the SDK's per-range fetch, it does not need the chain to still
  * hold old accumulators: each batch range is checked against the batch's own dataHash.
  */
-export async function fetchWholeInbox(rest: RestLike, rollupId: string): Promise<Map<number, QledgerEntry>> {
+async function fetchInboxFrom(rest: RestLike, rollupId: string, sinceHeight: number): Promise<Map<number, QledgerEntry>> {
   const bySeq = new Map<number, QledgerEntry>();
-  const q = (t: string) => `${t}.rollup_id='${rollupId}'`;
+  const q = (t: string) => `${t}.rollup_id='${rollupId}'${sinceHeight > 0 ? ` AND tx.height>=${sinceHeight}` : ""}`;
   const [posts, deposits] = (await Promise.all([
     // The SDK pages at most 50 × 100 txs by default; a busy rollup (sealed-scouts-1 has ~19k posts)
     // would silently lose the tail of its inbox and look like an index gap. Read all of it.
@@ -131,6 +134,7 @@ export async function fetchWholeInbox(rest: RestLike, rollupId: string): Promise
   ])) as unknown as [TxResponse[], TxResponse[]];
 
   for (const tx of posts) {
+    await breathe();
     const height = BigInt(String(tx.height ?? "0"));
     // Posts can arrive wrapped in authz MsgExec (the SDK's own reader misses these).
     const flatten = (list: Array<Record<string, unknown>>): Array<Record<string, unknown>> =>
@@ -154,6 +158,7 @@ export async function fetchWholeInbox(rest: RestLike, rollupId: string): Promise
     }
   }
   for (const tx of deposits) {
+    await breathe();
     const height = BigInt(String(tx.height ?? "0"));
     for (const ev of tx.events ?? []) {
       if (ev.type !== "rdk_rollup_deposit") continue;
@@ -167,6 +172,86 @@ export async function fetchWholeInbox(rest: RestLike, rollupId: string): Promise
     }
   }
   return bySeq;
+}
+
+/**
+ * One inbox per rollup, shared by every tool (Replay, the network board, Exits, the debugger,
+ * What-if, the watchtower). An L1 inbox is append-only chain data, so after the first full read only
+ * transactions at or above the last height seen are fetched and merged in. Large inboxes are also
+ * saved under .qorva/inbox so a restart does not repeat a read that takes minutes against a
+ * rate-limited API.
+ */
+interface InboxCache {
+  entries: Map<number, QledgerEntry>;
+  maxHeight: number;
+  at: number;
+  savedSize: number;
+  inflight: Promise<Map<number, QledgerEntry>> | null;
+}
+const IG = globalThis as unknown as { __qorvaInbox?: Map<string, InboxCache> };
+const inboxCache: Map<string, InboxCache> = (IG.__qorvaInbox ??= new Map());
+const INBOX_FRESH_MS = 4_000;
+const INBOX_PERSIST_MIN = 300;
+const inboxFile = (rollupId: string) => path.join(process.cwd(), ".qorva", "inbox", `${rollupId}.json`);
+
+async function loadInboxFromDisk(rollupId: string): Promise<InboxCache | null> {
+  try {
+    const j = JSON.parse(await fs.readFile(inboxFile(rollupId), "utf8")) as { v: number; rollupId: string; entries: [number, string, string, string][] };
+    if (j.v !== 1 || j.rollupId !== rollupId) return null;
+    const entries = new Map<number, QledgerEntry>();
+    let maxHeight = 0;
+    for (const [seq, height, poster, payload] of j.entries) {
+      entries.set(seq, { height: BigInt(height), poster, payload: b64(payload) });
+      maxHeight = Math.max(maxHeight, Number(height));
+    }
+    return { entries, maxHeight, at: 0, savedSize: entries.size, inflight: null };
+  } catch {
+    return null;
+  }
+}
+
+async function saveInboxToDisk(rollupId: string, c: InboxCache) {
+  if (c.entries.size < INBOX_PERSIST_MIN || c.entries.size === c.savedSize) return;
+  // Only inside a Qorva deployment (which keeps its data in .qorva); the CLI and GitHub Action
+  // bundle this file and must not write cache files into someone else's repository.
+  if (!existsSync(path.join(process.cwd(), ".qorva"))) return;
+  try {
+    const rows = [...c.entries].map(([seq, e]) => [seq, String(e.height), e.poster, Buffer.from(e.payload).toString("base64")]);
+    await fs.mkdir(path.dirname(inboxFile(rollupId)), { recursive: true });
+    const tmp = `${inboxFile(rollupId)}.${process.pid}.tmp`;
+    await fs.writeFile(tmp, JSON.stringify({ v: 1, rollupId, entries: rows }));
+    await fs.rename(tmp, inboxFile(rollupId));
+    c.savedSize = c.entries.size;
+  } catch {
+    /* the cache is an optimisation; a read-only disk must not break replay */
+  }
+}
+
+export async function fetchWholeInbox(rest: RestLike, rollupId: string): Promise<Map<number, QledgerEntry>> {
+  let c = inboxCache.get(rollupId);
+  if (!c) {
+    c = (await loadInboxFromDisk(rollupId)) ?? { entries: new Map(), maxHeight: 0, at: 0, savedSize: 0, inflight: null };
+    const raced = inboxCache.get(rollupId);
+    if (raced) c = raced;
+    else inboxCache.set(rollupId, c);
+  }
+  const cache = c;
+  if (cache.inflight) return cache.inflight;
+  if (cache.at && Date.now() - cache.at < INBOX_FRESH_MS) return new Map(cache.entries);
+  cache.inflight = (async () => {
+    // Re-read from the last height seen (inclusive): a block can hold several posts.
+    const fresh = await fetchInboxFrom(rest, rollupId, cache.maxHeight);
+    for (const [seq, e] of fresh) {
+      cache.entries.set(seq, e);
+      cache.maxHeight = Math.max(cache.maxHeight, Number(e.height));
+    }
+    cache.at = Date.now();
+    void saveInboxToDisk(rollupId, cache);
+    return new Map(cache.entries);
+  })().finally(() => {
+    cache.inflight = null;
+  });
+  return cache.inflight;
 }
 
 /** Forked ledgers kept in memory so the console can run what-if transactions on them. */
@@ -213,6 +298,7 @@ export async function replayRollup(
   let lastIndex = -1;
 
   for (const b of batches.slice(0, limit)) {
+    await breathe();
     const t = Date.now();
     if (b.inboxStart !== seq) {
       emit({

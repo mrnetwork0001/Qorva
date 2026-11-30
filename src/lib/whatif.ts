@@ -1,3 +1,4 @@
+import { breathe } from "./breathe";
 import { createHash, randomBytes } from "node:crypto";
 import {
   createRdkClient,
@@ -531,7 +532,7 @@ function rangeEntries(inbox: Map<number, QledgerEntry>, from: number, to: number
 }
 
 /** The ledger after batch position `pos`, rebuilt from genesis (resuming from a cached fork). */
-function forkAt(rollupId: string, batches: BatchView[], pos: number, inbox: Map<number, QledgerEntry>): Fork {
+async function forkAt(rollupId: string, batches: BatchView[], pos: number, inbox: Map<number, QledgerEntry>): Promise<Fork> {
   const chainId = REPLAY_CHAIN_ID;
   const env = { chainId, rollupId };
   let list = store.forks.get(rollupId) ?? [];
@@ -546,6 +547,7 @@ function forkAt(rollupId: string, batches: BatchView[], pos: number, inbox: Map<
   let seq = from ? from.seq : 0;
   let inboxOk: boolean | null = from ? from.inboxOk : null;
   for (let i = from ? from.pos + 1 : 0; i <= pos; i++) {
+    await breathe();
     const b = batches[i];
     if (b.inboxStart !== seq) throw new Error(`Inbox gap before batch #${b.batchIndex}: rebuilt to sequence ${seq}, batch starts at ${b.inboxStart}.`);
     const entries = rangeEntries(inbox, seq, b.inboxEnd, `batch #${b.batchIndex}`);
@@ -585,7 +587,7 @@ export async function simulate(scenarioInput: Scenario | unknown): Promise<WhatI
   // A batch that settled after the cached inbox read needs newer sequences: refetch once.
   if (!read.inbox.has(at.inboxEnd) && at.inboxEnd > 0) read = await loadInbox(rollupId, true);
   const inbox = read.inbox;
-  const fork = forkAt(rollupId, batches, pos, inbox);
+  const fork = await forkAt(rollupId, batches, pos, inbox);
   const base = fork.ledger.clone();
 
   // The next range: the following settled batch, or what is waiting in the inbox.

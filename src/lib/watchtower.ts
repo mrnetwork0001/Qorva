@@ -1,3 +1,4 @@
+import { breathe } from "./breathe";
 import {
   EMPTY_INBOX_ACC,
   QledgerLedger,
@@ -114,6 +115,7 @@ export async function rebuildBatchContext(
   const parent = new QledgerLedger();
   let seq = 0;
   for (const b of prior) {
+    await breathe();
     if (b.inboxStart !== seq) {
       throw new Error(`Batch ${b.batchIndex} starts at inbox ${b.inboxStart}, but the previous batch ended at ${seq}.`);
     }
