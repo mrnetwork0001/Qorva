@@ -100,6 +100,14 @@ Every variable is commented in `deploy/env.production.example`. The minimum is
 `NEXT_PUBLIC_QORVA_URL=https://your.domain`. Without `TELEGRAM_BOT_TOKEN` the worker runs
 webhooks only and /alerts shows a placeholder instead of the bot button.
 
+## Sharing a server that already runs Caddy
+
+If the server's Caddyfile has `import /etc/caddy/conf.d/*.caddy`, copy `deploy/qorva.caddy` to
+`/etc/caddy/conf.d/` instead of replacing the Caddyfile, and the systemd units (which cap Qorva
+at 1.2 GB RAM and one core, at low priority) instead of Docker. One trap: `caddy validate` run
+as root creates `/var/log/caddy/qorva-access.log` owned by root, and the reload then fails
+(Caddy keeps serving the old config). `chown caddy:caddy` that file and reload again.
+
 ## 4a. Run with Docker Compose
 
 ```bash

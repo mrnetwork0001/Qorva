@@ -18,6 +18,14 @@ WorkingDirectory=/opt/qorva
 EnvironmentFile=/opt/qorva/.env.production
 Environment=NODE_ENV=production
 Environment=NEXT_TELEMETRY_DISABLED=1
+# Shared servers: Qorva must never starve its neighbours. The kernel stops Qorva, not them, if it
+# ever exceeds these. V8's heap limit sits below MemoryMax so Node collects garbage first.
+Environment=NODE_OPTIONS=--max-old-space-size=900
+MemoryHigh=1000M
+MemoryMax=1200M
+CPUQuota=100%
+Nice=10
+IOSchedulingClass=idle
 ExecStart=/usr/bin/node /opt/qorva/node_modules/next/dist/bin/next start -p 3098 -H 127.0.0.1
 Restart=always
 RestartSec=5

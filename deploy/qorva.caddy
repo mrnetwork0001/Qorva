@@ -1,0 +1,46 @@
+# Qorva (qorva.dev): rollup devtools for QoreChain. Next.js on 127.0.0.1:3098 (/opt/qorva,
+# systemd units qorva-web and qorva-alerts). Drop into /etc/caddy/conf.d/ on a server whose
+# Caddyfile has `import /etc/caddy/conf.d/*.caddy`; see deploy/README.md.
+qorva.dev {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		X-Frame-Options DENY
+		Referrer-Policy strict-origin-when-cross-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		-Server
+		-X-Powered-By
+	}
+
+	# The testnet control route only ever answers on localhost; refuse writes at the edge too.
+	@testnet_write {
+		path /api/testnet /api/testnet/*
+		not method GET HEAD
+	}
+	respond @testnet_write "Not available on this deployment." 403
+
+	request_body {
+		max_size 1MB
+	}
+
+	# Replay streams and first board sweeps can take a while; give them room rather than a 502.
+	reverse_proxy 127.0.0.1:3098 {
+		transport http {
+			read_timeout 300s
+		}
+	}
+
+	log {
+		output file /var/log/caddy/qorva-access.log {
+			roll_size 20MiB
+			roll_keep 5
+		}
+		format json
+	}
+}
+
+www.qorva.dev {
+	redir https://qorva.dev{uri} permanent
+}

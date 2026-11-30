@@ -17,6 +17,13 @@ Group=qorva
 WorkingDirectory=/opt/qorva
 EnvironmentFile=/opt/qorva/.env.production
 Environment=NODE_ENV=production
+# Resource caps, as for qorva-web: the worker only polls and replays, so it gets less.
+Environment=NODE_OPTIONS=--max-old-space-size=400
+MemoryHigh=450M
+MemoryMax=550M
+CPUQuota=50%
+Nice=15
+IOSchedulingClass=idle
 ExecStart=/usr/bin/node /opt/qorva/node_modules/tsx/dist/cli.mjs workers/alerts.mts
 Restart=always
 RestartSec=10
