@@ -63,12 +63,15 @@ export function Select({
   const place = useCallback(() => {
     const r = trigger.current?.getBoundingClientRect();
     if (!r) return;
-    const width = Math.max(r.width, 260);
-    const left = Math.min(r.left, window.innerWidth - width - 8);
-    const below = window.innerHeight - r.bottom - 12;
+    // The visual viewport shrinks when a phone keyboard opens; window.innerHeight often does not.
+    const vv = typeof window !== "undefined" ? window.visualViewport : null;
+    const viewH = vv ? vv.height + vv.offsetTop : window.innerHeight;
+    const width = Math.min(Math.max(r.width, 260), window.innerWidth - 16);
+    const left = Math.max(8, Math.min(r.left, window.innerWidth - width - 8));
+    const below = viewH - r.bottom - 12;
     const above = r.top - 12;
-    if (below >= 240 || below >= above) setPos({ left, width, top: r.bottom + 6, maxH: Math.min(360, below) });
-    else setPos({ left, width, bottom: window.innerHeight - r.top + 6, maxH: Math.min(360, above) });
+    if (below >= 240 || below >= above) setPos({ left, width, top: r.bottom + 6, maxH: Math.max(120, Math.min(360, below)) });
+    else setPos({ left, width, bottom: window.innerHeight - r.top + 6, maxH: Math.max(120, Math.min(360, above)) });
   }, []);
 
   const openList = () => {
@@ -88,28 +91,40 @@ export function Select({
     close();
   };
 
-  // Close on outside click, resize, or a scroll that is not inside the list.
+  // Close on a tap outside. A resize or scroll only moves the list: on phones the keyboard resizes and
+  // scrolls the page, and closing on that made the list (and keyboard) vanish the moment they appeared.
+  // It closes only if its button has scrolled out of view.
   useEffect(() => {
     if (!open) return;
-    const onDown = (e: MouseEvent) => {
+    const onDown = (e: PointerEvent) => {
       const t = e.target as Node;
       if (!panel.current?.contains(t) && !trigger.current?.contains(t)) close(false);
     };
-    const onScroll = (e: Event) => {
-      if (!panel.current?.contains(e.target as Node)) close(false);
+    const follow = (e?: Event) => {
+      // visualViewport events have no element target; scrolling inside the list itself is ignored.
+      if (e && e.target instanceof Node && panel.current?.contains(e.target)) return;
+      const r = trigger.current?.getBoundingClientRect();
+      if (!r || r.bottom < 0 || r.top > window.innerHeight) return close(false);
+      place();
     };
-    const onResize = () => close(false);
-    document.addEventListener("mousedown", onDown);
-    window.addEventListener("scroll", onScroll, true);
-    window.addEventListener("resize", onResize);
-    if (filterable) setTimeout(() => search.current?.focus(), 0);
+    const vv = window.visualViewport;
+    document.addEventListener("pointerdown", onDown);
+    window.addEventListener("scroll", follow, true);
+    window.addEventListener("resize", follow);
+    vv?.addEventListener("resize", follow);
+    vv?.addEventListener("scroll", follow);
+    // A touch screen gets no automatic keyboard: tap "Filter…" to type. A mouse user can type at once.
+    const touch = window.matchMedia?.("(pointer: coarse)").matches;
+    if (filterable && !touch) setTimeout(() => search.current?.focus(), 0);
     return () => {
-      document.removeEventListener("mousedown", onDown);
-      window.removeEventListener("scroll", onScroll, true);
-      window.removeEventListener("resize", onResize);
+      document.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("scroll", follow, true);
+      window.removeEventListener("resize", follow);
+      vv?.removeEventListener("resize", follow);
+      vv?.removeEventListener("scroll", follow);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, filterable]);
+  }, [open, filterable, place]);
 
   // Keep the active option in view.
   useEffect(() => {
