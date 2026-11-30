@@ -1,66 +1,467 @@
-# Qorva — rollup devtools for QoreChain
-
-[![Built on QoreChain](https://build.qorechain.io/badge/qorva.svg)](https://build.qorechain.io/p/qorva)
+# Qorva
 
 **Replay any QoreChain rollup from its L1 inbox, check every state root and ML-DSA-87 anchor against the chain, and fail CI the moment a root diverges.**
 
-Qorva is an entry in the QoreChain Developer Fest *Build Before Q-Day*, Protocol Builders category. It targets `qorechain-diana` (EVM chain id 9800). An optimistic rollup is only as safe as the people who re-execute it. Qorva makes re-execution something any developer, judge or CI job can do in one command.
+An optimistic rollup is only safe if somebody re-executes it inside the challenge window. Qorva is developer tooling that makes that somebody anyone: a judge in a browser, a developer at a terminal, or a continuous integration (CI) job. It reads a qledger-v1 rollup's posts and deposits straight from QoreChain's main chain (L1, where the layer-2 or L2 rollups settle), checks each batch's inbox range against the `dataHash` the batch committed on chain, re-runs it with the same rules the chain uses to judge fraud proofs, and compares the result with the state root the sequencer settled. Everything is measured in one number: **settled batches reproduced vs diverged, across every qledger-v1 rollup on the testnet.**
 
-## What it does
+On the network health board generated **2026-11-30 at 16:39 UTC**, that number was **2,491 reproduced, 0 diverged**, across 17 qledger-v1 rollups on `qorechain-diana`. A separate full CLI replay of the busiest rollup, `sealed-scouts-1`, reproduced all 2,950 of its batches (details and caveats in [The number](#the-number)).
 
-| Tool | Where | What it proves |
-|---|---|---|
-| **Replay** | `/console?view=replay`, `npx qorva replay <id>` | Forks a qledger-v1 rollup from its L1 inbox, checks each batch's inbox range against the `dataHash` it committed, then re-executes the batch and compares state roots. |
-| **Network health board** | `/network` | Every rollup on the testnet replayed continuously. At the last sweep, 2,011 batches were reproduced, **0 diverged**, and 15 of 17 qledger rollups were fully reproduced. |
-| **Rollup CI** | [`packages/qorva-cli`](packages/qorva-cli), [`docs/ROLLUP_CI.md`](docs/ROLLUP_CI.md) | A GitHub Action plus CLI that replays your rollup on every push and exits non-zero on any divergence or `dataHash` mismatch. |
-| **Settlement receipts** | `/receipt/<rollup>/<batch>`, `/receipt` | Builds and verifies a post-quantum settlement receipt against live chain state (6 checks), and shows that a copy with one hex digit changed is rejected. You can also paste a receipt to verify it. |
-| **Verified badges** | `/badge/<rollup>.svg`, `/badge/<rollup>.svg?type=receipt`, `/badge/<rollup>.json` | README badges that are re-checked against the chain, plus a shields.io endpoint. |
-| **PQC hygiene score** | `/console?view=hygiene` | 9 evidence-backed checks per rollup, each with its REST URL or `eth_call` calldata so anyone can re-run it: ML-DSA-87 key, possession proven (0x0A02), hybrid-signed settlement, anchor coverage, receipts, v2 sign bytes, ML-KEM-1024 key, PQ-sound proof system, replay. |
-| **Batch debugger** | `/console?view=debugger` | Steps through a batch one inbox entry at a time, showing the state diff and why an entry was a no-op. |
-| **Watchtower** | `/console?view=watchtower`, `/#fleet` | A two-lane audit: the native x/multilayer receipt and ML-DSA-87 inside the EVM via 0x0A01 must agree. |
-| **qorva-l2 testnet rollup** | `/console?view=testnet`, `npm run qorva:demo` | Qorva's own qledger-v1 rollup: deposits, ML-DSA-44 L2 transactions, batches anchored with ML-DSA-87, a withdrawal claimed with a Merkle proof, a fault-injection drill with a watchtower challenge, and ML-KEM-1024 sealed data. **Pending funding:** see [EVIDENCE.md](EVIDENCE.md). |
+Built for the QoreChain Developer Fest *Build Before Q-Day*, Protocol Builders category · **Testnet only, not audited** · App: `<LIVE_URL>` (not deployed yet; locally http://localhost:3098) · Demo: `<VIDEO_URL>` · Code: private repository, access on request ([github.com/mrnetwork0001/Qorva](https://github.com/mrnetwork0001/Qorva))
 
-Every number on the site is read from the chain when the page loads. When a value hasn't been measured, the UI shows "—" instead of an estimate.
+**Judges, start here:** open `/network` (every rollup on the testnet, re-executed) and then `/receipt/setoff-1/113` (a post-quantum settlement receipt verified live, plus a tampered copy that fails). Neither needs a wallet or a login. Until `<LIVE_URL>` is up, run it locally in two commands (see [Run it locally](#run-it-locally)). The documentation lives at `/docs` in the app.
 
-## Upstream findings
+---
 
-While building Replay we found two problems in the official `@qorechain/rdk` 0.9.0 inbox reader. Both reproduce on the live testnet, and Qorva works around both:
+## Four tools, no wallet or login needed
 
-1. Posts wrapped in authz `MsgExec` are not matched (`wicketgate-pay`, entry 43). This also blocks `planQledgerBatch`. See [docs/upstream/01](docs/upstream/01-fetchQledgerEntries-ignores-authz-MsgExec.md).
-2. Old ranges can't be re-read once the chain prunes their accumulator (`veil-pay-1`). Checking each range against the batch's committed `dataHash` solves it. See [docs/upstream/02](docs/upstream/02-fetchQledgerEntries-needs-retained-accumulator.md).
+| Tool | What it is | Try it without a wallet |
+| --- | --- | --- |
+| **Replay** | Forks a qledger-v1 rollup into a local ledger. It reads the rollup's whole L1 inbox in two indexed queries (posts and deposits), checks each batch's range with `inboxRangeHash` against the batch's on-chain `dataHash`, re-executes it with the SDK's `executeQledger`, and streams one result per batch as newline-delimited JSON (NDJSON). A root only counts as reproduced if its range check also passed. `veil-pay-1` replays 8/8 in under a second. | `/console?view=replay&rollup=veil-pay-1` starts at once. Terminal: `npm run qorva:replay -- veil-pay-1`. |
+| **Verify** | Builds a v2 **settlement receipt** for any anchored batch from chain state and verifies it by re-reading the chain: six checks (rollup-to-layer binding, batch state root, anchor on the Main Chain, creator key from chain, ML-DSA-87 signature, chain binding). ML-DSA is NIST's post-quantum signature standard (FIPS 204). The same receipt with one hex digit of the state root changed is verified next to it. *Flip one digit and five of the six checks fail.* You can also paste a receipt someone sent you. | `/receipt/setoff-1/113`, or paste one at `/receipt`. |
+| **Watch** | The **network health board** replays every qledger-v1 rollup on the testnet and checks the latest batch's receipt, then serves **README badges** that are re-checked against the chain (an SVG and a shields.io endpoint). | `/network`, `/badge/setoff-1.svg`, `/badge/setoff-1.svg?type=receipt`, `/badge/setoff-1.json` |
+| **Gate** | **Rollup CI.** The `qorva` CLI bundles the same replay core and exits non-zero on any divergence (1), range mismatch or skipped batch (2), or error (3). A composite GitHub Action wraps it and writes annotations and a job summary. Qorva runs it on itself in `.github/workflows/qorva-self-check.yml`. | `npm run qorva:cli:build` then `node packages/qorva-cli/dist/cli.js replay setoff-1`. Guide: [docs/ROLLUP_CI.md](docs/ROLLUP_CI.md). |
 
-## Quickstart
+### More to explore (no wallet needed)
+
+| Feature | What it is | Where |
+| --- | --- | --- |
+| **Batch debugger** | Steps through one settled batch entry by entry. The parent state is rebuilt by re-executing every earlier batch; each entry shows its state diff, and every no-op gets one of 16 reasons (bad ML-DSA-44 signature, nonce mismatch, wrong chain or rollup binding, and so on). The reason is shown only when it agrees with what execution actually did, otherwise "not determined". Batch 3 of `veil-pay-1` has 6 entries: one transfer and five undecodable payloads. | `/console?view=debugger&rollup=veil-pay-1&batch=3` |
+| **PQC hygiene score** | A 0 to 100 grade of each rollup's post-quantum cryptography (PQC) posture from 9 checks, each with the REST URL or `eth_call` calldata that produced it so anyone can re-run it. Weights: ML-DSA-87 creator key 15, proof of possession via `0x0A02` 10, hybrid-signed settlement 10, anchor coverage 20, receipts verify 15, v2 sign bytes 5, ML-KEM-1024 key 5, post-quantum-sound settlement 12, replay 8. A ≥ 90, B ≥ 80, C ≥ 70, D ≥ 60. Facts that can't be read are "unknown", never scored as a fail. | `/console?view=hygiene`, `/api/pqc-hygiene` |
+| **Dual-lane watchtower** | Audits one anchored batch two ways that must agree. Lane 1: the native `x/rdk` + `x/multilayer` receipt. Lane 2: `contracts/QorvaAnchorVerifier.sol` run inside the testnet EVM through a deployless `eth_call`, calling precompiles `0x0A01` (pqcVerify), `0x0A02` (pqcKeyStatus) and `0x0C01` (PRISM consensus params). The fleet table measures each rollup's latest anchor against its latest batch. | `/console?view=watchtower`, `/#fleet` |
+| **qorva-l2 testnet rollup** | Qorva's own qledger-v1 rollup: deposits, ML-DSA-44 L2 transactions, batches anchored with ML-DSA-87, withdrawals claimed with a Merkle proof, a fault-injection drill answered by a watchtower challenge from a second account, and ML-KEM-1024 sealed posts (ML-KEM is NIST's post-quantum key-encapsulation standard, FIPS 203). **Pending funding: no transactions yet** (see [EVIDENCE.md](EVIDENCE.md)). | `/console?view=testnet` (status is read-only; actions need the local operator key) |
+| **Local sandbox sequencer** | An in-memory qledger-v1 ledger for trying the JSON-RPC methods (`qorva_createAccount`, `qorva_sendTransaction`, `qorva_produceAnchoredBatch`, ...). It never posts to `x/rdk`; its one live call sends a batch's ML-DSA-87 anchor signature to `0x0A01` and reports `verified`, `rejected`, `unreachable` or `not-checked`. | `/console?view=sequencer`, `/api/appchain/rpc` |
+| **Upstream findings** | Two reproducible bugs in `@qorechain/rdk` 0.9.0's inbox reader, with read-only repro scripts and draft issues (not filed yet). Qorva's own reader works around both. | [docs/upstream/](docs/upstream/) |
+| **Docs** | The in-app documentation. | `/docs` |
+
+The site header links Why, How it works, Watchtower, Network, Receipts and Console. The console has a sidebar with six numbered views (Replay, Debugger, Watchtower, PQC hygiene, Sequencer, Testnet rollup), and the Replay, Debugger, Watchtower and PQC hygiene views take `?rollup=` so a result can be shared as a link. A live pill reads the testnet's latest block from CometBFT `/status` through `/api/pulse` and says "unreachable" rather than guess. There is **no wallet connection and no login** anywhere in the app: every public page and API is read-only, and the only routes that sign anything answer on localhost alone (see [Safety](#safety-and-security-model)).
+
+## The number
+
+| Measure | Value | Source |
+| --- | --- | --- |
+| Rollups registered on `qorechain-diana` | 21 (17 qledger-v1, 4 custom VM) | `GET /api/health-board`, board generated 2026-11-30T16:39:28Z |
+| Settled batches on the 17 qledger-v1 rollups | 3,452 | same |
+| **Reproduced from the L1 inbox** | **2,491** (every one also passed the `dataHash` range check) | same |
+| **Diverged** | **0** | same |
+| Skipped (inbox entry missing from the tx index) | 0 | same |
+| Not replayed by the board | 961: 959 `sealed-scouts-1` batches past the board's 2,000-batch cap per rollup at the time (since raised to 5,000 in `src/lib/network-health.ts`; a full CLI run reproduced all 2,950), plus 2 `setoff-1` batches settled since its last replay | same |
+| Rollups fully reproduced | 14 of 17 (`sealed-scouts-1` is capped, `setoff-1` was waiting for its next replay, `augury-oracle` has no batches) | same |
+| Latest-batch receipts valid | 17 of 20 checked (`quill-ledger-1` and `rdk-v328-e2e-mwd5v89d` are unanchored; `sealed-scouts-1` returned an error) | same |
+| `sealed-scouts-1`, full CLI replay (no cap) | **2,950/2,950 reproduced, 0 diverged, 0 inbox mismatches, 0 skipped** in 550.9 s | `qorva replay sealed-scouts-1`, run 2026-11-30 |
+
+The board re-checks itself when it is older than five minutes and someone asks for it. Rollups whose replay takes over 30 s are replayed again at most every 30 minutes, and the board says so in a note. The 16:39 sweep took 629 s, almost all of it the 2,000-batch `sealed-scouts-1` replay. These numbers roll: read the current ones from `/api/health-board`.
+
+## Why it needs QoreChain's post-quantum settlement
+
+Qorva checks claims the chain itself makes. Without these pieces of QoreChain there is nothing to check against.
+
+- **No inbox on L1, no replay.** qledger-v1 rollups with based sequencing post every L2 transaction to L1 (`MsgPostRollupData`) and every deposit as an L1 event. Qorva rebuilds the rollup from those alone, without asking the sequencer (`fetchWholeInbox` in `src/lib/replay-engine.ts`).
+- **No `dataHash`, no trust in the data.** Each batch commits on chain to exactly the inbox range it consumed. Qorva recomputes `inboxRangeHash` for that range and refuses to count a root as reproduced if the hash differs, so it can't be fed different data than the sequencer committed to (`replayRollup`).
+- **No ML-DSA-87 anchor, no receipt.** A settlement receipt exists only if the rollup creator signed the batch's state root with ML-DSA-87 and `x/multilayer` stored it. Unanchored batches show up as "unanchored", never as valid (`checkLatestReceipt` in `src/lib/network-health.ts`).
+- **No hash-based fraud proof, no watchtower.** qledger-v1 fraud proofs use hash witnesses and no signatures, so only Grover's quadratic speed-up applies to them. Qorva builds the proof and decides it with `checkQledgerFraud`, exactly as the chain will, before anything is sent (`src/lib/watchtower.ts`).
+- **No precompile, no second lane.** `0x0A01` verifies ML-DSA-87 inside the EVM and `0x0A02` reports whether a key's possession was proven. That gives the watchtower and the hygiene score an independent second check (`src/lib/qore-sentinel-engine.ts`, `src/lib/pqc-hygiene.ts`).
+
+## Architecture
+
+Qorva has four layers:
+- **The chain:** QoreChain testnet `qorechain-diana` (EVM chain id 9800). `x/rdk` holds rollups, inboxes, batches, bonds and withdrawals; `x/multilayer` holds ML-DSA-87 anchors; `x/pqc` holds registered post-quantum keys.
+- **The libraries:** `src/lib` holds the replay core and everything built on it. The web app, the scripts and the CLI all import the same files.
+- **The app:** one Next.js app serves the pages and the API routes, on port 3098.
+- **CI:** the `qorva` CLI and its GitHub Action bundle the replay core and run it anywhere Node runs.
+
+There is no database and no scheduler. Caches live in memory, and two of them (the health board and the hygiene scores) are also written to `.qorva/` so a restart starts warm.
+
+### System overview
+
+```mermaid
+flowchart LR
+  subgraph People["People"]
+    direction TB
+    JUDGE["Judges and visitors<br/>no wallet, no login"]
+    DEV["Rollup developers<br/>terminal or CI"]
+    OPS["Qorva operator<br/>localhost only"]
+  end
+
+  subgraph App["Next.js 15 app, port 3098"]
+    direction TB
+    PAGES["Pages<br/>/ · /network · /receipt · /console"]
+    API["Read-only API<br/>replay · receipt · health-board<br/>debug · pqc-hygiene · sentinel · pulse"]
+    TAPI["/api/testnet<br/>POST signs transactions"]
+    SBX["/api/appchain/rpc<br/>in-memory sandbox"]
+  end
+
+  subgraph Lib["src/lib, shared code"]
+    direction TB
+    RE["replay-engine.ts"]
+    NH["network-health.ts"]
+    TOOLS["batch-debugger.ts<br/>pqc-hygiene.ts"]
+    WT["watchtower.ts<br/>qore-sentinel-engine.ts"]
+    SEQ["testnet-sequencer.ts"]
+  end
+
+  CLI["qorva CLI + GitHub Action<br/>bundles replay-engine.ts"]
+
+  DISK[("Local disk, git-ignored<br/>.env.local: operator and watchtower keys<br/>.qorva/: board cache, L2 seeds, tx log")]
+
+  subgraph Chain["QoreChain testnet, qorechain-diana"]
+    direction TB
+    REST["REST + tx index<br/>api-testnet.qore.host"]
+    RPC["CometBFT RPC<br/>rpc-testnet.qore.host"]
+    EVM["EVM, chain 9800<br/>0x0A01 · 0x0A02 · 0x0C01"]
+  end
+
+  JUDGE --> PAGES
+  DEV --> CLI
+  OPS -- "same-origin POST" --> TAPI
+  PAGES --> API
+  API --> RE & NH & TOOLS & WT
+  TAPI --> SEQ
+  NH --> RE
+  SEQ --> RE
+  SEQ -- "keys and tx log" --> DISK
+  NH -- "board cache" --> DISK
+  Lib -- "reads" --> REST
+  CLI -- "reads" --> REST
+  API -- "/status" --> RPC
+  WT & SBX -- "eth_call only" --> EVM
+  SEQ -- "hybrid-signed txs<br/>secp256k1 + ML-DSA-87" --> REST
+```
+
+**One replay core, four callers.** `src/lib/replay-engine.ts` is imported by the console's `/api/replay`, the health board, the testnet sequencer and the watchtower, and `packages/qorva-cli/build.mjs` bundles it into `dist/cli.js` with esbuild rather than copying it. A fix to the reader reaches the web app, the CLI and the GitHub Action at once.
+
+**Reads vs writes.** Every arrow into the chain is a read, except one: the testnet sequencer's hybrid-signed transactions, which exist only when an operator key is configured. The EVM is only ever called with `eth_call`, so `QorvaAnchorVerifier.sol` runs without being deployed and writes nothing.
+
+### Who holds which key
+
+```mermaid
+flowchart LR
+  CON["Qorva console<br/>on localhost"] -- "same-origin POST" --> API["/api/testnet"]
+  API --> OP["Operator key<br/>.env.local, mode 600"]
+  API --> WK["Watchtower key<br/>a second account"]
+  OP -- "create, bond, deposit, post,<br/>submitBatch, claim" --> RDK["x/rdk"]
+  OP -- "ML-DSA-87 anchor,<br/>anchor: require" --> MLA["x/multilayer"]
+  L2["L2 keys A and B<br/>ML-DSA-44, .qorva/"] -- "sign L2 txs,<br/>posted by the operator" --> RDK
+  WK -- "challengeBatch, only after<br/>a local fraud check" --> RDK
+  V["Visitors and CI runners"] -. "GET only, no key" .-> RO["Replay, receipts,<br/>board, badges"]
+  RO -. "reads" .-> RDK
+```
+
+| Key | Lives in | Can | Can never |
+| --- | --- | --- | --- |
+| Operator (`QORE_MNEMONIC` or `QORE_OPERATOR_PRIVATE_KEY_HEX`) | `.env.local` on the machine running Qorva, mode 600, written by `npm run qorva:operator -- --new`, which prints only the address | Create `qorva-l2`, bond the submitter, deposit, post L2 transactions, submit batches with an ML-DSA-87 anchor, claim withdrawals, run the fault-injection drill | Be used by a request from another host or another site (`/api/testnet` POST answers only on localhost and only with this app's own `Origin`). Submit a batch while its own Replay shows any divergence or skip (`replayOwnLedger`). Send a challenge: that is always the watchtower's key. |
+| Watchtower (`QORVA_WATCHER_MNEMONIC`) | `.env.local`, appended by `npm run qorva:watcher -- --new` | Send `challengeBatch` with a qledger fraud proof, register its own ML-KEM-1024 key | Be the operator's account (`connectWatcher` refuses). Send a challenge the local `checkQledgerFraud` says is not fraud. |
+| L2 accounts A and B (ML-DSA-44 seeds) | `.qorva/testnet-qorva-l2.json`, mode 600 | Sign L2 transfers and withdrawals for `qorva-l2` | Be replayed on another rollup or chain: the signed message binds chain id, rollup id and nonce. (These are custodial demo accounts.) |
+| Sandbox keys | Server memory, fixed demo seeds plus a per-process ML-DSA-87 key | Sign sandbox transactions, send one anchor signature to `0x0A01` via `eth_call` | Post to `x/rdk` or reach real funds. The key is never registered on chain. |
+| Visitors, judges, CI runners | No key | Every GET route, page, badge and CLI command | Trigger a signed transaction. |
+
+All operator and watchtower transactions are hybrid-signed (secp256k1 plus ML-DSA-87): the first one registers the account's ML-DSA-87 key with `MsgRegisterPQCKeyV2` and its proof of possession.
+
+### The core pipeline: inbox to verdict
+
+```mermaid
+flowchart LR
+  IN["L1 inbox<br/>rdk_data_posted and<br/>rdk_rollup_deposit events"] --> READ["fetchWholeInbox<br/>flattens authz MsgExec<br/>keys entries by sequence"]
+  READ --> RANGE["Range check<br/>inboxRangeHash<br/>equals batch dataHash?"]
+  RANGE --> EXEC["Re-execute<br/>executeQledger<br/>qledger-v1 rules"]
+  EXEC --> CMP["Compare<br/>replayed root vs<br/>settled stateRoot"]
+  CMP --> CONS["/console replay<br/>NDJSON, one line per batch"]
+  CMP --> BOARD["/network board<br/>all rollups"]
+  CMP --> BADGE["/badge/id.svg<br/>and .json"]
+  CMP --> CI["qorva replay<br/>exit 0, 1, 2 or 3"]
+  CMP --> SEQ["qorva-l2 sequencer<br/>refuses to batch"]
+```
+
+The reader is Qorva's own rather than the SDK's `fetchQledgerEntries`, which fails on posts wrapped in authz `MsgExec` (seen on `wicketgate-pay`, entry 43) and on old ranges whose posted-data record the chain has pruned (seen on `veil-pay-1`). Checking each range against the batch's own `dataHash` makes batches of any age verifiable. Replay stops with a `skip` at the first inbox entry the tx index can't serve, and never guesses past it.
+
+### Sequence: one replay
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant U as Browser or CLI
+  participant A as /api/replay
+  participant E as replay-engine.ts
+  participant R as REST and tx index
+
+  U->>A: GET rollup=veil-pay-1, max=400
+  A->>E: replayRollup
+  E->>R: getRollup and listBatches
+  Note over E: anything but qledger-v1 is refused
+  E-->>U: start event with the batch count
+  E->>R: searchTxs for posts and deposits
+  R-->>E: the whole inbox, keyed by sequence
+  loop every settled batch, from genesis
+    E->>E: fold the accumulator, inboxRangeHash vs dataHash
+    E->>E: executeQledger on the range
+    alt replayed root equals settled root and range ok
+      E-->>U: batch event, MATCH
+    else root differs or range BAD
+      E-->>U: batch event, DIVERGE
+    end
+  end
+  Note over E: a missing entry or an inbox gap emits skip and stops
+  E-->>U: done, with matched, diverged, skipped and the final root
+```
+
+The API caps a run at 400 batches (default 200) and keeps finished runs for 120 s so visitors don't each re-read a whole inbox; `?fresh=1` bypasses that. The health board allows 5,000 batches per rollup and the CLI has no cap.
+
+### Sequence: a qorva-l2 batch, deposit to claim
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant C as Console or qorva:demo
+  participant S as testnet-sequencer.ts
+  participant Q as Replay
+  participant L as x/rdk
+  participant M as x/multilayer
+
+  C->>S: setup
+  S->>L: createRollup, qledger-v1, based, stake 10,000 QOR
+  S->>L: bondRollupSubmitter, 1,000 QOR
+  C->>S: deposit
+  S->>L: depositToRollup into L2 account A
+  C->>S: transfer or withdraw
+  S->>S: signQledgerTx with ML-DSA-44, bound to chain, rollup and nonce
+  S->>L: postRollupData
+  C->>S: batch
+  S->>Q: replayOwnLedger
+  Q-->>S: the parent ledger, or a refusal on any divergence or skip
+  S->>L: planQledgerBatch reads the unconsumed range
+  S->>L: submitBatch with anchor require
+  L->>M: ML-DSA-87 anchor checked against the creator's registered key
+  Note over L: challenge window 3600 s, anyone may prove the root wrong
+  C->>S: claim
+  S->>L: getBatch, status must be finalized
+  S->>L: executeWithdrawal with a Merkle proof
+  L-->>C: QOR paid out on L1
+```
+
+This is the flow of QoreChain's workshop 4, built in `src/lib/testnet-sequencer.ts`, and `npm run qorva:demo` runs it as a resumable 13-step runbook. **It has not run on chain yet**: on 2026-11-30 `GET /api/testnet` returned `configured: false` and `rollup.exists: false`, because the operator account is not funded. Testnet parameters read from the chain the same day: stake 10,000 QOR (1% burned), submitter bond 1,000 QOR, challenge window 3,600 s.
+
+### Sequence: the watchtower's fraud proof
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant W as Watchtower, second account
+  participant T as watchtower.ts
+  participant R as REST and tx index
+  participant L as x/rdk
+
+  W->>T: challenge batch N
+  T->>R: getBatch N, listBatches, the whole inbox
+  T->>T: re-execute batches 0 to N-1, each must match its stored root
+  T->>T: rebuilt parent root must equal prevStateRoot of N
+  T->>T: range read back must hash to the dataHash of N
+  T->>T: buildQledgerFraudProof, then checkQledgerFraud
+  alt honest batch
+    T-->>W: no fraud, nothing is sent
+  else forged root, as in the drill that flips one bit
+    W->>L: challengeBatch with the proof
+    L->>L: re-execute, remove batch N, roll the inbox back
+    L-->>W: rdk_fraud_upheld, bond slashed, half burned, half to the challenger
+  end
+```
+
+The watchtower trusts nothing the operator saved: the parent ledger, the starting accumulator and the batch's entries are all rebuilt from the chain (`rebuildBatchContext`). The honest and forged branches are tested read-only on a real finalized `vigil-pay-1` batch in `tests/watchtower-drills.test.ts`. **Qorva has never sent `challengeBatch` on chain**; the drill (`cheat`, then `challenge`) waits for funding, and `cheat` refuses to run unless a funded watchtower (at least 2 QOR) is configured, so a fault is never injected without a funded watchtower ready to answer it.
+
+### Getting started, as a developer
+
+```mermaid
+flowchart TB
+  subgraph S1["Check any rollup, no key"]
+    direction LR
+    A["npm install<br/>npm run dev"] --> B["/network<br/>every rollup replayed"]
+    B --> C["/console?view=replay<br/>one rollup, live"]
+    C --> D["Add a badge<br/>or the CI action"]
+  end
+  subgraph S2["Run qorva-l2, operator key"]
+    direction LR
+    E["qorva:operator -- --new<br/>key into .env.local"] --> F["Fund about<br/>11,054 testnet QOR"]
+    F --> G["qorva:watcher -- --new<br/>fund at least 2 QOR"]
+    G --> H["qorva:demo -- --dry-run<br/>plan and balances"]
+    H --> I["qorva:demo<br/>13 steps, resumable"]
+    I --> J["qorva:evidence<br/>regenerates EVIDENCE.md"]
+  end
+  S1 -- "then, to settle your own rollup" --> S2
+```
+
+The first group needs nothing but Node. The second spends testnet QOR: the operator needs the 10,000 QOR stake, the 1,000 QOR bond and about 54 QOR for deposits and fees (`scripts/operator-key.mts` prints the exact figure from live params). `EVIDENCE.md` is generated from the transaction log and re-read from the chain, never written by hand.
+
+### One real batch, end to end
+
+Batch 113 of `setoff-1`, another team's rollup, was settled at height 11,034,883 and is now finalized ([raw batch from the testnet REST API](https://api-testnet.qore.host/qorechain/rdk/v1/batch/setoff-1/113)). Its state root is `0x0ce8…836b`.
+- **Replay**: on 2026-11-30 at 16:28 UTC, `qorva replay setoff-1 --max 114` re-executed the 113 batches before it, then its inbox range (2260, 2262], two withdrawals, and printed `MATCH` with root `0x0ce83fe0…1461836b` (114/114 reproduced, 20.1 s).
+- **Verify**: on 2026-11-30 at 16:23 UTC, `qorva receipt setoff-1 113` returned `VALID` on all six checks. The signer was the rollup's creator, with a 4,627-byte ML-DSA-87 signature anchored at main chain height 11,034,883. The tampered copy was rejected on five checks.
+- **Badge**: `/badge/setoff-1.json?type=receipt` reported `receipt valid · batch 115` for the latest batch the same afternoon.
+
+## Safety and security model
+
+Qorva is a verification tool, so its worst failure would be a false "verified". The rules below are enforced in code; [THREAT_MODEL.md](THREAT_MODEL.md) has the full STRIDE analysis (spoofing, tampering, repudiation, information disclosure, denial of service, elevation of privilege).
+
+- **The server key can only act from this machine.** `POST /api/testnet` refuses any `Host` other than `localhost`, `127.0.0.1` or `::1` (unless `QORVA_ALLOW_REMOTE_CONTROL=1` is set on purpose), and refuses any request whose `Origin` is missing or differs from the host. `npm run dev` binds to `127.0.0.1`. Actions, account labels (`A` or `B`), batch indexes and transaction hashes are allow-listed or pattern-checked.
+- **Testnet mode is off unless a key is present.** With no operator key in `.env.local`, every signing action refuses with "Testnet mode is off", and the console shows status only.
+- **The sequencer refuses to settle what it can't reproduce.** Before every batch it replays its own rollup from the chain and stops on any divergence or skip (`replayOwnLedger`). New batches always require an ML-DSA-87 anchor (`submitBatch(..., { anchor: "require" })`); only the labelled fault-injection drill submits one with `anchor: "off"`.
+- **The watchtower proves before it spends.** It rebuilds the batch from chain alone and sends `challengeBatch` only if `checkQledgerFraud` returns fraud locally. It must be a different account from the operator. The drill refuses to inject a fault until the watchtower is configured and holds at least 2 QOR.
+- **A root counts only with its data.** Replay marks a batch as diverged when its inbox range fails the `dataHash` check, even if the root matches. Receipts are re-verified against the chain on every check, alongside a tampered copy that must fail.
+- **Unknown is not a verdict.** The health board reports unmeasured values as `null`; receipt checks report rate limits and network errors as `error`, not "unanchored"; the hygiene score counts unreadable facts as unmeasured points, not failures; the watchtower fleet column reads the latest anchor instead of assuming it; the sandbox never reports a local signature check as an on-chain one.
+- **Input checks.** The replay, receipt, health-board, debugger, hygiene and badge routes check every rollup id against `^[a-z0-9][a-z0-9._-]{2,63}$`. Replay runs are capped (400 batches per API call, 5,000 per board replay); the sentinel overview is cached for 15 s and shares one in-flight request.
+- **Tests: 28 of 28 passed** on 2026-11-30 (4 files, Vitest 3.2.7). Several tests read the live testnet: the dual-lane audit of an anchored `ledgerpump` batch, detection of an unanchored `quill-ledger-1` batch, and the honest-vs-forged fraud proof on a finalized `vigil-pay-1` batch.
+- **Reporting issues.** The app's `/security` page explains responsible disclosure.
+- **What is not protected.** The read-only API has no authentication and no rate limit, the operator key is a plaintext file on one host, and every read trusts one REST provider (inbox content is bound to `dataHash`, but `dataHash` comes from the same provider). Fine for localhost and testnet; not for mainnet. [LIMITS.md](LIMITS.md) lists what mainnet would need.
+
+## What's real and what's simulated
+
+| Real: read from the live testnet | Local, simulated, or not yet run |
+| --- | --- |
+| Replay of other teams' qledger-v1 rollups from their L1 inbox, with the `dataHash` range check | **qorva-l2 has no transactions yet.** The code path is written and the operator is unfunded; [EVIDENCE.md](EVIDENCE.md) says "pending" for every section |
+| The network health board and README badges (replays plus chain reads, dated) | **Qorva has never sent `challengeBatch`.** Fraud proofs are built and checked locally, including on real finalized batches |
+| Settlement receipts built and verified against chain state, and the tampered-copy test | The **local sandbox sequencer** (`/console?view=sequencer`) is an in-memory ledger: its "L1 heights" are a local counter starting at 10,815,600, its demo accounts use fixed seeds, and it never posts to `x/rdk` |
+| The batch debugger's re-execution of real settled batches | `QorvaAnchorVerifier.sol` is **not deployed**. Its "attestations" and "alerts" exist only inside a simulated `eth_call`; no event is emitted on chain |
+| The PQC hygiene score: REST reads, `eth_call` to `0x0A02`, receipts re-verified | QoreSeal (ML-KEM-1024) demos in `/api/sentinel` generate every recipient key inside the same request and return the plaintext, to show the round trip |
+| Watchtower lane 1 (native receipt) and lane 2 (live precompiles via `eth_call`) | `/heroes/1` to `/heroes/4` are landing-page design concepts; `/legacy` is an earlier Qorva UI kept in the tree |
+| The chain liveness pill (`/api/pulse`, CometBFT `/status`) | |
+
+## Tech stack
+
+Next.js 15.5 (App Router) with React 19, TypeScript 5.8, Tailwind CSS 3.4, lucide-react; QoreChain SDKs `@qorechain/rdk` 0.9.0, `@qorechain/sdk` 0.14, `@qorechain/evm` 0.14, `@qorechain/qoreseal` 0.1, `@qorechain/qoresign` 0.2 and `@qorechain/pqc` 0.2.3; viem 2.58; solc-js 0.8 for `QorvaAnchorVerifier.sol`; esbuild for the CLI bundle; Vitest 3.2; GitHub Actions; QoreChain testnet `qorechain-diana` through `api-testnet.qore.host`, `rpc-testnet.qore.host` and `evm-testnet.qore.host`. Post-quantum primitives: ML-DSA-44 and ML-DSA-87 (FIPS 204), ML-KEM-1024 (FIPS 203).
+
+## Run it locally
+
+**Prerequisites:** Node.js 20 or newer (the CLI's `engines` field; the CI uses Node 22) and network access to the QoreChain testnet endpoints above. No keys are needed for anything except the qorva-l2 testnet rollup.
 
 ```bash
 npm install
-npm run dev                              # http://localhost:3098 (bound to 127.0.0.1)
-npm test                                 # vitest suite, runs against the live testnet
-
-npm run qorva:replay -- setoff-1         # replay a rollup from the repo
-npm run qorva:cli:build && node packages/qorva-cli/dist/cli.js replay setoff-1 vigil-pay-1
+npm run dev        # http://localhost:3098, bound to 127.0.0.1
+npm test           # Vitest; some tests read the live testnet
 ```
 
-### Running qorva-l2 on the testnet
+Replay and verify from the terminal:
 
 ```bash
-npm run qorva:operator -- --new    # writes a testnet-only key to .env.local (never printed); prints the qor1 address
+npm run qorva:replay -- veil-pay-1                    # TypeScript script, prints MATCH or DIVERGE per batch
+npm run qorva:cli:build                               # bundles packages/qorva-cli/dist/cli.js
+node packages/qorva-cli/dist/cli.js replay setoff-1 vigil-pay-1
+node packages/qorva-cli/dist/cli.js receipt setoff-1 113 --out receipt.json
+node packages/qorva-cli/dist/cli.js verify-receipt receipt.json
+npm run test:drills                                   # the watchtower and ML-KEM drill tests only
+```
+
+The `qorva` package is **not published to npm yet** (the registry returned 404 on 2026-11-30), so `npx qorva` won't work; the GitHub Action builds the CLI from its own checkout by default. Every flag and exit code is in [packages/qorva-cli/README.md](packages/qorva-cli/README.md).
+
+| Variable | What it does |
+| --- | --- |
+| `QORE_MNEMONIC` or `QORE_OPERATOR_PRIVATE_KEY_HEX` | The qorva-l2 operator key. Unset (the default): testnet mode is off and every signing action refuses. Create one with `npm run qorva:operator -- --new`; never paste a real key. |
+| `QORE_PQC_SEED_HEX` | Optional raw ML-DSA-87 seed. Otherwise it is derived from the mnemonic; with a private key and no mnemonic, it is required. |
+| `QORVA_WATCHER_MNEMONIC` | The watchtower's own account. Unset: `challenge` and the fault-injection drill refuse. Create one with `npm run qorva:watcher -- --new`. |
+| `QORE_GAS_PRICE` | Gas price for signed transactions. Default `0.15uqor`. |
+| `QORVA_ROLLUP_ID` | The rollup the sequencer, runbook and evidence script use. Default `qorva-l2`. |
+| `QORE_NETWORK` | Written as `testnet` by the key script and listed in `.env.example`; the code targets the testnet either way. |
+| `QORVA_ALLOW_REMOTE_CONTROL` | Set to `1` to let `/api/testnet` answer on a non-localhost host. Unset by default. Don't set it on a shared machine. |
+| `NEXT_PUBLIC_QORVA_URL` | Base URL in the badge snippets on `/network`. Unset: the page's own origin. Inlined at build time. |
+| `QORVA_REST_URL` | REST endpoint for the CLI (same as `--rest`). Default `https://api-testnet.qore.host`. |
+| `QORVA_EVIDENCE_OUT` | Where `npm run qorva:evidence` writes. Default `EVIDENCE.md`. |
+
+`.env.example` holds the operator variables; copy it to `.env.local`, which is git-ignored along with `.qorva/`.
+
+**Running qorva-l2** (spends testnet QOR):
+
+```bash
+npm run qorva:operator -- --new    # writes a testnet-only key to .env.local, prints only the address
 npm run qorva:watcher -- --new     # a second key for the watchtower challenge
-npm run qorva:demo -- --dry-run    # the plan, live params, and what is still unfunded
-npm run qorva:demo                 # the full run, resumable; about 70 min including the 1-hour challenge window
+npm run qorva:demo -- --dry-run    # the plan, live params, balances, and what is still unfunded
+npm run qorva:demo                 # the 13 steps, resumable; waits out the 1-hour challenge window
 npm run qorva:evidence             # regenerates EVIDENCE.md from the transaction log
 ```
 
-The operator needs about 11,050 QOR: a 10,000 rollup stake (1% burned), a 1,000 submitter bond, deposits and fees. The watchtower needs about 5 QOR.
+**Contract:**
 
-## Documents
+```bash
+npm run contracts:compile   # compiles contracts/QorvaAnchorVerifier.sol, writes src/lib/artifacts/, runs it via eth_call on testnet
+```
 
-- [EVIDENCE.md](EVIDENCE.md): tx hashes for every requirement. Generated, never written by hand.
-- [THREAT_MODEL.md](THREAT_MODEL.md): assets, actors, trust boundaries, STRIDE table and residual risks.
-- [LIMITS.md](LIMITS.md): what is real, what is local, and what hasn't run yet.
-- [AI_USAGE.md](AI_USAGE.md): how AI was used in building Qorva.
+**Test status (2026-11-30, 16:20 UTC):**
 
-## Built with
+```
+ Test Files  4 passed (4)
+      Tests  28 passed (28)
+```
 
-`@qorechain/rdk`, `@qorechain/sdk`, `@qorechain/evm`, `@qorechain/qoreseal`, `@qorechain/pqc` · Next.js 15 · NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA).
+`tests/pqc-hygiene.test.ts` (13: `0x0A02` decoding from captured testnet data, score aggregation and grades), `tests/qore-sentinel.test.ts` (8: sandbox, dual-lane audit, unanchored detection, QoreSeal, identity), `tests/watchtower-drills.test.ts` (5: fraud proof on a real batch, payload read-back, ML-KEM sealed posts), `tests/batch-debugger.test.ts` (2: per-entry reasons match `executeQledger`).
 
-Licensed under Apache-2.0.
+## Deploying
+
+The app is **not deployed yet**; `<LIVE_URL>` is a placeholder.
+
+1. **Host.** Any Node host that runs `npm run build` and `npm start` (port 3098). Several routes run up to 300 s (`maxDuration` on replay, health board, debugger, hygiene and testnet), so the host must allow long responses and streaming. Give it a writable working directory: the board and hygiene caches persist to `.qorva/`; without it they live in memory only.
+2. **No keys on a public host.** Leave `QORE_MNEMONIC`, `QORE_OPERATOR_PRIVATE_KEY_HEX` and `QORVA_WATCHER_MNEMONIC` unset, so testnet mode stays off, and never set `QORVA_ALLOW_REMOTE_CONTROL`. `npm start` (`next start -p 3098`) listens on all interfaces, unlike `npm run dev`.
+3. **No scheduler needed.** The board refreshes on request once it is five minutes old. For continuous checking, the self-check workflow replays `setoff-1` and `vigil-pay-1` and verifies a receipt on every push to `main`, every pull request and every six hours (`17 */6 * * *`); the template in [docs/ci/qorva-replay.yml](docs/ci/qorva-replay.yml) runs every 20 minutes, well inside a 1-hour challenge window.
+4. **Badges.** Set `NEXT_PUBLIC_QORVA_URL` before building so the copyable badge markdown points at the public URL. Badge responses are cached for 300 s (60 s for errors) and send `Access-Control-Allow-Origin: *`.
+5. **Legal pages.** `/terms`, `/privacy`, `/disclaimer` and `/security` read the operator's name and contacts from `src/lib/legal.ts`; fill in its bracketed values before the site is public.
+6. **Contracts.** Nothing to deploy: lane 2 runs `QorvaAnchorVerifier.sol` through a deployless `eth_call`.
+7. **First live run of qorva-l2.** Pending funding. Once it runs, `npm run qorva:evidence` fills [EVIDENCE.md](EVIDENCE.md) with every transaction hash and its explorer link (`https://dashboard.qorechain.io/explorer/tx/<hash>`).
+
+## Repository map
+
+```
+.github/workflows/qorva-self-check.yml   Qorva running its own Rollup CI action: replay, receipt, tests
+contracts/QorvaAnchorVerifier.sol        Solidity lane of the watchtower: calls 0x0A01, 0x0A02, 0x0C01 (run via eth_call)
+docs/ROLLUP_CI.md                        Rollup CI guide: action inputs, exit codes, evidence
+docs/ci/qorva-replay.yml                 ready-to-copy workflow for your own rollup
+docs/upstream/                           two draft RDK issues with read-only repro scripts (repro/)
+packages/qorva-cli/                      the qorva CLI (src/cli.ts, build.mjs; dist/ is built), its GitHub Action (action/), README
+scripts/replay-rollup.mts                npm run qorva:replay
+scripts/testnet-demo.mts                 npm run qorva:demo, the 13-step qorva-l2 runbook
+scripts/operator-key.mts                 creates the operator key in .env.local, prints only the address
+scripts/watcher-key.mts                  creates the watchtower key, same rules
+scripts/evidence.mts                     generates EVIDENCE.md from the tx log, re-read from chain
+scripts/compile-and-verify-contracts.ts  compiles the contract and runs it on testnet via eth_call
+scripts/sentinel-cli.ts                  npm run qorva:cli, a terminal view of the watchtower overview
+scripts/_env.ts                          loads .env.local for the scripts, never prints a value
+src/app/page.tsx                         landing page (/)
+src/app/network/                         /network, the health board
+src/app/receipt/                         /receipt and /receipt/[rollup]/[batch]
+src/app/console/                         /console with ?view=replay|debugger|watchtower|hygiene|sequencer|testnet
+src/app/badge/[file]/                    /badge/<rollup>.svg and .json
+src/app/api/                             replay, receipt, health-board (+ [rollup]), debug, pqc-hygiene,
+                                         sentinel, pulse, testnet, appchain/rpc
+src/app/docs/                            /docs, the in-app documentation (src/components/docs/ holds its shell and nav)
+src/app/security/ privacy/ terms/ disclaimer/   security disclosure and legal pages (values in src/lib/legal.ts)
+src/app/heroes/, src/app/legacy/         hero design concepts and the earlier UI
+src/components/                          site chrome, console views, network board, receipt, hygiene, landing, docs, legal
+src/lib/replay-engine.ts                 the replay core: fetchWholeInbox, replayRollup, classify
+src/lib/network-health.ts                the board: sweeps, receipt checks, caching, .qorva/health.json
+src/lib/batch-debugger.ts                entry-by-entry execution and no-op reasons
+src/lib/pqc-hygiene.ts                   the 9-check PQC hygiene score
+src/lib/watchtower.ts                    rebuilds a batch from chain, builds and checks fraud proofs
+src/lib/qore-sentinel-engine.ts          dual-lane audit, fleet overview, QoreSeal and identity tools
+src/lib/testnet-sequencer.ts             qorva-l2: actions, drills, replayOwnLedger, state in .qorva/
+src/lib/qorva-appchain-node.ts           the in-memory sandbox sequencer
+src/lib/artifacts/                       compiled QorvaAnchorVerifier ABI and bytecode
+src/lib/legal.ts                         operator name and contacts used by the legal pages
+tests/                                   Vitest suites and a captured 0x0A02 fixture
+THREAT_MODEL.md  LIMITS.md               security analysis; what is real, local, or not run yet
+EVIDENCE.md  AI_USAGE.md                 generated on-chain evidence; how AI was used
+```
+
+## Other teams' rollups
+
+The board, badges, receipts and hygiene scores show other teams' testnet rollups by their public on-chain ids, using only public chain data. A grade or a "partial" verdict describes what Qorva could measure at that moment (for example, a heavy rollup waiting for its next replay), not a judgement of anyone's project. If a rollup diverged, the board would list the batch numbers and the CLI would print both roots, so its team could check.
+
+## Pre-existing work and credits
+
+- **QoreChain SDKs** (`@qorechain/rdk`, `sdk`, `evm`, `qoreseal`, `qoresign`, `pqc`) provide execution (`executeQledger`), receipts (`buildSettlementReceipt`, `verifySettlementReceipt`), fraud proofs (`buildQledgerFraudProof`, `checkQledgerFraud`), signing and sealing. Qorva replaces only the inbox reader.
+- **The qorva-l2 flow** follows QoreChain's official Build Before Q-Day workshop 4 (create, bond, deposit, post, plan, submit with anchor, claim).
+- **Data:** the public QoreChain testnet REST, RPC and EVM endpoints. Other teams' rollups are read, never written to.
+- **Standards:** NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA).
+- **Fonts:** Inter and Geist Mono through `next/font/google`. Other open-source packages are listed in `package.json`.
+- **AI assistance:** built with Claude Code; what it did and what people decided is in [AI_USAGE.md](AI_USAGE.md).
+
+## License
+
+Apache-2.0 ([LICENSE](LICENSE)). `contracts/QorvaAnchorVerifier.sol` and `packages/qorva-cli` carry the same license.
+
+---
+
+Qorva is an independent entry in QoreChain's Build Before Q-Day and runs on testnet only. It has not been audited. Numbers on this page were read on 2026-11-30 and change as rollups settle new batches; the app's own endpoints are the current source.
