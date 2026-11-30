@@ -1,0 +1,59 @@
+# Rollup CI for QoreChain, powered by Qorva.
+#
+# Copy this file to .github/workflows/qorva-replay.yml in your rollup's repository and
+# set ROLLUP_ID below. Every push and every scheduled run re-executes all settled
+# batches of your qledger-v1 rollup from the qorechain-diana L1 inbox; the job fails if
+# any state root does not reproduce (exit 1), if an inbox range does not hash to the
+# batch's committed dataHash (exit 2), or if batches could not be replayed (exit 2,
+# unless fail-on-skip is "false").
+#
+# Replace OWNER/qorva with the GitHub repository that hosts Qorva, and pin @main to a
+# tag or commit SHA once you depend on it.
+name: Rollup CI (Qorva replay)
+
+on:
+  push:
+  # Run well inside your rollup's challenge window (rollups on testnet commonly use
+  # 3600 s). GitHub runs schedules on a best-effort basis, so leave headroom.
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qorva-replay
+  cancel-in-progress: false
+
+env:
+  ROLLUP_ID: my-rollup-1
+
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Qorva replay
+        id: qorva
+        uses: OWNER/qorva/packages/qorva-cli/action@main
+        with:
+          rollup-id: ${{ env.ROLLUP_ID }}
+          fail-on-skip: "true"
+          # max-batches: "500"
+          # rest-url: https://api-testnet.qore.host
+          # qorva-version: "0.1.0"   # run the published npm package instead of building from source
+
+      - name: Upload replay report
+        if: always() && steps.qorva.outputs.report != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: qorva-replay-report
+          path: ${{ steps.qorva.outputs.report }}
+          if-no-files-found: ignore
+
+  # Without the action, the same check is one command once `qorva` is on npm:
+  #
+  #   - uses: actions/setup-node@v4
+  #     with: { node-version: "22" }
+  #   - run: npx --yes qorva replay "$ROLLUP_ID"
