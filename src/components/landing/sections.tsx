@@ -269,7 +269,7 @@ export function HowSection() {
 /* ------------------------------------------------------------------------ */
 
 type Tool = { name: string; line: string; href: string };
-type ToolGroup = { name: string; job: string; wallet: boolean; tools: Tool[] };
+type ToolGroup = { name: string; job: string; wallet: boolean; note?: string; tools: Tool[] };
 
 // Grouped the way the console's sidebar is, so the landing page and the app read the same.
 const TOOL_GROUPS: ToolGroup[] = [
@@ -299,12 +299,13 @@ const TOOL_GROUPS: ToolGroup[] = [
   },
   {
     name: "Build",
-    job: "Run your own rollup on the same rules.",
+    job: "Test your rollup before and after you ship it.",
     wallet: false,
+    note: "No wallet needed: nothing here signs or posts for you",
     tools: [
       { name: "Rollup CI", line: "A CLI and GitHub Action that fail your build the moment a root diverges.", href: "/docs/rollup-ci" },
       { name: "Sequencer sandbox", line: "A local qledger-v1 sequencer: deposit, transfer, batch and replay, with nothing posted.", href: "/console?view=sequencer" },
-      { name: "qorva-l2", line: "Our own rollup on testnet, with every transaction and its receipt to inspect.", href: "/console?view=testnet" },
+      { name: "qorva-l2", line: "A working example: our own rollup on testnet, with every transaction and receipt to inspect.", href: "/console?view=testnet" },
     ],
   },
   {
@@ -348,7 +349,7 @@ export function ToolkitSection() {
               ) : (
                 <p className="mt-4 inline-flex items-center gap-2 text-[12px] text-fg-faint">
                   <span className="h-1.5 w-1.5 rounded-full bg-ok" />
-                  Open to anyone, no wallet needed
+                  {g.note ?? "Open to anyone, no wallet needed"}
                 </p>
               )}
             </div>
