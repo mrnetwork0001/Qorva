@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
-import { Activity, Atom, BookOpen, Bug, FileCheck2, Gauge, GitFork, Layers, Mail, Radio, ShieldCheck, Split, Wallet } from "lucide-react";
+import { Activity, Atom, BookOpen, Bug, FileCheck2, Gauge, GitFork, Layers, LogOut, Mail, Radio, ShieldCheck, Split, Wallet } from "lucide-react";
 import { PulsePill, QorvaMark } from "../chrome";
 import { useOverview } from "../use-network";
 import { ReplayView } from "./replay-view";
@@ -18,13 +18,14 @@ import { AccountView } from "../wallet/account-view";
 import { InboxView } from "../inbox/inbox-view";
 import { WhatIfView } from "./whatif-view";
 import { ReliabilityView } from "./reliability-view";
+import { ExitsView } from "./exits-view";
 import { NetworkGuard, WalletChip } from "../wallet/wallet-ui";
 
-type DeskView = "replay" | "debugger" | "watchtower" | "hygiene" | "sequencer" | "testnet" | "account" | "inbox" | "whatif" | "reliability";
+type DeskView = "replay" | "debugger" | "watchtower" | "hygiene" | "sequencer" | "testnet" | "account" | "inbox" | "whatif" | "reliability" | "exits";
 /** `today` and `more` exist on phones only; a wide window shows Replay for them. */
 type View = DeskView | "today" | "more";
 
-const DESK: DeskView[] = ["replay", "debugger", "watchtower", "hygiene", "sequencer", "testnet", "account", "inbox", "whatif", "reliability"];
+const DESK: DeskView[] = ["replay", "debugger", "watchtower", "hygiene", "sequencer", "testnet", "account", "inbox", "whatif", "reliability", "exits"];
 const ALL: View[] = [...DESK, "today", "more"];
 
 const LABEL: Record<View, string> = {
@@ -38,6 +39,7 @@ const LABEL: Record<View, string> = {
   inbox: "Inbox",
   whatif: "What-if",
   reliability: "Reliability",
+  exits: "Exits",
   today: "Today",
   more: "More",
 };
@@ -54,6 +56,7 @@ const ITEMS: SideItem[] = [
   { id: "sequencer", label: "Sequencer sandbox", icon: Layers },
   { id: "testnet", label: "Testnet rollup", icon: Radio },
   { id: "account", label: "My account", icon: Wallet },
+  { id: "exits", label: "Exits", icon: LogOut },
   { id: "inbox", label: "Inbox", icon: Mail },
   { id: "docs", label: "Docs", icon: BookOpen, href: "/docs" },
 ];
@@ -63,7 +66,7 @@ const GROUPS: SideGroup[] = [
   { label: "Verify", ids: ["replay", "debugger", "whatif", "receipts"] },
   { label: "Watch", ids: ["watchtower", "hygiene", "reliability", "network"] },
   { label: "Build", ids: ["sequencer", "testnet"] },
-  { label: "You", ids: ["account", "inbox"] },
+  { label: "You", ids: ["account", "exits", "inbox"] },
   { label: "Learn", ids: ["docs"] },
 ];
 
@@ -73,6 +76,7 @@ const MORE_TOOLS = [
   { id: "network", label: "Network board", line: "Every rollup re-executed, batch by batch.", icon: Activity, href: "/network" },
   { id: "testnet", label: "Testnet rollup", line: "qorva-l2 on diana and its drills.", icon: Radio },
   { id: "sequencer", label: "Sequencer sandbox", line: "A local qledger-v1 node; nothing is posted.", icon: Layers },
+  { id: "exits", label: "Exits", line: "Withdrawals owed to you on any rollup; claim in one signature.", icon: LogOut },
   { id: "inbox", label: "Inbox", line: "Messages sealed with ML-KEM-1024, opened only by you.", icon: Mail },
   { id: "reliability", label: "Reliability", line: "Cadence, anchoring, finality and liveness per rollup.", icon: Gauge },
   { id: "whatif", label: "What-if", line: "Fork a rollup, add hypothetical entries, see the root.", icon: Split },
@@ -176,6 +180,7 @@ export function Console() {
             {deskView === "testnet" && <TestnetView onReplay={(id) => go("replay", id)} />}
             {deskView === "account" && <AccountView />}
             {deskView === "inbox" && <InboxView />}
+            {deskView === "exits" && <ExitsView />}
             {deskView === "reliability" && <ReliabilityView key={rollup ?? "rel"} initialRollup={rollup} />}
             {deskView === "whatif" && <WhatIfView key={rollup ?? "wi"} initialRollup={rollup} />}
           </div>
@@ -183,7 +188,7 @@ export function Console() {
       </div>
 
       <BottomBar
-        active={view === "hygiene" || view === "sequencer" || view === "testnet" || view === "account" || view === "inbox" || view === "whatif" || view === "reliability" ? "more" : view}
+        active={view === "hygiene" || view === "sequencer" || view === "testnet" || view === "account" || view === "inbox" || view === "whatif" || view === "reliability" || view === "exits" ? "more" : view}
         onChange={(t: PhoneTab) => go(t)}
         alarm={unanchored || undefined}
       />
