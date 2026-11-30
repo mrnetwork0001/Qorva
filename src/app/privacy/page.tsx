@@ -54,6 +54,18 @@ export default function PrivacyPage() {
             "Not stored by us; the public key becomes public on chain once you register it",
           ],
           [
+            "Inbox messages you send",
+            "Your browser seals the text with ML-KEM-1024 before anything leaves it",
+            "Our server receives only the sealed envelope and your address, to build the unsigned post you sign in QoreX. It cannot read the message. Once posted, the envelope, your address as sender, every recipient's address and the message size are public on QoreChain",
+            "Not stored by us; on chain the post is permanent",
+          ],
+          [
+            "Inbox addresses you look up, and the ML-KEM key file you load to open messages",
+            "You",
+            "Addresses are sent to our server to find a recipient's public key or list messages to you. The key file is read in your browser, kept in memory only, and never uploaded",
+            "Addresses: not stored. Key file: forgotten when you close the tab",
+          ],
+          [
             "A settlement receipt you paste into /receipt",
             "You",
             "Verified against the chain and returned to you",
