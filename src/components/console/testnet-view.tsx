@@ -114,10 +114,10 @@ export function TestnetView({ onReplay }: { onReplay: (rollupId: string) => void
 
   const op = s?.operator;
   const funded = s?.needs.length ? s.needs.every((n) => n.met) : false;
-  const live = Boolean(s?.configured && s.rollup.exists);
+  const live = Boolean((s?.configured || s?.readOnly) && s?.rollup.exists);
   const unconsumed = s?.rollup.inbox ? s.rollup.inbox.head - s.rollup.inbox.consumed : 0;
   const bannerTone: Tone = !s ? "checking" : live ? "ok" : s.configured ? "warn" : "idle";
-  const bannerText = !s ? "Checking" : live ? "Live on testnet" : s.configured ? (funded ? "Ready to create" : "Needs funds") : "Off";
+  const bannerText = !s ? "Checking" : live ? (s.readOnly ? "Live · read-only" : "Live on testnet") : s.configured ? (funded ? "Ready to create" : "Needs funds") : "Off";
 
   return (
     <div className="space-y-6">
@@ -148,7 +148,9 @@ export function TestnetView({ onReplay }: { onReplay: (rollupId: string) => void
               </Pill>
             </div>
             <p className="mt-2 text-[12.5px] leading-relaxed text-fg-muted">
-              {live
+              {live && s?.readOnly
+                ? "qorva-l2 is live on testnet. This public site shows it from its transaction record and the chain, and holds no key: the operator signs from its own machine, so the controls below are off here."
+                : live
                 ? "Operator key loaded from .env.local. Every action below signs a hybrid (ECDSA + ML-DSA-87) transaction on qorechain-diana."
                 : s?.configured
                   ? "Operator key loaded. Fund the address below, then create the rollup."

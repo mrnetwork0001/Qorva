@@ -437,6 +437,8 @@ async function kemStatusFor(address: string | null | undefined, seedHex: string 
 
 export interface TestnetStatus {
   configured: boolean;
+  /** No key here, but the public copy of the state is: a public deployment showing qorva-l2 read-only. */
+  readOnly: boolean;
   watcherConfigured: boolean;
   network: { chainId: string; height: number | null };
   rollupId: string;
@@ -503,6 +505,7 @@ export async function getTestnetStatus(): Promise<TestnetStatus> {
   const s = loadState();
   const out: TestnetStatus = {
     configured: isConfigured(),
+    readOnly: !isConfigured() && Boolean(s.publicCopy),
     watcherConfigured: isWatcherConfigured(),
     network: { chainId: CHAIN_ID, height: null },
     rollupId: s.rollupId,
@@ -538,7 +541,7 @@ export async function getTestnetStatus(): Promise<TestnetStatus> {
       rollup = null;
     }
 
-    const address = out.configured ? await operatorAddress() : null;
+    const address = out.configured ? await operatorAddress() : out.readOnly ? (s.addresses?.operator ?? null) : null;
     if (address) {
       const [bal, pqc] = await Promise.all([
         rest.getBalance(address),
@@ -568,7 +571,7 @@ export async function getTestnetStatus(): Promise<TestnetStatus> {
       }
     }
 
-    const watcher = await watcherAddress();
+    const watcher = out.readOnly ? (s.addresses?.watcher ?? null) : await watcherAddress();
     if (watcher) {
       const [bal, pqc] = await Promise.all([rest.getBalance(watcher), rest.getPqcAccount(watcher).catch(() => null)]);
       out.watcher = {
