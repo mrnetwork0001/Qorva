@@ -5,6 +5,7 @@ import { Check, Copy, Plus, X } from "lucide-react";
 import { Select, plural, type SelectOption } from "../select";
 import { Button, Hex, Kicker, Panel, Pill, Skeleton, Spec, cx, shortHex, type Tone } from "../ui";
 import { fmt, useOverview } from "../use-network";
+import { useQorex } from "../wallet/wallet";
 import type { BatchSummary } from "../../lib/batch-debugger";
 import type { WhatIfOp, WhatIfResult, WhatIfStep, TouchedAccount } from "../../lib/whatif";
 
@@ -482,6 +483,9 @@ function Builder({
 }) {
   const realBySeq = new Map(fork.nextRange.entries.map((e) => [e.seq, e]));
   const full = drafts.length >= MAX_OPS;
+  // A withdrawal pays an L1 address: start from the connected wallet so the draft runs as is (any qor1 works, nothing is sent).
+  const wallet = useQorex();
+  const payTo = wallet.status === "connected" && wallet.address ? wallet.address : "";
   return (
     <Panel
       className={className}
@@ -512,7 +516,7 @@ function Builder({
           size="sm"
           variant="secondary"
           disabled={full}
-          onClick={() => onAdd(withId({ type: "withdraw" as const, from: 0, recipient: "", amount: "1", nonce: "" }))}
+          onClick={() => onAdd(withId({ type: "withdraw" as const, from: 0, recipient: payTo, amount: "1", nonce: "" }))}
         >
           <Plus className="h-3.5 w-3.5" /> Sim withdraw
         </Button>
