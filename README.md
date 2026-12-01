@@ -346,6 +346,8 @@ npm run qorva:register-kem -- qorva-ml-kem-1024-xxxxxx.json             # send
 
 It asks for the account's recovery phrase with hidden input (or reads `QORVA_KEM_MNEMONIC`), never takes it from the command line, never stores or prints it, and refuses if the phrase does not produce the ML-DSA-87 key the chain holds for the account (QoreX may derive that key differently; then only QoreX can sign for it). It refuses to replace a different registered key without `--replace`. Use a testnet account.
 
+Tested on 2026-12-01 with a QoreX Android account: the ML-DSA-87 key QoreX registered matches the SDK's canonical derivation of the same recovery phrase, so the command signed for it, and the key made in My account is on chain ([`474C6EC0…523A7`](https://explore.qore.network/tx/474C6EC03CF0C5612FA0B55280BD19B4E157244391DAD830C8A1F853CD9523A7?network=testnet), block 11,108,461).
+
 QoreChain confirmed this path for the hackathon (generate the key client-side, register its public half from an account whose ML-DSA-87 key is registered, decrypt locally) and said the next QoreX will create and register ML-KEM keys from the wallet itself; sites still cannot send `MsgRegisterKEMKey`, and a separate QoreChain app is planned for opening sealed messages. When that QoreX ships, the SDK step goes away and My account keeps reading the key from the chain.
 
 QoreChain's `qorollup withdraw` CLI was checked as a fallback for Exits before the fix and rejected: it places withdrawals by list position, while a qledger-v1 batch places each one by its global index, so its proofs would not match most batches.
