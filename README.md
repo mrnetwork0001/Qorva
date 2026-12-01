@@ -332,7 +332,7 @@ We reported it; QoreChain shipped **QoreX 1.2.6 (Google Play) and extension 0.4.
 
 | Qorva action | Message | In QoreX 1.2.6 / extension 0.4.6 |
 | --- | --- | --- |
-| Inbox: post a sealed message | `MsgPostRollupData` | signs (older builds refuse; the sign sheet then asks you to update) |
+| Inbox: post a sealed message | `MsgPostRollupData` | **signed and on chain** from the QoreX Android app, 2026-12-01, block 11,078,365: [`A4F7629C…FA548`](https://explore.qore.network/tx/A4F7629C4E38C1FF7D44362C3DC399AFBDA89FC8FBC5670F72D981E4864FA548?network=testnet) (older builds refuse; the sign sheet then asks you to update) |
 | Exits: claim a withdrawal | `MsgExecuteWithdrawal` | signs |
 | Challenge a bad batch | `MsgChallengeBatch` | signs |
 | My account: register an ML-KEM-1024 key | `/qorechain.pqc.v1.MsgRegisterKEMKey` | refused by design: "managed by the wallet itself, not by a website", and QoreX does not register KEM keys itself yet |
@@ -370,7 +370,7 @@ Qorva is a verification tool, so its worst failure would be a false "verified". 
 | Real: read from the live testnet | Local, simulated, or not yet run |
 | --- | --- |
 | Replay of other teams' qledger-v1 rollups from their L1 inbox, with the `dataHash` range check | **qorva-l2's fault-injection drill and watchtower challenge have not run yet**; they are run deliberately after the claims |
-| **qorva-l2 on testnet**: creation, bond, deposits, an ML-DSA-44 transfer, withdrawals and batch 0 anchored with ML-DSA-87, with a verifying receipt | **User-signed actions in a real QoreX** (Inbox, Exits, Challenge): QoreX 1.2.6 / extension 0.4.6 signs these `x/rdk` messages (QoreChain's fix of 2026-12-01, after our report); each is verified up to the exact unsigned message and with a stand-in wallet, and the phone run on 1.2.6 is pending. ML-KEM keys are registered with the SDK (`npm run qorva:register-kem`), since QoreX keeps that message for itself |
+| **qorva-l2 on testnet**: creation, bond, deposits, an ML-DSA-44 transfer, withdrawals and batch 0 anchored with ML-DSA-87, with a verifying receipt | **User-signed actions in a real QoreX** (Inbox, Exits, Challenge): QoreX 1.2.6 / extension 0.4.6 signs these `x/rdk` messages (QoreChain's fix of 2026-12-01, after our report); an Inbox post signed in the QoreX Android app is on chain ([`A4F7629C…FA548`](https://explore.qore.network/tx/A4F7629C4E38C1FF7D44362C3DC399AFBDA89FC8FBC5670F72D981E4864FA548?network=testnet), block 11,078,365); Exits and Challenge are verified up to the exact unsigned message and with a stand-in wallet, since they need a claimable withdrawal or a bad batch. ML-KEM keys are registered with the SDK (`npm run qorva:register-kem`), since QoreX keeps that message for itself |
 | Exits, the reliability scorecard and what-if, all computed from chain data | **What-if** results are hypothetical by design: nothing is posted, and simulation accounts are not real users |
 | The network health board and README badges (replays plus chain reads, dated) | **Qorva has never sent `challengeBatch`.** Fraud proofs are built and checked locally, including on real finalized batches |
 | Settlement receipts built and verified against chain state, and the tampered-copy test | The **local sandbox sequencer** (`/console?view=sequencer`) is an in-memory ledger: its "L1 heights" are a local counter starting at 10,815,600, its demo accounts use fixed seeds, and it never posts to `x/rdk` |
