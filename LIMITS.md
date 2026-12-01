@@ -24,14 +24,14 @@ Status: 2026-11-30. Network: QoreChain testnet `qorechain-diana` (EVM chain id 9
 
 ## Not yet run on chain
 
-- **`qorva-l2` has no transactions until it is funded.** On 2026-11-30 `GET /api/testnet` returned `configured: false` and `rollup.exists: false`. The code path (create → bond → deposit → ML-DSA-44 posts → anchored batch → withdrawal) is written in `src/lib/testnet-sequencer.ts`, but it has produced **no tx hashes** yet. Funding needs about 11,054 testnet QOR: stake 10,000 (1% burned), submitter bond 1,000, plus about 54 for deposits and fees (`npm run qorva:operator`).
-- Because of that, Qorva has no on-chain ML-DSA-signed batch, withdrawal or settlement receipt of its **own** yet. Every on-chain receipt and replay shown today is of **other teams' rollups** on the testnet.
+- **The fault-injection drill and the watchtower challenge on `qorva-l2` have not been sent yet.** Everything else on qorva-l2 is on chain since 2026-11-30: creation, bond, two deposits, an ML-DSA-44 L2 transfer, two withdrawals, batch 0 anchored with ML-DSA-87 (block 11,040,338), both withdrawals claimed with Merkle proofs, ML-KEM-1024 keys and a sealed manifest. Its settlement receipt verifies (`/receipt/qorva-l2/0`). Every hash is in [EVIDENCE.md](EVIDENCE.md).
+- **Qorva itself has never sent `MsgChallengeBatch`.** The challenge path is built and checked against real batches; the drill will be its first use on chain.
 
 ## Built since the first draft
 
 - **Rollup CI** (`packages/qorva-cli`): CLI and GitHub Action, tested against live testnet. Not published to npm; the action builds from source.
 - **Network health board and badges** (`src/lib/network-health.ts`, `/network`, `/badge/<id>.svg`).
-- **Batch debugger** (`src/lib/batch-debugger.ts`), **PQC hygiene score** (`src/lib/pqc-hygiene.ts`), and the **fault-injection, watchtower-challenge and ML-KEM sealed-post drills** (`src/lib/testnet-sequencer.ts`, `src/lib/watchtower.ts`). The drills are verified offline against real testnet batches; they have not been sent on chain because qorva-l2 is not funded.
+- **Batch debugger** (`src/lib/batch-debugger.ts`), **PQC hygiene score** (`src/lib/pqc-hygiene.ts`), and the **fault-injection, watchtower-challenge and ML-KEM sealed-post drills** (`src/lib/testnet-sequencer.ts`, `src/lib/watchtower.ts`). The fault-injection and watchtower-challenge drills are verified offline against real testnet batches and have not been sent yet; the ML-KEM-1024 sealed-post drill ran on chain on 2026-11-30.
 
 ## Known limitations
 

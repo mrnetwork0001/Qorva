@@ -1,0 +1,19 @@
+{
+ "readAt": "Dec 1 \u00b7 21:36 UTC",
+ "source": "node packages/qorva-cli/dist/cli.js replay setoff-1 (exit 0)",
+ "inboxEntries": 3280,
+ "batches": 145,
+ "diverged": 0,
+ "lines": [
+  "Replaying setoff-1 on qorechain-diana  qledger-v1, based sequencing, 145 batches",
+  "  BATCH   INBOX            ENTRIES  DEP  XFER  WD  REJ  RANGE  RESULT   REPLAYED STATE ROOT",
+  "  #0      (0,20]                20    3     2   0   15  ok     MATCH    0x3b748a22b9\u20263edf0b80",
+  "  #1      (20,21]                1    0     1   0    0  ok     MATCH    0x77cbc7dd7c\u2026dda84938",
+  "  #2      (21,22]                1    0     0   1    0  ok     MATCH    0x2936cc00e1\u202621a483fc",
+  "  \u2026",
+  "  #142    (3190,3192]            2    0     0   2    0  ok     MATCH    0x77d7c7c9e0\u2026adc30b57",
+  "  #143    (3192,3256]           64    4     3   2   55  ok     MATCH    0x845b798837\u202646082e77",
+  "  #144    (3256,3280]           24    0     5   2   17  ok     MATCH    0x82d753f68e\u202678921e5b",
+  "PASS  setoff-1: 145/145 state roots reproduce, 0 diverge, 0 inbox mismatches, 0 skipped  (7.8 s)"
+ ]
+}

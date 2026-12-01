@@ -1,0 +1,160 @@
+{
+ "title": "Qorva: every rollup re-executed, every root proven",
+ "model": "eleven_multilingual_v2",
+ "voices": {
+  "narrator": {
+   "name": "Eric",
+   "id": "cjVigY5qzO86Huf0OWal",
+   "settings": {
+    "stability": 0.5,
+    "similarity_boost": 0.8,
+    "style": 0.15,
+    "use_speaker_boost": true,
+    "speed": 1.08
+   }
+  }
+ },
+ "scenes": [
+  {
+   "id": "open",
+   "seconds": 12.5,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "December first. Rollup bergwacht-1 settles batch two. Its state root is false. A challenger proves it, and the chain slashes a thousand QOR.",
+     "say": "December first. Rollup bergvakht one settles batch two. Its state root is false. A challenger proves it, and the chain slashes a thousand kor."
+    }
+   ]
+  },
+  {
+   "id": "problem",
+   "seconds": 14,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "An optimistic rollup is only safe if somebody re-executes it before the window closes. On QoreChain testnet, forty-seven batches have been caught. Over four thousand have settled. Who checks the rest?",
+     "say": "An optimistic rollup is only safe if somebody re-executes it before the window closes. On Core Chain testnet, forty-seven batches have been caught. Over four thousand have settled. Who checks the rest?"
+    }
+   ]
+  },
+  {
+   "id": "qorechain",
+   "seconds": 16.5,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "QoreChain makes the check possible. Every transaction is posted to the main chain. Every batch commits to its inbox with a hash. And every state root is signed with ML-DSA-87, a post-quantum signature.",
+     "say": "Core Chain makes the check possible. Every transaction is posted to the main chain. Every batch commits to its inbox with a hash. And every state root is signed with M L D S A eighty-seven, a post-quantum signature."
+    }
+   ]
+  },
+  {
+   "id": "turn",
+   "seconds": 8,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Qorva makes that somebody anyone. Every rollup re-executed. Every root proven.",
+     "say": "Korva makes that somebody anyone. Every rollup re-executed. Every root proven."
+    }
+   ]
+  },
+  {
+   "id": "how",
+   "seconds": 13,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Qorva reads a rollup straight from the chain, checks each batch against the hash it committed, runs it with the chain's own fraud rules, and compares the root. In a browser, a terminal, or CI.",
+     "say": "Korva reads a rollup straight from the chain, checks each batch against the hash it committed, runs it with the chain's own fraud rules, and compares the root. In a browser, a terminal, or C I."
+    }
+   ]
+  },
+  {
+   "id": "replay",
+   "seconds": 12,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Replay forks any rollup into a local ledger. Across twenty-one rollups, four thousand two hundred and forty-eight batches reproduced. Zero diverged."
+    }
+   ]
+  },
+  {
+   "id": "verify",
+   "seconds": 11.5,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Verify turns an anchored batch into a settlement receipt, and checks all six claims against the chain. Change one digit of the root, and five checks fail."
+    }
+   ]
+  },
+  {
+   "id": "watch",
+   "seconds": 11,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "The network board re-runs the whole testnet. Alerts reach Telegram the moment something breaks. And Rollup CI fails your build when a root diverges.",
+     "say": "The network board re-runs the whole testnet. Alerts reach Telegram the moment something breaks. And Rollup C I fails your build when a root diverges."
+    }
+   ]
+  },
+  {
+   "id": "wallet",
+   "seconds": 14,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Connect QoreX, and users act on what Qorva proves. Claim a withdrawal with its Merkle proof. Challenge a bad batch. Or seal a message with ML-KEM that only its recipient can open.",
+     "say": "Connect Core X, and users act on what Korva proves. Claim a withdrawal with its Merkle proof. Challenge a bad batch. Or seal a message with M L Kem that only its recipient can open."
+    }
+   ]
+  },
+  {
+   "id": "proof",
+   "seconds": 16.5,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "All of it runs on chain. Qorva's own rollup anchored its first batch with ML-DSA-87 and paid out both withdrawals. On December first, QoreX signed a sealed message from a phone, and it opened only with the right key.",
+     "say": "All of it runs on chain. Korva's own rollup anchored its first batch with M L D S A eighty-seven and paid out both withdrawals. On December first, Core X signed a sealed message from a phone, and it opened only with the right key."
+    }
+   ]
+  },
+  {
+   "id": "unique",
+   "seconds": 11,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "What makes Qorva different? It never trusts the sequencer. A root only counts if its inbox hash matches. And every result links to the chain, so anyone can check it.",
+     "say": "What makes Korva different? It never trusts the sequencer. A root only counts if its inbox hash matches. And every result links to the chain, so anyone can check it."
+    }
+   ]
+  },
+  {
+   "id": "next",
+   "seconds": 10.5,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Next is mainnet. Light-client reads instead of one provider. Rollups beyond qledger. And a watchtower that challenges on its own.",
+     "say": "Next is mainnet. Light-client reads instead of one provider. Rollups beyond Q ledger. And a watchtower that challenges on its own."
+    }
+   ]
+  },
+  {
+   "id": "close",
+   "seconds": 8,
+   "lines": [
+    {
+     "voice": "narrator",
+     "text": "Qorva. Every rollup re-executed. Every root proven.",
+     "say": "Korva. Every rollup re-executed. Every root proven."
+    }
+   ]
+  }
+ ]
+}

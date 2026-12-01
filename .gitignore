@@ -20,3 +20,10 @@ next-env.d.ts
 
 # Qorva testnet sequencer state (L2 test keys, tx log)
 .qorva/
+
+# demo film (video/): heavy or generated files stay local
+video/node_modules/
+video/out/
+video/.cache/
+video/public/footage/
+video/public/stills/

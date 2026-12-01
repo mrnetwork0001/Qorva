@@ -1,0 +1,236 @@
+{
+ "alerts": {
+  "file": "footage/alerts.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 318,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev/alerts",
+  "rects": {}
+ },
+ "bounties": {
+  "file": "footage/bounties.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 357,
+  "marks": {
+   "bounties.list": 119
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev/bounties",
+  "rects": {}
+ },
+ "exits": {
+  "file": "footage/exits.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 534,
+  "marks": {
+   "exits.lookup": 167,
+   "exits.result": 246
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev/console?view=exits",
+  "rects": {}
+ },
+ "hero": {
+  "file": "footage/hero.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 348,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev",
+  "rects": {}
+ },
+ "inbox": {
+  "file": "footage/inbox.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 878,
+  "marks": {
+   "inbox.key": 215,
+   "inbox.seal": 420,
+   "inbox.sealed": 589
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev/console?view=inbox",
+  "rects": {}
+ },
+ "network": {
+  "file": "footage/network.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 353,
+  "marks": {
+   "network.table": 103
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev/network",
+  "rects": {}
+ },
+ "receipt": {
+  "file": "footage/receipt.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 528,
+  "marks": {
+   "receipt.checks": 104,
+   "receipt.tampered": 345
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev/receipt/setoff-1/113",
+  "rects": {}
+ },
+ "replay": {
+  "file": "footage/replay.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 495,
+  "marks": {
+   "replay.done": 360
+  },
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev/console?view=replay",
+  "rects": {}
+ },
+ "testnet": {
+  "file": "footage/testnet.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 344,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "qorva.dev/console?view=testnet",
+  "rects": {}
+ },
+ "tx_batch0": {
+  "file": "footage/tx_batch0.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 296,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "explore.qore.network/tx/5FFEAC8521\u2026",
+  "rects": {}
+ },
+ "tx_challenge": {
+  "file": "footage/tx_challenge.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 296,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "explore.qore.network/tx/A07740C72B\u2026",
+  "rects": {}
+ },
+ "tx_claim": {
+  "file": "footage/tx_claim.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 296,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "explore.qore.network/tx/C8A55DEDA0\u2026",
+  "rects": {}
+ },
+ "tx_kem": {
+  "file": "footage/tx_kem.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 296,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "explore.qore.network/tx/474C6EC03C\u2026",
+  "rects": {}
+ },
+ "tx_post": {
+  "file": "footage/tx_post.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 296,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "explore.qore.network/tx/A4F7629C4E\u2026",
+  "rects": {}
+ },
+ "tx_sealed": {
+  "file": "footage/tx_sealed.mp4",
+  "width": 3200,
+  "height": 1800,
+  "durationFrames": 296,
+  "marks": {},
+  "deviceScale": 2,
+  "viewport": {
+   "w": 1600,
+   "h": 900
+  },
+  "url": "explore.qore.network/tx/D9526CA05E\u2026",
+  "rects": {}
+ },
+ "telegram": {
+  "file": "footage/telegram.mp4",
+  "width": 576,
+  "height": 1240,
+  "durationFrames": 744,
+  "marks": {},
+  "url": "Telegram \u00b7 @QorvaWatchBot (cropped from a phone screen recording, Dec 1 21:54)"
+ }
+}

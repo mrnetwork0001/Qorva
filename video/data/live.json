@@ -1,0 +1,32 @@
+{
+ "readAt": "2026-12-01T21:34:44.004Z",
+ "board": {
+  "generatedAt": "2026-12-01T21:31:32.100Z",
+  "rollups": 26,
+  "qledgerRollups": 21,
+  "batches": 4253,
+  "replayed": 4248,
+  "matched": 4248,
+  "diverged": 0,
+  "skipped": 0,
+  "inboxVerified": 4248,
+  "rollupsReproduced": 18,
+  "rollupsDiverged": 0,
+  "rollupsErrored": 0,
+  "receiptsValid": 22,
+  "receiptsChecked": 25
+ },
+ "bounties": {
+  "generatedAt": "2026-12-01T21:21:46.779Z",
+  "challenges": 47,
+  "challengers": 13,
+  "rollups": 15,
+  "submittersSlashed": 18,
+  "slashedUqor": "47000000000",
+  "rewardUqor": "23500000000",
+  "burnedUqor": "23500000000",
+  "feesUqor": "14012528",
+  "slashedQor": 47000,
+  "rewardQor": 23500
+ }
+}

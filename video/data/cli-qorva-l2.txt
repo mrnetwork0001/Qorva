@@ -1,0 +1,6 @@
+Replaying qorva-l2 on qorechain-diana  qledger-v1, based sequencing, 1 batches, creator qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg
+  BATCH   INBOX            ENTRIES  DEP  XFER  WD  REJ  RANGE  RESULT   REPLAYED STATE ROOT
+  #0      (0,5]                  5    2     1   2    0  ok     MATCH    0x060c575156…b4e93b35
+PASS  qorva-l2: 1/1 state roots reproduce, 0 diverge, 0 inbox mismatches, 0 skipped  (0.5 s)
+  final replayed state root 0x060c575156d29495431d110930b499f7ef820a87992adee13638c60eb4e93b35
+node packages/qorva-cli/dist/cli.js replay qorva-l2  0.38s user 0.10s system 50% cpu 0.947 total
