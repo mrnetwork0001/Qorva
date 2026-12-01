@@ -1,0 +1,9 @@
+{
+ "source": "journalctl -u qorva-alerts on the qorva.dev server (the Qorva alert worker), 2026-12-01",
+ "sentAt": "2026-12-01T21:49:36Z",
+ "severity": "CRITICAL",
+ "kind": "fraud-upheld",
+ "title": "Fraud challenge upheld on qorva-l2 #1",
+ "body": "QoreChain upheld a fraud proof against batch #1 of qorva-l2 at height 11110357: the batch was removed, its inbox range rolled back, and submitter qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg slashed 1000000000uqor.",
+ "delivered": "2 Telegram chats, 0 webhooks"
+}

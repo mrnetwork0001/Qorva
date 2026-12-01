@@ -22,3 +22,7 @@ Learned on this film:
 15. **Fast pages finish before recording starts**: pick a source that visibly streams (setoff-1, 145 batches in 7 s) over one that completes instantly (veil-pay-1).
 16. **No invented numbers inside illustrations**: even labelled, made-up block heights read as real. Use the real ones or none.
 17. **Hand-cut clips must be registered in `src/footage.json`**, or the player renders black.
+18. **Don't open on a date.** The owner rejected "December first…" as an intro; open on the act itself ("We broke our own rollup, on purpose").
+19. **Don't borrow the last film's signature objects.** The rubber stamp read as Truvian's; use an object the product itself makes (Qorva's README badge as the verdict).
+20. **A drill can be answered by someone else.** An independent watcher challenged qorva-l2's false root one block later, before Qorva's watchtower. Tell what happened ("a watcher proved it"), and show what Qorva actually did (the alert, 10 s later).
+21. **Cue words repeat across a rewrite**: "one" in "Batch one" stole the cue of "One block later", and "and" stole "And QoreX". Recheck every cue after changing a line, with stills.

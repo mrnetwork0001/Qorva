@@ -21,8 +21,8 @@
    "lines": [
     {
      "voice": "narrator",
-     "text": "December first. Rollup bergwacht-1 settles batch two. Its state root is false. A challenger proves it, and the chain slashes a thousand QOR.",
-     "say": "December first. Rollup bergvakht one settles batch two. Its state root is false. A challenger proves it, and the chain slashes a thousand kor."
+     "text": "We broke our own rollup, on purpose. Batch one, with a false state root. One block later, a watcher proved it, and the chain slashed a thousand QOR.",
+     "say": "We broke our own rollup, on purpose. Batch one, with a false state root. One block later, a watcher proved it, and the chain slashed a thousand kor."
     }
    ]
   },
@@ -32,8 +32,8 @@
    "lines": [
     {
      "voice": "narrator",
-     "text": "An optimistic rollup is only safe if somebody re-executes it before the window closes. On QoreChain testnet, forty-seven batches have been caught. Over four thousand have settled. Who checks the rest?",
-     "say": "An optimistic rollup is only safe if somebody re-executes it before the window closes. On Core Chain testnet, forty-seven batches have been caught. Over four thousand have settled. Who checks the rest?"
+     "text": "An optimistic rollup is only safe if somebody re-executes it before the window closes. On QoreChain testnet, forty-nine batches have been caught. Over four thousand have settled. Who checks the rest?",
+     "say": "An optimistic rollup is only safe if somebody re-executes it before the window closes. On Core Chain testnet, forty-nine batches have been caught. Over four thousand have settled. Who checks the rest?"
     }
    ]
   },
@@ -76,7 +76,7 @@
    "lines": [
     {
      "voice": "narrator",
-     "text": "Replay forks any rollup into a local ledger. Across twenty-one rollups, four thousand two hundred and forty-eight batches reproduced. Zero diverged."
+     "text": "Replay forks any rollup into a local ledger. Across twenty-one rollups, four thousand two hundred and fifty-eight batches reproduced. Zero diverged."
     }
    ]
   },
@@ -114,12 +114,12 @@
   },
   {
    "id": "proof",
-   "seconds": 16.5,
+   "seconds": 21,
    "lines": [
     {
      "voice": "narrator",
-     "text": "All of it runs on chain. Qorva's own rollup anchored its first batch with ML-DSA-87 and paid out both withdrawals. On December first, QoreX signed a sealed message from a phone, and it opened only with the right key.",
-     "say": "All of it runs on chain. Korva's own rollup anchored its first batch with M L D S A eighty-seven and paid out both withdrawals. On December first, Core X signed a sealed message from a phone, and it opened only with the right key."
+     "text": "All of it runs on chain. Qorva's own rollup anchored its first batch with ML-DSA-87 and paid out both withdrawals. When our false root was caught, Qorva's alert reached Telegram ten seconds later. And QoreX signed a sealed message from a phone, which opened only with the right key.",
+     "say": "All of it runs on chain. Korva's own rollup anchored its first batch with M L D S A eighty-seven and paid out both withdrawals. When our false root was caught, Korva's alert reached Telegram ten seconds later. And Core X signed a sealed message from a phone, which opened only with the right key."
     }
    ]
   },

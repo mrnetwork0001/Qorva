@@ -259,3 +259,32 @@ export const Wordmark: React.FC<{ x: number | "center"; y: number; size: number;
     </div>
   );
 };
+
+/**
+ * The verdict object: Qorva's own README badge (/badge/<rollup>.svg), a dark label segment and a
+ * result segment. The result reads "checking…" in grey, then wipes in its verdict at `at`:
+ * green when a root is proven, red when it is false.
+ */
+export const Badge: React.FC<{ label: string; value: string; tone: "ok" | "bad"; at: number; x: number | "center"; y: number; size?: number }> = ({ label, value, tone, at, x, y, size = 44 }) => {
+  const f = useCurrentFrame();
+  const appear = springAt(f, at - 20, 16, 150);
+  const wipe = ease(f, at, 12);
+  const snap = f >= at && f < at + 5 ? 1.035 : 1;
+  const h = size * 1.6, pad = size * 0.55;
+  const fill = tone === "ok" ? "#1f883d" : "#cf222e";
+  const lw = label.length * size * 0.6 + pad * 2;
+  const vw = Math.max(value.length, 9) * size * 0.6 + pad * 2;
+  const left = x === "center" ? 960 - (lw + vw) / 2 : x;
+  const txt: React.CSSProperties = { fontFamily: sans, fontWeight: 500, fontSize: size, color: "#fff", letterSpacing: "-0.005em", whiteSpace: "nowrap" };
+  return (
+    <div style={{ position: "absolute", left, top: y, height: h, display: "flex", borderRadius: size * 0.16, overflow: "hidden", opacity: Math.min(1, appear * 1.4), transform: `translateY(${(1 - appear) * 20}px) scale(${snap})`, boxShadow: "0 18px 40px rgba(0,0,0,0.25)" }}>
+      <div style={{ width: lw, background: "#18181b", display: "flex", alignItems: "center", justifyContent: "center", ...txt }}>{label}</div>
+      <div style={{ position: "relative", width: vw, background: "#3f3f46", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <span style={{ ...txt, color: "#d4d4d8" }}>checking…</span>
+        <div style={{ position: "absolute", inset: 0, background: fill, clipPath: `inset(0 ${(1 - wipe) * 100}% 0 0)`, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <span style={txt}>{value}</span>
+        </div>
+      </div>
+    </div>
+  );
+};

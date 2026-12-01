@@ -1,6 +1,6 @@
 # Qorva — on-chain evidence (QoreChain testnet `qorechain-diana`)
 
-Generated 2026-11-30T18:25:29.510Z at chain height 11042841 by `npm run qorva:evidence`. Every hash below comes from Qorva's sequencer log and was re-read from the chain when this file was generated; rows say `pending — not yet run` where no transaction exists yet. Explorer: https://explore.qore.network/tx/<hash>?network=testnet.
+Generated 2026-12-01T21:50:14.779Z at chain height 11110388 by `npm run qorva:evidence`. Every hash below comes from Qorva's sequencer log and was re-read from the chain when this file was generated; rows say `pending — not yet run` where no transaction exists yet. Explorer: https://explore.qore.network/tx/<hash>?network=testnet.
 
 Rollup: `qorva-l2` — active, qledger-v1, sequencing based, creator `qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg`.
 
@@ -23,6 +23,7 @@ L2 transactions inside those batches, each signed with **ML-DSA-44** and posted 
 | L2 A → B: 0.5 QOR (ML-DSA-44, nonce 0) | [`29335D4390…5C8F65`](https://explore.qore.network/tx/29335D4390273F57E28AA5B0BC49F0A4AE3759BA9894659ED05A8073BB5C8F65?network=testnet) | 11040329 | ✓ code 0 | nonce 0, bytes 3783 |
 | L2 A withdraws 0.3 QOR to qor1f0fwer29… (nonce 1) | [`6B26D177D7…4A05B2`](https://explore.qore.network/tx/6B26D177D77BA44EF662BB20339F173791C5F66C7BB8F24B413CC8856E4A05B2?network=testnet) | 11040331 | ✓ code 0 | nonce 1, bytes 3794 |
 | L2 B withdraws 0.2 QOR to qor1f0fwer29… (nonce 0) | [`48FA170844…9846CC`](https://explore.qore.network/tx/48FA170844E4FB2B234727179F99DCCD7584E945FD8C288F58221047909846CC?network=testnet) | 11040334 | ✓ code 0 | nonce 0, bytes 3794 |
+| Drill: L2 B → A: 0.1 QOR (ML-DSA-44, nonce 1) | [`B12FF84DFA…1C8274`](https://explore.qore.network/tx/B12FF84DFA5AAED052E8C021817EC81CE00A929F7F2CA16DE35E8181531C8274?network=testnet) | 11110352 | ✓ code 0 | nonce 1 |
 
 ## 2. Withdrawal
 
@@ -63,11 +64,19 @@ A deliberate **fault-injection drill**: the operator submits one batch whose sta
 
 **Fault injection (operator)**
 
-_pending — not yet run_
+| Step | Tx hash | Block | On chain | Detail |
+|---|---|---|---|---|
+| FAULT-INJECTION DRILL — batch 1 submitted with a deliberately WRONG state root (1 byte flipped, unanchored) | [`38B31AEF9F…7DF1DD`](https://explore.qore.network/tx/38B31AEF9F2348C40E21ADC1C4039DEAE47D7B0E3F57A58EC75C8AF7257DF1DD?network=testnet) | 11110356 | ✓ code 0 | batchIndex 1, wrongStateRoot `4aec3939f4fa1561…`, honestStateRoot `4aec3939f4fa1561…` |
 
 **Challenge (watchtower)**
 
 _pending — not yet run_
+
+`rdk_fraud_upheld` events the chain emitted for this rollup (read from the tx index):
+
+| Tx | Block | Batch | Challenger | Slashed | Reward | Burned |
+|---|---|---|---|---|---|---|
+| [`6B8154A4D2…7EC954`](https://explore.qore.network/tx/6B8154A4D27E7FEAB0D73DBC6BE525B81110BBD45D76F57C6BC51AE86C7EC954?network=testnet) | 11110357 | 1 | `qor1ua2dl0nuf3qxr5yfhr3x9ah5cdh9vw7qczvdj5` | 1000000000uqor | 500000000uqor | 500000000uqor |
 
 ## 5. ML-KEM data protection
 

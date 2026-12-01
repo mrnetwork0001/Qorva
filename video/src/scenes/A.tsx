@@ -1,34 +1,36 @@
 import React from "react";
 import { Img, staticFile, useCurrentFrame } from "remotion";
-import { Flap, K, Lattice, Line, Meta, ON, Panel, Pill, Row, Shot, StampPress, Wordmark, ease } from "../ui/kit";
+import { Badge, Flap, K, Lattice, Line, Meta, Panel, Pill, Row, Shot, Wordmark, ease } from "../ui/kit";
 import { mono } from "../theme";
 import { LIVE, TX, blk, day, n, short, uqor, useCue, utc } from "./common";
 
-const ch = TX.challenge_bergwacht;
 /** qorva-l2's five inbox entries before batch 0, at their real L1 heights (README, qorva-l2's first batch). */
 const INBOX: [number, string][] = [[11040324, "deposit"], [11040326, "deposit"], [11040329, "L2 transfer"], [11040331, "withdraw"], [11040334, "withdraw"]];
 
-/** Cold open: bergwacht-1 batch 2 settles a false root; a challenger proves it; 1,000 QOR slashed. */
+/** Cold open: Qorva breaks its own rollup on purpose (the fault-injection drill); one block later a watcher proves it. */
 export const Open: React.FC = () => {
   const { rel } = useCue("open");
-  const s2 = rel("Its") - 6, s3 = rel("A") - 6;
-  const slashed = uqor(ch.fraud!.slashed);
+  const s2 = rel("Batch") - 6, s3 = rel("One", 1) - 6;
+  const db = TX.drill_batch, dc = TX.drill_challenge;
+  const slashed = uqor(dc.fraud!.slashed);
   return (
     <>
       <Shot from={0} to={s2} mode="dark">
-        <Meta mode="dark" at={rel("December")} style={{ position: "absolute", left: 0, right: 0, top: 150, textAlign: "center" }}>{day(ch.time)} · QoreChain testnet · rollup {ch.rollupId}</Meta>
-        <Line text="Rollup bergwacht-1 settles batch two." at={rel("Rollup")} times={[rel("Rollup"), rel("bergwacht-1"), rel("settles"), rel("batch"), rel("two.")]} mode="dark" y={210} />
-        <Lattice x={960} y={640} size={330} mode="dark" at={rel("Rollup")} trace={rel("settles")} traceDur={26} />
+        <Line text="We broke our own rollup, on purpose." at={rel("We")} times={[rel("We"), rel("broke"), rel("our"), rel("own"), rel("rollup,"), rel("on"), rel("purpose.")]} mode="dark" y={210} />
+        <Lattice x={960} y={640} size={330} mode="dark" at={rel("We")} trace={rel("rollup,")} traceDur={26} />
       </Shot>
       <Shot from={s2} to={s3} mode="light">
-        <Line text="Its state root is false." at={rel("Its")} times={[rel("Its"), rel("state"), rel("root"), rel("is"), rel("false.")]} mode="light" y={210} accent={{ "false.": "bad" }} />
-        <Lattice x={960} y={640} size={330} mode="light" at={s2 - 40} trace={s2 - 40} traceDur={1} breakAt={rel("false.")} />
+        <Line text="Batch one, with a false state root." at={rel("Batch")} times={[rel("Batch"), rel("one,"), rel("with"), rel("a"), rel("false"), rel("state"), rel("root.")]} mode="light" y={210} accent={{ false: "bad" }} />
+        <Lattice x={960} y={620} size={330} mode="light" at={s2 - 40} trace={s2 - 40} traceDur={1} breakAt={rel("false")} />
+        <Meta mode="light" at={rel("root.")} style={{ position: "absolute", left: 0, right: 0, top: 880, textAlign: "center" }}>qorva-l2 · batch {TX.drill_batch.batchIndex} · {blk(db.height)} · fault-injection drill</Meta>
       </Shot>
       <Shot from={s3} mode="dark">
-        <Line text="A challenger proves it." at={rel("A")} times={[rel("A"), rel("challenger"), rel("proves"), rel("it,")]} mode="dark" y={170} />
-        <Flap value={n(slashed)} at={rel("thousand") - 10} mode="dark" x="center" y={400} size={150} />
-        <Meta mode="dark" at={rel("thousand")} style={{ position: "absolute", left: 0, right: 0, top: 600, textAlign: "center", fontSize: 24 }}>QOR slashed · {blk(ch.height)} · {utc(ch.time)}</Meta>
-        <StampPress at={rel("slashes") + 2} text="SLASHED" color={ON("dark").bad} x={1470} y={760} size={50} />
+        <Line text="One block later, a watcher proved it." at={rel("One", 1)} times={[rel("One", 1), rel("block"), rel("later,"), rel("a", 1), rel("watcher"), rel("proved"), rel("it,")]} mode="dark" y={150} />
+        <Panel mode="dark" x={460} y={300} w={1000} at={rel("One", 1)} title={`qorva-l2 · batch ${dc.fraud!.batch_index}`} meta="QoreChain testnet">
+          <Row mode="dark" at={rel("One", 1) + 4} done={rel("block")} state="no" label="False state root posted" value={`${blk(db.height)} · ${db.time.slice(11, 19)}`} />
+          <Row mode="dark" at={rel("watcher")} done={rel("proved")} label="Fraud proof upheld by the chain" value={`${blk(dc.height)} · ${dc.time.slice(11, 19)}`} strong />
+        </Panel>
+        <Badge label="qorva-l2 batch 1" value={`fraud upheld · ${n(slashed)} QOR slashed`} tone="bad" at={rel("slashed")} x="center" y={640} size={40} />
       </Shot>
     </>
   );
@@ -50,8 +52,8 @@ export const Problem: React.FC = () => {
       </Shot>
       <Shot from={s2} to={s3} mode="dark">
         <Line text="On QoreChain testnet." at={rel("On")} times={[rel("On"), rel("QoreChain"), rel("testnet,")]} mode="dark" y={200} />
-        <Flap value={String(B.challenges)} at={rel("forty-seven") - 6} mode="dark" x="center" y={420} size={170} />
-        <Meta mode="dark" at={rel("forty-seven") + 10} style={{ position: "absolute", left: 0, right: 0, top: 650, textAlign: "center" }}>batches caught: upheld fraud challenges · read {day(String(B.generatedAt))}, {utc(String(B.generatedAt))}</Meta>
+        <Flap value={String(B.challenges)} at={rel("forty-nine") - 6} mode="dark" x="center" y={420} size={170} />
+        <Meta mode="dark" at={rel("forty-nine") + 10} style={{ position: "absolute", left: 0, right: 0, top: 650, textAlign: "center" }}>batches caught: upheld fraud challenges · read {day(String(B.generatedAt))}, {utc(String(B.generatedAt))}</Meta>
       </Shot>
       <Shot from={s3} to={s4} mode="light">
         <Line text="Over four thousand settled." at={rel("Over")} times={[rel("Over"), rel("four"), rel("thousand"), rel("settled.")]} mode="light" y={200} />

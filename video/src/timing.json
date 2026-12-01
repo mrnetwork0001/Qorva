@@ -1,6 +1,6 @@
 {
  "fps": 30,
- "totalFrames": 4755,
+ "totalFrames": 4890,
  "bpm": 100,
  "beats": [
   1,
@@ -267,7 +267,14 @@
   4699,
   4717,
   4735,
-  4753
+  4753,
+  4771,
+  4789,
+  4807,
+  4825,
+  4843,
+  4861,
+  4879
  ],
  "music": {
   "file": "audio/music.mp3",
@@ -281,90 +288,115 @@
    "lines": [
     {
      "voice": "narrator",
-     "text": "December first. Rollup bergwacht-1 settles batch two. Its state root is false. A challenger proves it, and the chain slashes a thousand QOR.",
+     "text": "We broke our own rollup, on purpose. Batch one, with a false state root. One block later, a watcher proved it, and the chain slashed a thousand QOR.",
      "file": "audio/vo/open_0.mp3",
      "startFrame": 12,
      "durationFrames": 300,
      "words": [
       {
-       "word": "December",
+       "word": "We",
        "start": 12,
-       "end": 25
+       "end": 17
       },
       {
-       "word": "first.",
+       "word": "broke",
+       "start": 19,
+       "end": 26
+      },
+      {
+       "word": "our",
        "start": 27,
-       "end": 40
+       "end": 29
       },
       {
-       "word": "Rollup",
-       "start": 45,
-       "end": 57
+       "word": "own",
+       "start": 32,
+       "end": 36
       },
       {
-       "word": "bergwacht-1",
-       "start": 59,
-       "end": 94
+       "word": "rollup,",
+       "start": 38,
+       "end": 51
       },
       {
-       "word": "settles",
-       "start": 100,
-       "end": 114
+       "word": "on",
+       "start": 52,
+       "end": 55
       },
       {
-       "word": "batch",
-       "start": 116,
-       "end": 125
+       "word": "purpose.",
+       "start": 58,
+       "end": 76
       },
       {
-       "word": "two.",
-       "start": 127,
+       "word": "Batch",
+       "start": 91,
+       "end": 102
+      },
+      {
+       "word": "one,",
+       "start": 104,
+       "end": 118
+      },
+      {
+       "word": "with",
+       "start": 123,
+       "end": 128
+      },
+      {
+       "word": "a",
+       "start": 129,
+       "end": 130
+      },
+      {
+       "word": "false",
+       "start": 131,
        "end": 139
       },
       {
-       "word": "Its",
-       "start": 146,
-       "end": 152
-      },
-      {
        "word": "state",
-       "start": 153,
-       "end": 163
+       "start": 139,
+       "end": 147
       },
       {
-       "word": "root",
-       "start": 164,
-       "end": 171
+       "word": "root.",
+       "start": 149,
+       "end": 160
       },
       {
-       "word": "is",
-       "start": 174,
+       "word": "One",
+       "start": 173,
        "end": 179
       },
       {
-       "word": "false.",
-       "start": 182,
-       "end": 199
+       "word": "block",
+       "start": 180,
+       "end": 187
       },
       {
-       "word": "A",
-       "start": 207,
-       "end": 209
+       "word": "later,",
+       "start": 189,
+       "end": 198
       },
       {
-       "word": "challenger",
-       "start": 212,
+       "word": "a",
+       "start": 199,
+       "end": 200
+      },
+      {
+       "word": "watcher",
+       "start": 202,
+       "end": 212
+      },
+      {
+       "word": "proved",
+       "start": 214,
        "end": 223
       },
       {
-       "word": "proves",
-       "start": 225,
-       "end": 234
-      },
-      {
        "word": "it,",
-       "start": 235,
-       "end": 240
+       "start": 225,
+       "end": 231
       },
       {
        "word": "and",
@@ -373,32 +405,32 @@
       },
       {
        "word": "the",
-       "start": 249,
-       "end": 251
+       "start": 250,
+       "end": 252
       },
       {
        "word": "chain",
-       "start": 252,
-       "end": 259
+       "start": 253,
+       "end": 261
       },
       {
-       "word": "slashes",
-       "start": 261,
+       "word": "slashed",
+       "start": 263,
        "end": 274
       },
       {
        "word": "a",
-       "start": 276,
-       "end": 277
+       "start": 275,
+       "end": 276
       },
       {
        "word": "thousand",
-       "start": 279,
-       "end": 291
+       "start": 278,
+       "end": 288
       },
       {
        "word": "QOR.",
-       "start": 292,
+       "start": 290,
        "end": 312
       }
      ]
@@ -412,10 +444,10 @@
    "lines": [
     {
      "voice": "narrator",
-     "text": "An optimistic rollup is only safe if somebody re-executes it before the window closes. On QoreChain testnet, forty-seven batches have been caught. Over four thousand have settled. Who checks the rest?",
+     "text": "An optimistic rollup is only safe if somebody re-executes it before the window closes. On QoreChain testnet, forty-nine batches have been caught. Over four thousand have settled. Who checks the rest?",
      "file": "audio/vo/problem_0.mp3",
      "startFrame": 387,
-     "durationFrames": 343,
+     "durationFrames": 381,
      "words": [
       {
        "word": "An",
@@ -425,152 +457,152 @@
       {
        "word": "optimistic",
        "start": 393,
-       "end": 409
+       "end": 410
       },
       {
        "word": "rollup",
-       "start": 411,
-       "end": 421
+       "start": 412,
+       "end": 424
       },
       {
        "word": "is",
-       "start": 423,
-       "end": 425
+       "start": 426,
+       "end": 429
       },
       {
        "word": "only",
-       "start": 426,
-       "end": 431
+       "start": 432,
+       "end": 439
       },
       {
        "word": "safe",
-       "start": 433,
-       "end": 441
+       "start": 441,
+       "end": 450
       },
       {
        "word": "if",
-       "start": 442,
-       "end": 445
+       "start": 451,
+       "end": 454
       },
       {
        "word": "somebody",
-       "start": 446,
-       "end": 455
+       "start": 455,
+       "end": 464
       },
       {
        "word": "re-executes",
-       "start": 457,
-       "end": 477
+       "start": 466,
+       "end": 487
       },
       {
        "word": "it",
-       "start": 478,
-       "end": 480
-      },
-      {
-       "word": "before",
-       "start": 481,
-       "end": 489
-      },
-      {
-       "word": "the",
-       "start": 489,
+       "start": 488,
        "end": 491
       },
       {
-       "word": "window",
-       "start": 493,
-       "end": 500
-      },
-      {
-       "word": "closes.",
-       "start": 502,
-       "end": 520
-      },
-      {
-       "word": "On",
-       "start": 528,
-       "end": 533
-      },
-      {
-       "word": "QoreChain",
-       "start": 535,
-       "end": 551
-      },
-      {
-       "word": "testnet,",
-       "start": 552,
-       "end": 572
-      },
-      {
-       "word": "forty-seven",
-       "start": 579,
-       "end": 596
-      },
-      {
-       "word": "batches",
-       "start": 597,
-       "end": 607
-      },
-      {
-       "word": "have",
-       "start": 609,
-       "end": 611
-      },
-      {
-       "word": "been",
-       "start": 612,
-       "end": 615
-      },
-      {
-       "word": "caught.",
-       "start": 617,
-       "end": 629
-      },
-      {
-       "word": "Over",
-       "start": 638,
-       "end": 645
-      },
-      {
-       "word": "four",
-       "start": 647,
-       "end": 653
-      },
-      {
-       "word": "thousand",
-       "start": 654,
-       "end": 665
-      },
-      {
-       "word": "have",
-       "start": 667,
-       "end": 669
-      },
-      {
-       "word": "settled.",
-       "start": 671,
-       "end": 683
-      },
-      {
-       "word": "Who",
-       "start": 695,
-       "end": 700
-      },
-      {
-       "word": "checks",
-       "start": 701,
-       "end": 708
+       "word": "before",
+       "start": 501,
+       "end": 511
       },
       {
        "word": "the",
-       "start": 709,
-       "end": 711
+       "start": 512,
+       "end": 514
+      },
+      {
+       "word": "window",
+       "start": 515,
+       "end": 523
+      },
+      {
+       "word": "closes.",
+       "start": 525,
+       "end": 543
+      },
+      {
+       "word": "On",
+       "start": 556,
+       "end": 560
+      },
+      {
+       "word": "QoreChain",
+       "start": 563,
+       "end": 578
+      },
+      {
+       "word": "testnet,",
+       "start": 580,
+       "end": 599
+      },
+      {
+       "word": "forty-nine",
+       "start": 605,
+       "end": 620
+      },
+      {
+       "word": "batches",
+       "start": 621,
+       "end": 632
+      },
+      {
+       "word": "have",
+       "start": 633,
+       "end": 636
+      },
+      {
+       "word": "been",
+       "start": 637,
+       "end": 641
+      },
+      {
+       "word": "caught.",
+       "start": 642,
+       "end": 656
+      },
+      {
+       "word": "Over",
+       "start": 675,
+       "end": 681
+      },
+      {
+       "word": "four",
+       "start": 683,
+       "end": 689
+      },
+      {
+       "word": "thousand",
+       "start": 691,
+       "end": 703
+      },
+      {
+       "word": "have",
+       "start": 704,
+       "end": 708
+      },
+      {
+       "word": "settled.",
+       "start": 708,
+       "end": 723
+      },
+      {
+       "word": "Who",
+       "start": 734,
+       "end": 738
+      },
+      {
+       "word": "checks",
+       "start": 739,
+       "end": 746
+      },
+      {
+       "word": "the",
+       "start": 747,
+       "end": 749
       },
       {
        "word": "rest?",
-       "start": 713,
-       "end": 730
+       "start": 751,
+       "end": 767
       }
      ]
     }
@@ -1026,10 +1058,10 @@
    "lines": [
     {
      "voice": "narrator",
-     "text": "Replay forks any rollup into a local ledger. Across twenty-one rollups, four thousand two hundred and forty-eight batches reproduced. Zero diverged.",
+     "text": "Replay forks any rollup into a local ledger. Across twenty-one rollups, four thousand two hundred and fifty-eight batches reproduced. Zero diverged.",
      "file": "audio/vo/replay_0.mp3",
      "startFrame": 1932,
-     "durationFrames": 274,
+     "durationFrames": 250,
      "words": [
       {
        "word": "Replay",
@@ -1039,102 +1071,102 @@
       {
        "word": "forks",
        "start": 1947,
-       "end": 1957
+       "end": 1956
       },
       {
        "word": "any",
-       "start": 1959,
-       "end": 1964
+       "start": 1958,
+       "end": 1965
       },
       {
        "word": "rollup",
-       "start": 1965,
-       "end": 1976
+       "start": 1967,
+       "end": 1978
       },
       {
        "word": "into",
-       "start": 1978,
-       "end": 1982
-      },
-      {
-       "word": "a",
-       "start": 1984,
+       "start": 1980,
        "end": 1985
       },
       {
-       "word": "local",
+       "word": "a",
        "start": 1987,
-       "end": 1995
+       "end": 1988
+      },
+      {
+       "word": "local",
+       "start": 1989,
+       "end": 1997
       },
       {
        "word": "ledger.",
-       "start": 1996,
-       "end": 2010
+       "start": 1999,
+       "end": 2011
       },
       {
        "word": "Across",
-       "start": 2024,
-       "end": 2035
+       "start": 2020,
+       "end": 2032
       },
       {
        "word": "twenty-one",
-       "start": 2037,
-       "end": 2050
+       "start": 2033,
+       "end": 2047
       },
       {
        "word": "rollups,",
-       "start": 2052,
-       "end": 2070
+       "start": 2048,
+       "end": 2061
       },
       {
        "word": "four",
-       "start": 2073,
-       "end": 2079
+       "start": 2062,
+       "end": 2067
       },
       {
        "word": "thousand",
-       "start": 2080,
-       "end": 2090
+       "start": 2069,
+       "end": 2077
       },
       {
        "word": "two",
-       "start": 2092,
-       "end": 2096
+       "start": 2078,
+       "end": 2081
       },
       {
        "word": "hundred",
-       "start": 2097,
-       "end": 2104
+       "start": 2082,
+       "end": 2088
       },
       {
        "word": "and",
-       "start": 2104,
-       "end": 2107
+       "start": 2089,
+       "end": 2091
       },
       {
-       "word": "forty-eight",
-       "start": 2108,
-       "end": 2120
+       "word": "fifty-eight",
+       "start": 2092,
+       "end": 2105
       },
       {
        "word": "batches",
-       "start": 2121,
-       "end": 2132
+       "start": 2106,
+       "end": 2117
       },
       {
        "word": "reproduced.",
-       "start": 2134,
-       "end": 2154
+       "start": 2119,
+       "end": 2138
       },
       {
        "word": "Zero",
-       "start": 2171,
-       "end": 2180
+       "start": 2145,
+       "end": 2155
       },
       {
        "word": "diverged.",
-       "start": 2182,
-       "end": 2205
+       "start": 2157,
+       "end": 2181
       }
      ]
     }
@@ -1606,14 +1638,14 @@
   {
    "id": "proof",
    "from": 3375,
-   "durationInFrames": 495,
+   "durationInFrames": 630,
    "lines": [
     {
      "voice": "narrator",
-     "text": "All of it runs on chain. Qorva's own rollup anchored its first batch with ML-DSA-87 and paid out both withdrawals. On December first, QoreX signed a sealed message from a phone, and it opened only with the right key.",
+     "text": "All of it runs on chain. Qorva's own rollup anchored its first batch with ML-DSA-87 and paid out both withdrawals. When our false root was caught, Qorva's alert reached Telegram ten seconds later. And QoreX signed a sealed message from a phone, which opened only with the right key.",
      "file": "audio/vo/proof_0.mp3",
      "startFrame": 3387,
-     "durationFrames": 413,
+     "durationFrames": 549,
      "words": [
       {
        "word": "All",
@@ -1623,192 +1655,242 @@
       {
        "word": "of",
        "start": 3394,
-       "end": 3395
+       "end": 3396
       },
       {
        "word": "it",
        "start": 3397,
-       "end": 3399
+       "end": 3400
       },
       {
        "word": "runs",
-       "start": 3401,
-       "end": 3408
+       "start": 3402,
+       "end": 3410
       },
       {
        "word": "on",
-       "start": 3409,
-       "end": 3412
+       "start": 3412,
+       "end": 3416
       },
       {
        "word": "chain.",
-       "start": 3415,
-       "end": 3428
+       "start": 3418,
+       "end": 3433
       },
       {
        "word": "Qorva's",
-       "start": 3442,
-       "end": 3454
+       "start": 3447,
+       "end": 3461
       },
       {
        "word": "own",
-       "start": 3455,
-       "end": 3460
+       "start": 3463,
+       "end": 3469
       },
       {
        "word": "rollup",
-       "start": 3462,
-       "end": 3473
+       "start": 3471,
+       "end": 3482
       },
       {
        "word": "anchored",
-       "start": 3475,
-       "end": 3485
+       "start": 3484,
+       "end": 3493
       },
       {
        "word": "its",
-       "start": 3486,
-       "end": 3489
+       "start": 3494,
+       "end": 3497
       },
       {
        "word": "first",
-       "start": 3490,
-       "end": 3498
+       "start": 3499,
+       "end": 3506
       },
       {
        "word": "batch",
-       "start": 3500,
-       "end": 3508
+       "start": 3509,
+       "end": 3518
       },
       {
        "word": "with",
-       "start": 3509,
-       "end": 3514
+       "start": 3520,
+       "end": 3526
       },
       {
        "word": "ML-DSA-87",
-       "start": 3517,
-       "end": 3562
+       "start": 3529,
+       "end": 3578
       },
       {
        "word": "and",
-       "start": 3566,
-       "end": 3572
+       "start": 3587,
+       "end": 3592
       },
       {
        "word": "paid",
-       "start": 3574,
-       "end": 3579
+       "start": 3594,
+       "end": 3600
       },
       {
        "word": "out",
-       "start": 3580,
-       "end": 3583
+       "start": 3601,
+       "end": 3605
       },
       {
        "word": "both",
-       "start": 3585,
-       "end": 3591
+       "start": 3606,
+       "end": 3613
       },
       {
        "word": "withdrawals.",
-       "start": 3592,
-       "end": 3612
+       "start": 3614,
+       "end": 3635
       },
       {
-       "word": "On",
-       "start": 3626,
-       "end": 3631
-      },
-      {
-       "word": "December",
-       "start": 3632,
-       "end": 3642
-      },
-      {
-       "word": "first,",
-       "start": 3644,
+       "word": "When",
+       "start": 3652,
        "end": 3657
       },
       {
-       "word": "QoreX",
-       "start": 3663,
-       "end": 3679
+       "word": "our",
+       "start": 3658,
+       "end": 3661
       },
       {
-       "word": "signed",
-       "start": 3681,
-       "end": 3688
+       "word": "false",
+       "start": 3662,
+       "end": 3670
       },
       {
-       "word": "a",
-       "start": 3689,
-       "end": 3690
+       "word": "root",
+       "start": 3672,
+       "end": 3677
       },
       {
-       "word": "sealed",
-       "start": 3692,
-       "end": 3701
+       "word": "was",
+       "start": 3679,
+       "end": 3682
       },
       {
-       "word": "message",
-       "start": 3703,
+       "word": "caught,",
+       "start": 3683,
+       "end": 3696
+      },
+      {
+       "word": "Qorva's",
+       "start": 3700,
        "end": 3713
       },
       {
-       "word": "from",
-       "start": 3713,
-       "end": 3717
+       "word": "alert",
+       "start": 3714,
+       "end": 3723
       },
       {
-       "word": "a",
-       "start": 3719,
-       "end": 3720
-      },
-      {
-       "word": "phone,",
-       "start": 3721,
+       "word": "reached",
+       "start": 3725,
        "end": 3735
       },
       {
-       "word": "and",
-       "start": 3742,
-       "end": 3746
+       "word": "Telegram",
+       "start": 3737,
+       "end": 3753
       },
       {
-       "word": "it",
-       "start": 3748,
-       "end": 3750
+       "word": "ten",
+       "start": 3754,
+       "end": 3760
       },
       {
-       "word": "opened",
-       "start": 3751,
-       "end": 3759
-      },
-      {
-       "word": "only",
-       "start": 3761,
-       "end": 3768
-      },
-      {
-       "word": "with",
-       "start": 3769,
+       "word": "seconds",
+       "start": 3762,
        "end": 3772
       },
       {
+       "word": "later.",
+       "start": 3774,
+       "end": 3784
+      },
+      {
+       "word": "And",
+       "start": 3793,
+       "end": 3798
+      },
+      {
+       "word": "QoreX",
+       "start": 3800,
+       "end": 3814
+      },
+      {
+       "word": "signed",
+       "start": 3816,
+       "end": 3823
+      },
+      {
+       "word": "a",
+       "start": 3824,
+       "end": 3825
+      },
+      {
+       "word": "sealed",
+       "start": 3827,
+       "end": 3837
+      },
+      {
+       "word": "message",
+       "start": 3839,
+       "end": 3850
+      },
+      {
+       "word": "from",
+       "start": 3851,
+       "end": 3855
+      },
+      {
+       "word": "a",
+       "start": 3856,
+       "end": 3857
+      },
+      {
+       "word": "phone,",
+       "start": 3859,
+       "end": 3873
+      },
+      {
+       "word": "which",
+       "start": 3878,
+       "end": 3884
+      },
+      {
+       "word": "opened",
+       "start": 3885,
+       "end": 3894
+      },
+      {
+       "word": "only",
+       "start": 3897,
+       "end": 3904
+      },
+      {
+       "word": "with",
+       "start": 3905,
+       "end": 3909
+      },
+      {
        "word": "the",
-       "start": 3773,
-       "end": 3775
+       "start": 3909,
+       "end": 3912
       },
       {
        "word": "right",
-       "start": 3776,
-       "end": 3782
+       "start": 3913,
+       "end": 3919
       },
       {
        "word": "key.",
-       "start": 3783,
-       "end": 3799
+       "start": 3920,
+       "end": 3936
       }
      ]
     }
@@ -1816,165 +1898,165 @@
   },
   {
    "id": "unique",
-   "from": 3870,
+   "from": 4005,
    "durationInFrames": 330,
    "lines": [
     {
      "voice": "narrator",
      "text": "What makes Qorva different? It never trusts the sequencer. A root only counts if its inbox hash matches. And every result links to the chain, so anyone can check it.",
      "file": "audio/vo/unique_0.mp3",
-     "startFrame": 3882,
+     "startFrame": 4017,
      "durationFrames": 289,
      "words": [
       {
        "word": "What",
-       "start": 3882,
-       "end": 3888
+       "start": 4017,
+       "end": 4023
       },
       {
        "word": "makes",
-       "start": 3889,
-       "end": 3895
+       "start": 4024,
+       "end": 4030
       },
       {
        "word": "Qorva",
-       "start": 3896,
-       "end": 3905
+       "start": 4031,
+       "end": 4040
       },
       {
        "word": "different?",
-       "start": 3906,
-       "end": 3919
+       "start": 4041,
+       "end": 4054
       },
       {
        "word": "It",
-       "start": 3928,
-       "end": 3932
+       "start": 4063,
+       "end": 4067
       },
       {
        "word": "never",
-       "start": 3934,
-       "end": 3939
+       "start": 4069,
+       "end": 4074
       },
       {
        "word": "trusts",
-       "start": 3941,
-       "end": 3949
+       "start": 4076,
+       "end": 4084
       },
       {
        "word": "the",
-       "start": 3950,
-       "end": 3952
+       "start": 4085,
+       "end": 4087
       },
       {
        "word": "sequencer.",
-       "start": 3954,
-       "end": 3974
+       "start": 4089,
+       "end": 4109
       },
       {
        "word": "A",
-       "start": 3983,
-       "end": 3985
+       "start": 4118,
+       "end": 4120
       },
       {
        "word": "root",
-       "start": 3987,
-       "end": 3993
+       "start": 4122,
+       "end": 4128
       },
       {
        "word": "only",
-       "start": 3995,
-       "end": 4002
+       "start": 4130,
+       "end": 4137
       },
       {
        "word": "counts",
-       "start": 4004,
-       "end": 4015
+       "start": 4139,
+       "end": 4150
       },
       {
        "word": "if",
-       "start": 4016,
-       "end": 4019
+       "start": 4151,
+       "end": 4154
       },
       {
        "word": "its",
-       "start": 4021,
-       "end": 4024
+       "start": 4156,
+       "end": 4159
       },
       {
        "word": "inbox",
-       "start": 4025,
-       "end": 4036
+       "start": 4160,
+       "end": 4171
       },
       {
        "word": "hash",
-       "start": 4038,
-       "end": 4046
+       "start": 4173,
+       "end": 4181
       },
       {
        "word": "matches.",
-       "start": 4047,
-       "end": 4062
+       "start": 4182,
+       "end": 4197
       },
       {
        "word": "And",
-       "start": 4071,
-       "end": 4076
+       "start": 4206,
+       "end": 4211
       },
       {
        "word": "every",
-       "start": 4077,
-       "end": 4082
+       "start": 4212,
+       "end": 4217
       },
       {
        "word": "result",
-       "start": 4084,
-       "end": 4094
+       "start": 4219,
+       "end": 4229
       },
       {
        "word": "links",
-       "start": 4095,
-       "end": 4101
+       "start": 4230,
+       "end": 4236
       },
       {
        "word": "to",
-       "start": 4102,
-       "end": 4103
+       "start": 4237,
+       "end": 4238
       },
       {
        "word": "the",
-       "start": 4105,
-       "end": 4107
+       "start": 4240,
+       "end": 4242
       },
       {
        "word": "chain,",
-       "start": 4109,
-       "end": 4123
+       "start": 4244,
+       "end": 4258
       },
       {
        "word": "so",
-       "start": 4130,
-       "end": 4134
+       "start": 4265,
+       "end": 4269
       },
       {
        "word": "anyone",
-       "start": 4136,
-       "end": 4144
+       "start": 4271,
+       "end": 4279
       },
       {
        "word": "can",
-       "start": 4145,
-       "end": 4148
+       "start": 4280,
+       "end": 4283
       },
       {
        "word": "check",
-       "start": 4149,
-       "end": 4156
+       "start": 4284,
+       "end": 4291
       },
       {
        "word": "it.",
-       "start": 4158,
-       "end": 4170
+       "start": 4293,
+       "end": 4305
       }
      ]
     }
@@ -1982,115 +2064,115 @@
   },
   {
    "id": "next",
-   "from": 4200,
+   "from": 4335,
    "durationInFrames": 315,
    "lines": [
     {
      "voice": "narrator",
      "text": "Next is mainnet. Light-client reads instead of one provider. Rollups beyond qledger. And a watchtower that challenges on its own.",
      "file": "audio/vo/next_0.mp3",
-     "startFrame": 4212,
+     "startFrame": 4347,
      "durationFrames": 275,
      "words": [
       {
        "word": "Next",
-       "start": 4212,
-       "end": 4221
+       "start": 4347,
+       "end": 4356
       },
       {
        "word": "is",
-       "start": 4222,
-       "end": 4225
+       "start": 4357,
+       "end": 4360
       },
       {
        "word": "mainnet.",
-       "start": 4227,
-       "end": 4243
+       "start": 4362,
+       "end": 4378
       },
       {
        "word": "Light-client",
-       "start": 4252,
-       "end": 4270
+       "start": 4387,
+       "end": 4405
       },
       {
        "word": "reads",
-       "start": 4272,
-       "end": 4284
+       "start": 4407,
+       "end": 4419
       },
       {
        "word": "instead",
-       "start": 4287,
-       "end": 4299
+       "start": 4422,
+       "end": 4434
       },
       {
        "word": "of",
-       "start": 4300,
-       "end": 4302
+       "start": 4435,
+       "end": 4437
       },
       {
        "word": "one",
-       "start": 4305,
-       "end": 4310
+       "start": 4440,
+       "end": 4445
       },
       {
        "word": "provider.",
-       "start": 4311,
-       "end": 4327
+       "start": 4446,
+       "end": 4462
       },
       {
        "word": "Rollups",
-       "start": 4339,
-       "end": 4352
+       "start": 4474,
+       "end": 4487
       },
       {
        "word": "beyond",
-       "start": 4354,
-       "end": 4365
+       "start": 4489,
+       "end": 4500
       },
       {
        "word": "qledger.",
-       "start": 4367,
-       "end": 4389
+       "start": 4502,
+       "end": 4524
       },
       {
        "word": "And",
-       "start": 4409,
-       "end": 4418
+       "start": 4544,
+       "end": 4553
       },
       {
        "word": "a",
-       "start": 4420,
-       "end": 4421
+       "start": 4555,
+       "end": 4556
       },
       {
        "word": "watchtower",
-       "start": 4423,
-       "end": 4438
+       "start": 4558,
+       "end": 4573
       },
       {
        "word": "that",
-       "start": 4440,
-       "end": 4444
+       "start": 4575,
+       "end": 4579
       },
       {
        "word": "challenges",
-       "start": 4445,
-       "end": 4461
+       "start": 4580,
+       "end": 4596
       },
       {
        "word": "on",
-       "start": 4463,
-       "end": 4466
+       "start": 4598,
+       "end": 4601
       },
       {
        "word": "its",
-       "start": 4467,
-       "end": 4471
+       "start": 4602,
+       "end": 4606
       },
       {
        "word": "own.",
-       "start": 4473,
-       "end": 4486
+       "start": 4608,
+       "end": 4621
       }
      ]
     }
@@ -2098,50 +2180,50 @@
   },
   {
    "id": "close",
-   "from": 4515,
+   "from": 4650,
    "durationInFrames": 240,
    "lines": [
     {
      "voice": "narrator",
      "text": "Qorva. Every rollup re-executed. Every root proven.",
      "file": "audio/vo/close_0.mp3",
-     "startFrame": 4527,
+     "startFrame": 4662,
      "durationFrames": 97,
      "words": [
       {
        "word": "Qorva.",
-       "start": 4527,
-       "end": 4543
+       "start": 4662,
+       "end": 4678
       },
       {
        "word": "Every",
-       "start": 4545,
-       "end": 4553
+       "start": 4680,
+       "end": 4688
       },
       {
        "word": "rollup",
-       "start": 4555,
-       "end": 4563
+       "start": 4690,
+       "end": 4698
       },
       {
        "word": "re-executed.",
-       "start": 4565,
-       "end": 4586
+       "start": 4700,
+       "end": 4721
       },
       {
        "word": "Every",
-       "start": 4587,
-       "end": 4594
+       "start": 4722,
+       "end": 4729
       },
       {
        "word": "root",
-       "start": 4595,
-       "end": 4601
+       "start": 4730,
+       "end": 4736
       },
       {
        "word": "proven.",
-       "start": 4602,
-       "end": 4623
+       "start": 4737,
+       "end": 4758
       }
      ]
     }

@@ -1,8 +1,10 @@
 import React from "react";
 import { Img, staticFile } from "remotion";
-import { K, Lattice, Line, Meta, ON, Panel, Row, Shot, StampPress, Tile, Wordmark, ease } from "../ui/kit";
+import { Badge, K, Lattice, Line, Meta, Panel, Row, Shot, Tile, Wordmark, ease } from "../ui/kit";
 import { Browser, markOf } from "../ui/Footage";
 import { Settle, TX, blk, day, n, short, uqor, useCue, utc } from "./common";
+import alert from "../../data/alert.json";
+const ALERT = alert as { sentAt: string; severity: string; title: string; body: string };
 
 const fr = TX.challenge_bergwacht.fraud!;
 const sync = (clip: string, mark: string, atLocal: number, shotStart: number) => ({ hold: shotStart, startFrom: Math.max(0, markOf(clip, mark) - (atLocal - shotStart)) });
@@ -47,11 +49,13 @@ export const Wallet: React.FC = () => {
 };
 
 
-/** Proof: qorva-l2's own batch and claims, then the QoreX-signed sealed message, opened with the right key. */
+/** Proof: qorva-l2's own batch and claims; the drill's alert on Telegram; the QoreX-signed sealed message. */
 export const Proof: React.FC = () => {
   const { rel } = useCue("proof");
-  const s2 = rel("Qorva's") - 6, s3 = rel("On") - 6, s4 = rel("and", 1) - 6;
-  const b0 = TX.l2_batch0, ca = TX.l2_claim_a, cb = TX.l2_claim_b, sl = TX.qorex_sealed;
+  const s2 = rel("Qorva's") - 6, s3 = rel("When") - 6, s4 = rel("And", 1) - 6, s5 = rel("which") - 6;
+  const b0 = TX.l2_batch0, ca = TX.l2_claim_a, cb = TX.l2_claim_b, sl = TX.qorex_sealed, dc = TX.drill_challenge;
+  const sent = ALERT.sentAt;
+  const lag = Math.round((Date.parse(sent) - Date.parse(dc.time)) / 1000);
   return (
     <>
       <Shot from={0} to={s2} mode="dark">
@@ -66,17 +70,25 @@ export const Proof: React.FC = () => {
         </Panel>
       </Shot>
       <Shot from={s3} to={s4} mode="dark">
-        <Line text="QoreX signed it, from a phone." at={rel("QoreX")} times={[rel("QoreX"), rel("signed"), rel("signed") + 6, rel("from"), rel("a", 1), rel("phone,")]} mode="dark" y={46} size={50} />
-        <Browser name="tx_sealed" url={`explore.qore.network/tx/${short(sl.hash)}`} width={1380} left={270} top={140} hold={s3} startFrom={0} />
-      </Shot>
-      <Shot from={s4} mode="light">
-        <Line text="It opened only with the right key." at={rel("it", 1)} times={[rel("it", 1), rel("opened"), rel("only"), rel("with", 1), rel("the"), rel("right"), rel("key.")]} mode="light" y={150} size={64} />
-        <Panel mode="light" x={410} y={320} w={1100} at={rel("it", 1)} title={`Sealed message · ${day(sl.time)} ${utc(sl.time)}`} meta={blk(sl.height)}>
-          <Row mode="light" at={rel("opened") - 4} done={rel("opened") + 4} label="Sealed to two ML-KEM-1024 keys" value={`${n(sl.dataBytes!)} bytes`} />
-          <Row mode="light" at={rel("only")} done={rel("only") + 6} label="Signed in QoreX, Android" value={short(sl.hash)} />
-          <Row mode="light" at={rel("right") - 4} done={rel("key.")} label="Opened in the browser, with the recipient's key" value="decrypted" strong />
+        <Line text="Qorva's alert, ten seconds later." at={rel("Qorva's", 1)} times={[rel("Qorva's", 1), rel("alert"), rel("ten"), rel("seconds"), rel("later.")]} mode="dark" y={150} size={64} />
+        <Panel mode="dark" x={410} y={310} w={1100} at={rel("caught,")} title={ALERT.title} meta={`${ALERT.severity} · Telegram`}>
+          <div style={{ fontSize: 21, lineHeight: 1.45, color: K.gray, padding: "6px 0 14px" }}>{ALERT.body.replace(/qor1[0-9a-z]{38}/, (m) => short(m, 10, 6))}</div>
+          <Row mode="dark" at={rel("caught,")} done={rel("caught,") + 6} label="Challenge upheld on chain" value={`${dc.time.slice(11, 19)} UTC · ${blk(dc.height)}`} />
+          <Row mode="dark" at={rel("reached")} done={rel("Telegram")} label="Alert sent to Telegram" value={`${sent.slice(11, 19)} UTC · +${lag} s`} strong />
         </Panel>
-        <StampPress at={rel("key.") + 4} text="OPENED" color={ON("light").ok} x={1420} y={800} size={48} />
+      </Shot>
+      <Shot from={s4} to={s5} mode="light">
+        <Line text="QoreX signed it, from a phone." at={rel("QoreX")} times={[rel("QoreX"), rel("signed"), rel("signed") + 6, rel("from"), rel("a", 1), rel("phone,")]} mode="light" y={46} size={50} />
+        <Browser name="tx_sealed" url={`explore.qore.network/tx/${short(sl.hash)}`} width={1380} left={270} top={140} hold={s4} startFrom={0} light />
+      </Shot>
+      <Shot from={s5} mode="dark">
+        <Line text="It opened only with the right key." at={rel("which")} times={[rel("which"), rel("opened"), rel("only"), rel("with", 1), rel("the"), rel("right"), rel("key.")]} mode="dark" y={150} size={64} />
+        <Panel mode="dark" x={410} y={310} w={1100} at={rel("which")} title={`Sealed message · ${day(sl.time)} ${utc(sl.time)}`} meta={blk(sl.height)}>
+          <Row mode="dark" at={rel("opened") - 4} done={rel("opened") + 4} label="Sealed to two ML-KEM-1024 keys" value={`${n(sl.dataBytes!)} bytes`} />
+          <Row mode="dark" at={rel("only")} done={rel("only") + 6} label="Signed in QoreX, Android" value={short(sl.hash)} />
+          <Row mode="dark" at={rel("right") - 4} done={rel("key.")} label="Opened in the browser, with the recipient's key" value="decrypted" strong />
+        </Panel>
+        <Badge label="qorva inbox" value="opened · right key only" tone="ok" at={rel("key.") + 2} x="center" y={720} size={38} />
       </Shot>
     </>
   );

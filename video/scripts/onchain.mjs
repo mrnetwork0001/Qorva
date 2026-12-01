@@ -19,6 +19,9 @@ const TXS = {
   qorex_post: ["A4F7629C4E38C1FF7D44362C3DC399AFBDA89FC8FBC5670F72D981E4864FA548", "Inbox post signed in QoreX 1.2.6 (Android)"],
   kem_register: ["474C6EC03CF0C5612FA0B55280BD19B4E157244391DAD830C8A1F853CD9523A7", "ML-KEM-1024 key registered for the QoreX account (SDK)"],
   qorex_sealed: ["D9526CA05E0496D1D4103E99114E5B41428A9AFEB642FCE37EADE4146DA04802", "Message sealed to two ML-KEM keys, signed in QoreX"],
+  drill_transfer: ["B12FF84DFA5AAED052E8C021817EC81CE00A929F7F2CA16DE35E8181531C8274", "Drill: honest L2 transfer B -> A, 0.1 QOR"],
+  drill_batch: ["38B31AEF9F2348C40E21ADC1C4039DEAE47D7B0E3F57A58EC75C8AF7257DF1DD", "Drill: qorva-l2 batch 1 with a deliberately false state root"],
+  drill_challenge: ["6B8154A4D27E7FEAB0D73DBC6BE525B81110BBD45D76F57C6BC51AE86C7EC954", "Drill: challenge upheld by an independent watcher, 1 block later"],
 };
 
 async function getJson(url, init) {

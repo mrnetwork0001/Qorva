@@ -1,0 +1,30 @@
+TITLE
+Qorva: every rollup re-executed, every root proven (QoreChain, Build Before Q-Day)
+
+DESCRIPTION
+Qorva is rollup devtools for QoreChain. It re-executes any qledger-v1 rollup from its L1 inbox, checks each batch's inbox range against the dataHash it committed, re-runs it with the chain's own fraud rules and compares the state root, and verifies post-quantum (ML-DSA-87) settlement receipts. In a browser, a terminal, or CI.
+
+Live: https://qorva.dev
+Built for the QoreChain Developer Fest "Build Before Q-Day", Protocol Builders. Testnet only, not audited.
+
+Everything in the film is real and read back from QoreChain testnet:
+- Fault-injection drill, qorva-l2 batch 1 with a false root: https://explore.qore.network/tx/38B31AEF9F2348C40E21ADC1C4039DEAE47D7B0E3F57A58EC75C8AF7257DF1DD?network=testnet
+- Challenge upheld one block later by an independent watcher (1,000 QOR slashed): https://explore.qore.network/tx/6B8154A4D27E7FEAB0D73DBC6BE525B81110BBD45D76F57C6BC51AE86C7EC954?network=testnet
+- qorva-l2 batch 0, anchored with ML-DSA-87: https://explore.qore.network/tx/5FFEAC8521852639637212EFEF3CA704879C7A5522120C9F19E146FCA80CEEAD?network=testnet
+- Withdrawals paid on L1 with Merkle proofs: https://explore.qore.network/tx/C8A55DEDA04E5A9B85EB2F52E63ABB2F7277D5F52F7FA0042E468BA5F0E047A3?network=testnet and https://explore.qore.network/tx/BB27E4D1158350C2CFABC03D8BA08FB85C92AC8295E8B4E64190F2828A3DD7B8?network=testnet
+- Message sealed with ML-KEM-1024, signed in QoreX from a phone: https://explore.qore.network/tx/D9526CA05E0496D1D4103E99114E5B41428A9AFEB642FCE37EADE4146DA04802?network=testnet
+- ML-KEM-1024 key registration: https://explore.qore.network/tx/474C6EC03CF0C5612FA0B55280BD19B4E157244391DAD830C8A1F853CD9523A7?network=testnet
+- Network board (read 2026-12-01 21:50 UTC): 4,258 of 4,259 settled batches reproduced on 21 qledger-v1 rollups, 0 diverged.
+
+CHAPTERS
+0:00 We broke our own rollup
+0:12 Who re-executes a rollup?
+0:26 What QoreChain makes possible
+0:43 Qorva: read, check, run, compare
+1:04 Replay
+1:16 Verify a settlement receipt
+1:27 Network board, Telegram alerts, Rollup CI
+1:38 Act with QoreX
+1:52 On chain: qorva-l2, the drill's alert, a sealed message
+2:13 What makes Qorva different
+2:24 Next: mainnet

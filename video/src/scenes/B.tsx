@@ -1,5 +1,5 @@
 import React from "react";
-import { Flap, K, Line, Meta, ON, Panel, Pill, Row, Shot, StampPress, ease } from "../ui/kit";
+import { Badge, Flap, K, Line, Meta, ON, Panel, Pill, Row, Shot, ease } from "../ui/kit";
 import { Browser, Phone } from "../ui/Footage";
 import { mono } from "../theme";
 import { LIVE, RECEIPT, Settle, n, useCue, utc } from "./common";
@@ -86,8 +86,8 @@ export const Verify: React.FC = () => {
             <Row key={k} mode="light" at={rel("digit") + i * 3} done={rel("five") + i * 4} state={RECEIPT.tampered.checks[k] ? "ok" : "no"} label={label} value={RECEIPT.tampered.checks[k] ? "pass" : "fail"} />
           ))}
         </Panel>
-        <StampPress at={rel("fail.") + 2} text="NOT VALID" color={ON("light").bad} x={1460} y={890} size={46} />
-        <Meta mode="light" style={{ position: "absolute", left: 460, top: 900 }}>{fails} of 6 fail · the original copy: 6 of 6 pass</Meta>
+        <Badge label="qorva receipt" value={`not valid · ${fails} of 6 fail`} tone="bad" at={rel("fail.")} x="center" y={800} size={38} />
+        <Meta mode="light" at={rel("fail.") + 10} style={{ position: "absolute", left: 0, right: 0, top: 890, textAlign: "center" }}>the original copy: 6 of 6 pass</Meta>
       </Shot>
     </>
   );

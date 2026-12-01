@@ -1,5 +1,5 @@
 {
- "readAt": "2026-12-01T21:34:42.526Z",
+ "readAt": "2026-12-01T21:50:57.824Z",
  "rest": "https://api-testnet.qore.host",
  "txs": {
   "challenge_bergwacht": {
@@ -143,6 +143,66 @@
    "withdrawal": null,
    "gasUsed": 324386,
    "explorer": "https://explore.qore.network/tx/D9526CA05E0496D1D4103E99114E5B41428A9AFEB642FCE37EADE4146DA04802?network=testnet"
+  },
+  "drill_transfer": {
+   "label": "Drill: honest L2 transfer B -> A, 0.1 QOR",
+   "hash": "B12FF84DFA5AAED052E8C021817EC81CE00A929F7F2CA16DE35E8181531C8274",
+   "height": 11110352,
+   "time": "2026-12-01T21:49:18Z",
+   "code": 0,
+   "type": "/qorechain.rdk.v1.MsgPostRollupData",
+   "memo": "",
+   "from": "qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg",
+   "rollupId": "qorva-l2",
+   "batchIndex": null,
+   "dataBytes": 3783,
+   "fraud": null,
+   "withdrawal": null,
+   "gasUsed": 328268,
+   "explorer": "https://explore.qore.network/tx/B12FF84DFA5AAED052E8C021817EC81CE00A929F7F2CA16DE35E8181531C8274?network=testnet"
+  },
+  "drill_batch": {
+   "label": "Drill: qorva-l2 batch 1 with a deliberately false state root",
+   "hash": "38B31AEF9F2348C40E21ADC1C4039DEAE47D7B0E3F57A58EC75C8AF7257DF1DD",
+   "height": 11110356,
+   "time": "2026-12-01T21:49:25Z",
+   "code": 0,
+   "type": "/qorechain.rdk.v1.MsgSubmitBatch",
+   "memo": "",
+   "from": null,
+   "rollupId": "qorva-l2",
+   "batchIndex": "1",
+   "dataBytes": null,
+   "fraud": null,
+   "withdrawal": null,
+   "gasUsed": 230620,
+   "explorer": "https://explore.qore.network/tx/38B31AEF9F2348C40E21ADC1C4039DEAE47D7B0E3F57A58EC75C8AF7257DF1DD?network=testnet"
+  },
+  "drill_challenge": {
+   "label": "Drill: challenge upheld by an independent watcher, 1 block later",
+   "hash": "6B8154A4D27E7FEAB0D73DBC6BE525B81110BBD45D76F57C6BC51AE86C7EC954",
+   "height": 11110357,
+   "time": "2026-12-01T21:49:26Z",
+   "code": 0,
+   "type": "/qorechain.rdk.v1.MsgChallengeBatch",
+   "memo": "",
+   "from": "qor1ua2dl0nuf3qxr5yfhr3x9ah5cdh9vw7qczvdj5",
+   "rollupId": "qorva-l2",
+   "batchIndex": "1",
+   "dataBytes": null,
+   "fraud": {
+    "rollup_id": "qorva-l2",
+    "batch_index": "1",
+    "submitter": "qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg",
+    "challenger": "qor1ua2dl0nuf3qxr5yfhr3x9ah5cdh9vw7qczvdj5",
+    "slashed": "1000000000uqor",
+    "challenger_reward": "500000000uqor",
+    "burned": "500000000uqor",
+    "msg_index": "0"
+   },
+   "withdrawal": null,
+   "gasUsed": 592415,
+   "explorer": "https://explore.qore.network/tx/6B8154A4D27E7FEAB0D73DBC6BE525B81110BBD45D76F57C6BC51AE86C7EC954?network=testnet"
   }
  }
 }

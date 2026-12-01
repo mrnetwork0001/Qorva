@@ -24,14 +24,14 @@ Status: 2026-11-30. Network: QoreChain testnet `qorechain-diana` (EVM chain id 9
 
 ## Not yet run on chain
 
-- **The fault-injection drill and the watchtower challenge on `qorva-l2` have not been sent yet.** Everything else on qorva-l2 is on chain since 2026-11-30: creation, bond, two deposits, an ML-DSA-44 L2 transfer, two withdrawals, batch 0 anchored with ML-DSA-87 (block 11,040,338), both withdrawals claimed with Merkle proofs, ML-KEM-1024 keys and a sealed manifest. Its settlement receipt verifies (`/receipt/qorva-l2/0`). Every hash is in [EVIDENCE.md](EVIDENCE.md).
-- **Qorva itself has never sent `MsgChallengeBatch`.** The challenge path is built and checked against real batches; the drill will be its first use on chain.
+- **Qorva's own watchtower challenge has not been sent.** The fault-injection drill ran on 2026-12-01 (batch 1, false root, block 11,110,356), but an independent watcher challenged it one block later and the chain upheld that challenge, so Qorva's `challenge` found the batch already rejected. Qorva detected it and alerted Telegram 10 s later. Everything else on qorva-l2 is on chain since 2026-11-30: creation, bond, two deposits, an ML-DSA-44 L2 transfer, two withdrawals, batch 0 anchored with ML-DSA-87 (block 11,040,338), both withdrawals claimed with Merkle proofs, ML-KEM-1024 keys and a sealed manifest. Its settlement receipt verifies (`/receipt/qorva-l2/0`). Every hash is in [EVIDENCE.md](EVIDENCE.md).
+- **Qorva itself has never sent `MsgChallengeBatch`.** The challenge path is built and checked against real batches.
 
 ## Built since the first draft
 
 - **Rollup CI** (`packages/qorva-cli`): CLI and GitHub Action, tested against live testnet. Not published to npm; the action builds from source.
 - **Network health board and badges** (`src/lib/network-health.ts`, `/network`, `/badge/<id>.svg`).
-- **Batch debugger** (`src/lib/batch-debugger.ts`), **PQC hygiene score** (`src/lib/pqc-hygiene.ts`), and the **fault-injection, watchtower-challenge and ML-KEM sealed-post drills** (`src/lib/testnet-sequencer.ts`, `src/lib/watchtower.ts`). The fault-injection and watchtower-challenge drills are verified offline against real testnet batches and have not been sent yet; the ML-KEM-1024 sealed-post drill ran on chain on 2026-11-30.
+- **Batch debugger** (`src/lib/batch-debugger.ts`), **PQC hygiene score** (`src/lib/pqc-hygiene.ts`), and the **fault-injection, watchtower-challenge and ML-KEM sealed-post drills** (`src/lib/testnet-sequencer.ts`, `src/lib/watchtower.ts`). The fault-injection drill ran on chain on 2026-12-01 (answered by an independent watcher); the ML-KEM-1024 sealed-post drill ran on 2026-11-30.
 
 ## Known limitations
 
