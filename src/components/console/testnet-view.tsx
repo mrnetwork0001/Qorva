@@ -316,6 +316,7 @@ export function TestnetView({ onReplay }: { onReplay: (rollupId: string) => void
               }
               padded={false}
             >
+              <div className="overflow-x-auto">
               <table className="w-full text-[13px]">
                 <thead>
                   <tr className="border-b border-line text-left">
@@ -340,6 +341,7 @@ export function TestnetView({ onReplay }: { onReplay: (rollupId: string) => void
                   ))}
                 </tbody>
               </table>
+              </div>
               <div className="flex items-center justify-between gap-4 border-t border-line px-5 py-4">
                 <p className="text-[12.5px] text-fg-faint">
                   {unconsumed > 0
@@ -602,7 +604,14 @@ function DrillsPanel({
           {post && <Spec label="Recipients">{post.members.length}</Spec>}
           {post?.opened && (
             <Spec label="Read-back">
-              <Pill tone={post.opened.ok ? "ok" : "bad"}>{post.opened.ok ? "recipient opened · stranger refused" : "check failed"}</Pill>
+              {post.opened.ok ? (
+                <span className="inline-flex flex-wrap justify-end gap-1.5">
+                  <Pill tone="ok">recipient opened</Pill>
+                  <Pill tone="ok">stranger refused</Pill>
+                </span>
+              ) : (
+                <Pill tone="bad">check failed</Pill>
+              )}
             </Spec>
           )}
         </div>

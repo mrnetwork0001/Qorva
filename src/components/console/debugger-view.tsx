@@ -506,14 +506,14 @@ function Transport({
           <SkipForward className="h-3.5 w-3.5" />
         </Button>
       </div>
-      <div className="flex flex-1 items-center gap-3">
-        <div className="h-[3px] flex-1 overflow-hidden rounded-full bg-surface-muted">
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        <div className="h-[3px] min-w-[16px] flex-1 overflow-hidden rounded-full bg-surface-muted">
           <div
             className="h-full bg-fg transition-[width] duration-300 ease-thread"
             style={{ width: `${total ? ((index + 1) / total) * 100 : 0}%` }}
           />
         </div>
-        <span className="num font-mono text-[12px] text-fg-muted">
+        <span className="num shrink-0 whitespace-nowrap font-mono text-[12px] text-fg-muted">
           {index + 1} / {total}
         </span>
       </div>

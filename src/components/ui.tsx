@@ -230,8 +230,8 @@ export function Hex({
 export function Spec({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) {
   return (
     <div className={cx("flex items-baseline justify-between gap-4 border-b border-line py-2.5 last:border-b-0", className)}>
-      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-fg-faint">{label}</span>
-      <span className="num text-right text-[13px] text-fg">{children ?? "—"}</span>
+      <span className="min-w-0 font-mono text-[11px] uppercase tracking-[0.1em] text-fg-faint">{label}</span>
+      <span className="num min-w-0 text-right text-[13px] text-fg [overflow-wrap:anywhere]">{children ?? "—"}</span>
     </div>
   );
 }

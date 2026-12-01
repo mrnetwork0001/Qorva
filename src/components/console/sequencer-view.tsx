@@ -283,6 +283,7 @@ export function SequencerView() {
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Panel className="lg:col-span-7" title="Accounts" kicker="256-depth sparse Merkle tree" padded={false}>
+          <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left">
             <thead>
               <tr className="border-b border-line font-mono text-[10.5px] uppercase tracking-[0.1em] text-fg-faint">
@@ -310,6 +311,7 @@ export function SequencerView() {
               ))}
             </tbody>
           </table>
+          </div>
         </Panel>
 
         <Panel className="lg:col-span-5" title="Inclusion proof" kicker="witness → partial tree → root">

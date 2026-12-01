@@ -256,3 +256,8 @@ html, body { overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .animate-\[handoff_1\.2s_ease-in-out_infinite\] { animation: none; left: 50%; }
 }
+
+/* Grid and flex children default to min-width: auto, so one long hash or address could widen a whole
+   column past a phone's screen (the debugger did on its withdrawal entries). Let grid items shrink;
+   long values wrap inside them instead. */
+.grid > * { min-width: 0; }
