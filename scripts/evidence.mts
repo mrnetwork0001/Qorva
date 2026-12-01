@@ -16,7 +16,7 @@ loadEnvLocal();
 const lib = await import("../src/lib/testnet-sequencer");
 const { fraudUpheldEvents } = await import("../src/lib/watchtower");
 
-const EXPLORER = "https://dashboard.qorechain.io/explorer/tx/";
+const EXPLORER = "https://explore.qore.network/tx/";
 const PENDING = "pending — not yet run";
 const rdk = createRdkClient({ network: "testnet" });
 const rest = rdk.rest;
@@ -28,7 +28,7 @@ const s = hasState ? lib.readStateSummary() : null;
 const log = s?.log ?? [];
 
 const esc = (v: unknown) => String(v ?? "").replace(/\|/g, "\\|").replace(/\n/g, " ");
-const link = (h: string) => `[\`${h.slice(0, 10)}…${h.slice(-6)}\`](${EXPLORER}${h})`;
+const link = (h: string) => `[\`${h.slice(0, 10)}…${h.slice(-6)}\`](${EXPLORER}${h}?network=testnet)`;
 const short = (h?: string) => (h ? `\`${h.replace(/^0x/, "").slice(0, 16)}…\`` : "—");
 
 /** Re-read a logged tx from the chain: its height and result code. Never trusts the log alone. */
@@ -84,7 +84,7 @@ md.push(
   "",
   `Generated ${new Date().toISOString()} at chain height ${height} by \`npm run qorva:evidence\`. ` +
     `Every hash below comes from Qorva's sequencer log and was re-read from the chain when this file was generated; ` +
-    `rows say \`${PENDING}\` where no transaction exists yet. Explorer: ${EXPLORER}<hash>.`,
+    `rows say \`${PENDING}\` where no transaction exists yet. Explorer: ${EXPLORER}<hash>?network=testnet.`,
   "",
   `Rollup: \`${rollupId}\` — ${rollup ? `${rollup.status.replace("ROLLUP_STATUS_", "").toLowerCase()}, ${rollup.executionVm}, sequencing ${rollup.sequencing || "sequencer"}, creator \`${rollup.creator}\`` : "not created yet"}.`,
   ""

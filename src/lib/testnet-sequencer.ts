@@ -70,7 +70,6 @@ import {
  */
 
 export const CHAIN_ID = REPLAY_CHAIN_ID;
-export const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
 const STATE_DIR = path.join(process.cwd(), ".qorva");
 const stateFile = (rollupId: string) => path.join(STATE_DIR, `testnet-${rollupId}.json`);
 /** The same state with every secret removed (npm run qorva:public-state); what a public deployment ships. */

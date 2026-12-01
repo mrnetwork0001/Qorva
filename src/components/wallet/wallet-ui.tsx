@@ -10,7 +10,7 @@ import type { QorexSignAndBroadcastResult } from "@qorechain/qorex-types";
 import { Button, Pill, cx } from "../ui";
 import { buildTx, shortAddr, useQorex, type UnsignedTx } from "./wallet";
 
-const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
+import { explorerTx } from "@/lib/explorer";
 
 /** Sidebar / header control. Collapsed: an icon; open: the account and a way out. */
 export function WalletChip({ collapsed = false, compact = false }: { collapsed?: boolean; compact?: boolean }) {
@@ -92,9 +92,10 @@ export function WalletChip({ collapsed = false, compact = false }: { collapsed?:
 type SignStep = "review" | "signing" | "done" | "refused";
 
 /**
- * QoreX refusals that retrying cannot fix: a message type it cannot display ("cannot show what
- * /qorechain.rdk.v1.MsgPostRollupData does"), or one it reserves for itself ("/qorechain.pqc.v1.
- * MsgRegisterKEMKey is managed by the wallet itself, not by a website").
+ * QoreX refusals that retrying cannot fix: a message type its build cannot display ("cannot show what
+ * /qorechain.rdk.v1.MsgPostRollupData does"; QoreX 1.2.6 / extension 0.4.6 and later display x/rdk
+ * messages), or one it reserves for itself ("/qorechain.pqc.v1.MsgRegisterKEMKey is managed by the
+ * wallet itself, not by a website").
  */
 function unsupportedType(error: string): string | null {
   const m = /cannot show what (\/[\w.]+) does/i.exec(error) ?? /(\/[\w.]+) is managed by the wallet itself/i.exec(error);
@@ -265,21 +266,22 @@ export function ConfirmTx({
             <div className="mt-4 rounded-xl border border-warn/30 bg-warn-soft px-4 py-3 text-[13px] leading-relaxed text-fg-muted">
               {walletManaged(error) ? (
                 <>
-                  <p className="font-medium text-fg">QoreX registers this key itself</p>
+                  <p className="font-medium text-fg">QoreX keeps this message for itself</p>
                   <p className="mt-1.5">
-                    QoreX keeps <code className="font-mono text-[12px] text-fg">{unsupportedType(error)}</code> for itself: your
-                    encryption key is registered from inside QoreX, never by a website. Nothing was signed or sent. Once QoreX has
-                    registered a key for you, My account shows it here.
+                    QoreX does not let a website send <code className="font-mono text-[12px] text-fg">{unsupportedType(error)}</code>,
+                    and it does not register ML-KEM keys itself yet. Nothing was signed or sent. Register your key once with the SDK
+                    (<code className="font-mono text-[12px] text-fg">npm run qorva:register-kem</code>, see My account); Qorva then
+                    reads it from the chain.
                   </p>
                 </>
               ) : (
                 <>
-                  <p className="font-medium text-fg">QoreX can&apos;t sign this message type yet</p>
+                  <p className="font-medium text-fg">Update QoreX to sign this</p>
                   <p className="mt-1.5">
-                    QoreX only signs messages it can show you, and this build cannot display{" "}
+                    QoreX only signs messages it can show you, and the version you have cannot display{" "}
                     <code className="font-mono text-[12px] text-fg">{unsupportedType(error)}</code>. Nothing was signed or sent.
-                    QoreChain plans a QoreX release that signs any QoreChain message; until then this action can&apos;t be signed from
-                    a browser.
+                    QoreX 1.2.6 on Android and extension 0.4.6 show and sign rollup posts, withdrawals, challenges and deposits:
+                    update QoreX, reload this page and try again.
                   </p>
                 </>
               )}
@@ -304,7 +306,7 @@ export function ConfirmTx({
                 </div>
                 <div className="mt-3 font-mono text-[10.5px] uppercase tracking-[0.1em] text-fg-faint">Transaction</div>
                 <a
-                  href={`${EXPLORER_TX}${result.txHash}`}
+                  href={explorerTx(result.txHash)}
                   target="_blank"
                   rel="noreferrer"
                   className="u-link mt-1 block font-mono text-[12px] text-fg [overflow-wrap:anywhere]"
@@ -314,7 +316,7 @@ export function ConfirmTx({
               </div>
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <a
-                  href={`${EXPLORER_TX}${result.txHash}`}
+                  href={explorerTx(result.txHash)}
                   target="_blank"
                   rel="noreferrer"
                   className="flex h-12 items-center justify-center rounded-full border border-line-strong text-[14px] text-fg transition-colors hover:border-line-bold hover:bg-surface"

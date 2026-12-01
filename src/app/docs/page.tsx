@@ -143,7 +143,7 @@ export default function DocsHome() {
               <C>https://evm-testnet.qore.host</C>
             </>,
           ],
-          ["Explorer links", <C key="c">https://dashboard.qorechain.io/explorer/tx/&lt;hash&gt;</C>],
+          ["Explorer links", <C key="c">https://explore.qore.network/tx/&lt;hash&gt;?network=testnet</C>],
           [
             "Judge documents (repository root)",
             <>

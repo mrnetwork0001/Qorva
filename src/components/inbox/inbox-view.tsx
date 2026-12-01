@@ -29,7 +29,7 @@ import {
  * key file they saved on "My account". Qorva's server only ever sees the sealed envelope.
  */
 
-const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
+import { explorerTx } from "@/lib/explorer";
 const ADDR_RE = /^qor1[02-9ac-hj-np-z]{38,90}$/;
 const enc = new TextEncoder();
 
@@ -326,7 +326,7 @@ function Compose({ onSent }: { onSent: () => void }) {
       {sent && (
         <p className="mt-4 text-[13px] text-fg-muted">
           Sent:{" "}
-          <a href={`${EXPLORER_TX}${sent}`} target="_blank" rel="noreferrer" className="u-link font-mono text-[12px] text-fg [overflow-wrap:anywhere]">
+          <a href={explorerTx(sent)} target="_blank" rel="noreferrer" className="u-link font-mono text-[12px] text-fg [overflow-wrap:anywhere]">
             {sent}
           </a>
         </p>
@@ -558,7 +558,7 @@ function Inbox({ refreshKey }: { refreshKey: number }) {
                         <p className="mt-0.5 font-mono text-[11px] text-fg-faint">
                           {when(m.time)} · {m.bytes.toLocaleString()} B · {m.recipients.length} recipient{m.recipients.length === 1 ? "" : "s"}
                         </p>
-                        <a href={`${EXPLORER_TX}${m.tx}`} target="_blank" rel="noreferrer" className="u-link font-mono text-[11px] text-fg-muted">
+                        <a href={explorerTx(m.tx)} target="_blank" rel="noreferrer" className="u-link font-mono text-[11px] text-fg-muted">
                           {shortHex(m.tx, 10, 6)} · block {m.height}
                         </a>
                       </div>
@@ -590,7 +590,7 @@ function Inbox({ refreshKey }: { refreshKey: number }) {
                   {data.sent.slice(0, 20).map((m) => (
                     <li key={m.tx + m.sequence} className="flex items-baseline justify-between gap-3 text-[12.5px] text-fg-muted">
                       <span className="min-w-0 truncate">to {m.recipients.map((r) => shortAddr(r.member)).join(", ")}</span>
-                      <a href={`${EXPLORER_TX}${m.tx}`} target="_blank" rel="noreferrer" className="u-link shrink-0 font-mono text-[11px]">
+                      <a href={explorerTx(m.tx)} target="_blank" rel="noreferrer" className="u-link shrink-0 font-mono text-[11px]">
                         {when(m.time)}
                       </a>
                     </li>

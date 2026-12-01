@@ -22,7 +22,8 @@
     "qorva:alerts": "tsx workers/alerts.mts",
     "qorva:hunter": "tsx workers/bounty-hunter.mts",
     "qorva:hunter:dry": "tsx workers/bounty-hunter.mts --once --dry-run",
-    "qorva:public-state": "tsx scripts/public-state.mts"
+    "qorva:public-state": "tsx scripts/public-state.mts",
+    "qorva:register-kem": "tsx scripts/register-kem.mts"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.7.1",

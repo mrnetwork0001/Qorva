@@ -24,7 +24,7 @@ import { loadEnvLocal } from "./_env";
 loadEnvLocal();
 const lib = await import("../src/lib/testnet-sequencer");
 
-const EXPLORER = "https://dashboard.qorechain.io/explorer/tx/";
+const EXPLORER = "https://explore.qore.network/tx/";
 const rdk = createRdkClient({ network: "testnet" });
 const rest = rdk.rest;
 const c = {
@@ -92,7 +92,7 @@ async function addressOf(env: Record<string, string | undefined>) {
 function printRecords(records: Array<{ label: string; hash: string; height: number; ok: boolean }>) {
   for (const r of records) {
     console.log(`  ${r.ok ? c.g("ok") : c.r("refused")}  ${r.label}`);
-    console.log(`      ${c.d(`block ${r.height}  ${EXPLORER}${r.hash}`)}`);
+    console.log(`      ${c.d(`block ${r.height}  ${EXPLORER}${r.hash}?network=testnet`)}`);
   }
 }
 function printReport(lines: string[]) {

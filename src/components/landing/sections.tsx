@@ -252,7 +252,7 @@ export function HowSection() {
           Replay qorva-l2
         </Link>
         <a
-          href="https://dashboard.qorechain.io/explorer/tx/5FFEAC8521852639637212EFEF3CA704879C7A5522120C9F19E146FCA80CEEAD"
+          href="https://explore.qore.network/tx/5FFEAC8521852639637212EFEF3CA704879C7A5522120C9F19E146FCA80CEEAD?network=testnet"
           target="_blank"
           rel="noreferrer"
           className="u-link text-fg-muted"

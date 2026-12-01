@@ -5,8 +5,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { ml_kem1024 } from "@noble/post-quantum/ml-kem.js";
 import { Button, Hex, Kicker, Panel, Pill, Spec, cx, type Tone } from "../ui";
-import { buildTx, useQorex, type UnsignedTx } from "./wallet";
-import { ConfirmTx } from "./wallet-ui";
+import { useQorex } from "./wallet";
 
 interface AccountCheck {
   address: string;
@@ -35,15 +34,13 @@ function Check({ title, state, label, why, children }: { title: string; state: T
   );
 }
 
-/** Generate an ML-KEM-1024 key pair in this browser, make the user save it, then register the public half with QoreX. */
+/** Generate an ML-KEM-1024 key pair in this browser, make the user save it, then show the one SDK command that registers the public half (QoreX keeps that message for itself). */
 function RegisterKem({ address, onDone }: { address: string; onDone: () => void }) {
   const [seed, setSeed] = useState<Uint8Array>();
   const [publicKey, setPublicKey] = useState<Uint8Array>();
   const [saved, setSaved] = useState(false);
   const [note, setNote] = useState<string>();
   const [showKey, setShowKey] = useState(false);
-  const [tx, setTx] = useState<UnsignedTx>();
-  const [error, setError] = useState<string>();
 
   const generate = () => {
     const s = crypto.getRandomValues(new Uint8Array(64));
@@ -111,13 +108,17 @@ function RegisterKem({ address, onDone }: { address: string; onDone: () => void 
       /* cancelled */
     }
   };
-  const register = async () => {
-    if (!publicKey) return;
-    setError(undefined);
+  // QoreX keeps MsgRegisterKEMKey for itself and does not register KEM keys yet, so the public half
+  // is published once with the SDK (QoreChain's advice), from the saved key file.
+  const command = `npm run qorva:register-kem -- ${fileName}`;
+  const [copiedCmd, setCopiedCmd] = useState(false);
+  const copyCommand = async () => {
     try {
-      setTx(await buildTx({ action: "kem-register", address, publicKeyHex: toHex(publicKey) }));
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      await navigator.clipboard.writeText(command);
+      setCopiedCmd(true);
+      setTimeout(() => setCopiedCmd(false), 1600);
+    } catch {
+      /* the command is on screen to copy by hand */
     }
   };
 
@@ -164,10 +165,22 @@ function RegisterKem({ address, onDone }: { address: string; onDone: () => void 
             I have saved this key. Without it, messages sealed to me cannot be opened, by anyone.
           </label>
         </li>
-        <li className={cx("flex items-center justify-between gap-3", !saved && "opacity-40")}>
-          <span>3. Register the public half with QoreX</span>
-          <Button size="sm" onClick={register} disabled={!saved}>
-            Review
+        <li className={cx("space-y-2.5", !saved && "pointer-events-none opacity-40")}>
+          <span className="block">3. Register the public half once, with the SDK</span>
+          <p className="text-[12.5px] leading-relaxed text-fg-faint">
+            QoreX does not let websites send this message and does not register ML-KEM keys yet, so this step runs on your
+            computer, from the Qorva repository, with the saved file. It asks for the account&apos;s recovery phrase (hidden,
+            never saved) and checks it matches the ML-DSA-87 key on chain before sending. Add{" "}
+            <code className="font-mono text-[11.5px]">--dry-run</code> to check first without sending.
+          </p>
+          <div className="flex items-center gap-2 rounded-md border border-line-strong bg-paper px-3 py-2">
+            <code className="min-w-0 flex-1 font-mono text-[11.5px] text-fg [overflow-wrap:anywhere]">{command}</code>
+            <Button size="sm" variant="ghost" onClick={copyCommand} disabled={!saved}>
+              {copiedCmd ? "Copied" : "Copy"}
+            </Button>
+          </div>
+          <Button size="sm" variant="secondary" onClick={onDone} disabled={!saved}>
+            I ran it: re-check
           </Button>
         </li>
       </ol>
@@ -176,8 +189,6 @@ function RegisterKem({ address, onDone }: { address: string; onDone: () => void 
           public key {toHex(publicKey).slice(0, 24)}… ({publicKey.length} bytes)
         </p>
       )}
-      {error && <p className="text-[12.5px] text-bad">{error}</p>}
-      {tx && <ConfirmTx tx={tx} onClose={() => setTx(undefined)} onDone={(r) => r.code === 0 && onDone()} />}
     </div>
   );
 }
@@ -229,7 +240,7 @@ export function AccountView() {
         <Panel title="Connect your wallet" kicker="QoreChain wallet">
           <ul className="space-y-2 text-[13.5px] leading-relaxed text-fg-muted">
             <li><strong className="text-fg">What Qorva sees:</strong> your public qor1 address. Nothing else.</li>
-            <li><strong className="text-fg">What you can do:</strong> check your ML-DSA-87 and ML-KEM-1024 keys, register an ML-KEM key, and challenge a batch whose root does not reproduce.</li>
+            <li><strong className="text-fg">What you can do:</strong> check your ML-DSA-87 and ML-KEM-1024 keys, create an ML-KEM key, and challenge a batch whose root does not reproduce.</li>
             <li><strong className="text-fg">What you never do here:</strong> type a seed phrase or a private key.</li>
           </ul>
           <div className="mt-5 flex flex-wrap gap-3">
@@ -273,13 +284,18 @@ export function AccountView() {
             >
               {data?.kem.registered && <p className="mt-2 font-mono text-[11.5px] text-fg-faint">fingerprint {data.kem.fingerprint} · block {data.kem.registeredHeight}</p>}
               {data && data.kem.registered === false && !kemOpen && (
-                <p className="mt-3 rounded-lg border border-line bg-surface/50 px-3 py-2.5 text-[12.5px] leading-relaxed text-fg-muted">
-                  QoreX registers ML-KEM keys itself and refuses to let any website do it (it answers that{" "}
-                  <code className="font-mono text-[11.5px]">MsgRegisterKEMKey</code> &ldquo;is managed by the wallet itself&rdquo;).
-                  Register one from inside QoreX; Qorva reads it from the chain and shows it here.
-                </p>
+                <div className="mt-3 rounded-lg border border-line bg-surface/50 px-3 py-2.5 text-[12.5px] leading-relaxed text-fg-muted">
+                  <p>
+                    QoreX keeps <code className="font-mono text-[11.5px]">MsgRegisterKEMKey</code> for itself (&ldquo;managed by the
+                    wallet itself, not by a website&rdquo;) and does not register ML-KEM keys yet. Create the key here, save it, and
+                    register it once with the SDK; Qorva then reads it from the chain.
+                  </p>
+                  <Button size="sm" variant="secondary" className="mt-3" onClick={() => setKemOpen(true)}>
+                    Create an ML-KEM key
+                  </Button>
+                </div>
               )}
-              {kemOpen && w.address && <RegisterKem address={w.address} onDone={() => { setKemOpen(false); setTimeout(load, 6000); }} />}
+              {kemOpen && w.address && <RegisterKem address={w.address} onDone={() => { setKemOpen(false); load(); }} />}
             </Check>
           </Panel>
           <Panel className="lg:col-span-5" title="Account" kicker="QoreChain testnet">

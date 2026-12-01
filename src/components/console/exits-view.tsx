@@ -7,7 +7,7 @@ import { Button, Hex, Kicker, Panel, Pill, Skeleton, cx, type Tone } from "../ui
 import { shortAddr, useQorex, type UnsignedTx } from "../wallet/wallet";
 import { ConfirmTx } from "../wallet/wallet-ui";
 
-const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
+import { explorerTx } from "@/lib/explorer";
 const ADDR_RE = /^qor1[02-9ac-hj-np-z]{38,58}$/;
 
 const GROUPS: Array<{ status: ExitStatus; title: string; blurb: string }> = [
@@ -152,7 +152,7 @@ function Row({ item, lookedUp, fetchedAt, now, onClaimed }: { item: ExitItem; lo
         {item.status === "claimable" || item.status === "unknown" ? (
           <ClaimButton item={item} lookedUp={lookedUp} onClaimed={onClaimed} />
         ) : item.claimed ? (
-          <a href={`${EXPLORER_TX}${item.claimed.tx}`} target="_blank" rel="noreferrer" className="u-link font-mono text-[12px] text-fg-muted" title={item.claimed.tx}>
+          <a href={explorerTx(item.claimed.tx)} target="_blank" rel="noreferrer" className="u-link font-mono text-[12px] text-fg-muted" title={item.claimed.tx}>
             tx {item.claimed.tx.slice(0, 10)}…{item.claimed.tx.slice(-6)}
           </a>
         ) : (

@@ -48,9 +48,9 @@ export default function PrivacyPage() {
             "Not stored on our server. Your browser remembers that you connected (see below) until you disconnect",
           ],
           [
-            "An ML-KEM-1024 key you load or paste in the Inbox, to open messages sealed to you",
+            "An ML-KEM-1024 key you create in My account, or load or paste in the Inbox, to open messages sealed to you",
             "You",
-            "Read in your browser and kept in memory only, to open messages. Never uploaded. (QoreX registers ML-KEM keys itself; Qorva does not register them)",
+            "Created or read in your browser and kept in memory only. Never uploaded. Only its public half is registered on chain, by a command you run on your own computer; Qorva never registers it",
             "Not stored by us; forgotten when you close the tab",
           ],
           [

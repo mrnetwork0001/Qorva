@@ -80,7 +80,7 @@ export default function TermsPage() {
       <P>
         The Service depends on QoreChain&apos;s public testnet endpoints (<C>api-testnet.qore.host</C>,{" "}
         <C>rpc-testnet.qore.host</C>, <C>evm-testnet.qore.host</C>) and links to sites we do not control, such as the
-        QoreChain explorer at <A href="https://dashboard.qorechain.io">dashboard.qorechain.io</A>. We are not responsible
+        QoreChain explorer at <A href="https://explore.qore.network">explore.qore.network</A>. We are not responsible
         for their availability, accuracy or terms. If a third-party source returns wrong or incomplete data, a Qorva result
         built from it can be wrong too; the Service labels what it could not measure as unknown rather than guessing.
       </P>

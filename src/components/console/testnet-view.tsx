@@ -22,7 +22,7 @@ import type { TestnetStatus, TxRecord } from "../../lib/testnet-sequencer";
 import { Button, Hex, Kicker, Panel, Pill, Spec, cx, type Tone } from "../ui";
 import { fmt } from "../use-network";
 
-const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
+import { explorerTx } from "@/lib/explorer";
 
 type Status = TestnetStatus & { replayError?: string };
 
@@ -437,7 +437,7 @@ export function TestnetView({ onReplay }: { onReplay: (rollupId: string) => void
                   </div>
                   <span className="num hidden font-mono text-[11.5px] text-fg-faint md:inline">block {fmt(r.height)}</span>
                   <a
-                    href={`${EXPLORER_TX}${r.hash}`}
+                    href={explorerTx(r.hash)}
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 font-mono text-[12px] text-fg-muted hover:text-fg"
@@ -526,7 +526,7 @@ function DrillsPanel({
           {challenge && (
             <>
               <Spec label="Last challenge">
-                <a href={`${EXPLORER_TX}${challenge.tx}`} target="_blank" rel="noreferrer" className="font-mono text-[12px] text-fg-muted hover:text-fg">
+                <a href={explorerTx(challenge.tx)} target="_blank" rel="noreferrer" className="font-mono text-[12px] text-fg-muted hover:text-fg">
                   {challenge.tx.slice(0, 10)}… <ArrowUpRight className="inline h-3 w-3" />
                 </a>
               </Spec>
@@ -596,7 +596,7 @@ function DrillsPanel({
           })}
           <Spec label="Latest sealed post">
             {post ? (
-              <a href={`${EXPLORER_TX}${post.tx}`} target="_blank" rel="noreferrer" className="font-mono text-[12px] text-fg-muted hover:text-fg">
+              <a href={explorerTx(post.tx)} target="_blank" rel="noreferrer" className="font-mono text-[12px] text-fg-muted hover:text-fg">
                 {post.tx.slice(0, 10)}… · {post.bytes} B <ArrowUpRight className="inline h-3 w-3" />
               </a>
             ) : null}

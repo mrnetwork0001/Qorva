@@ -3,6 +3,7 @@ import path from "node:path";
 import { createRdkClient } from "@qorechain/rdk";
 import { REPLAY_CHAIN_ID, type RestLike } from "./replay-engine";
 import { eventAttrs, fraudUpheldEvents } from "./watchtower";
+import { explorerTx } from "./explorer";
 
 /**
  * Qorva Bounties: every fraud challenge QoreChain upheld on testnet, read from the
@@ -11,8 +12,6 @@ import { eventAttrs, fraudUpheldEvents } from "./watchtower";
  * are the event's `slashed` / `challenger_reward` / `burned` attributes, the fee is
  * the one the challenge transaction paid, the time is its block time.
  */
-
-export const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
 
 export interface UpheldChallenge {
   tx: string;
@@ -170,7 +169,7 @@ export function upheldFromTxs(txs: RawTx[]): UpheldChallenge[] {
         // The fee is per transaction: attribute it to the first upheld message only.
         feeUqor: i === 0 ? fee : "0",
         selfChallenge: !!a.challenger && a.challenger === a.submitter,
-        explorerUrl: `${EXPLORER_TX}${hash}`,
+        explorerUrl: explorerTx(hash),
       });
     });
   }
@@ -288,7 +287,7 @@ export async function fetchUpheldChallenges(
           burnedUqor: uqorOf(e.burned),
           feeUqor: null,
           selfChallenge: e.challenger === e.submitter,
-          explorerUrl: `${EXPLORER_TX}${hash}`,
+          explorerUrl: explorerTx(hash),
         });
       }
     }
@@ -334,6 +333,8 @@ async function loadFromDisk() {
   try {
     const raw = JSON.parse(await fs.readFile(BOARD_FILE, "utf8")) as BountyBoard;
     if (raw && Array.isArray(raw.challenges) && raw.generatedAt && !S.board) {
+      // Links are derived from the hash, so a board saved before an explorer change still links right.
+      raw.challenges = raw.challenges.map((c) => ({ ...c, explorerUrl: explorerTx(c.tx) }));
       S.board = raw;
       S.source = "disk";
     }

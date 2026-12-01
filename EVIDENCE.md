@@ -1,6 +1,6 @@
 # Qorva — on-chain evidence (QoreChain testnet `qorechain-diana`)
 
-Generated 2026-11-30T18:25:29.510Z at chain height 11042841 by `npm run qorva:evidence`. Every hash below comes from Qorva's sequencer log and was re-read from the chain when this file was generated; rows say `pending — not yet run` where no transaction exists yet. Explorer: https://dashboard.qorechain.io/explorer/tx/<hash>.
+Generated 2026-11-30T18:25:29.510Z at chain height 11042841 by `npm run qorva:evidence`. Every hash below comes from Qorva's sequencer log and was re-read from the chain when this file was generated; rows say `pending — not yet run` where no transaction exists yet. Explorer: https://explore.qore.network/tx/<hash>?network=testnet.
 
 Rollup: `qorva-l2` — active, qledger-v1, sequencing based, creator `qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg`.
 
@@ -10,7 +10,7 @@ Batches submitted with the rollup creator's **ML-DSA-87** anchor signature (`sub
 
 | Step | Tx hash | Block | On chain | Detail |
 |---|---|---|---|---|
-| Batch 0: 5 entries, anchored with ML-DSA-87 | [`5FFEAC8521…0CEEAD`](https://dashboard.qorechain.io/explorer/tx/5FFEAC8521852639637212EFEF3CA704879C7A5522120C9F19E146FCA80CEEAD) | 11040338 | ✓ code 0 | batch 0, stateRoot `060c575156d29495…`, withdrawals 2 |
+| Batch 0: 5 entries, anchored with ML-DSA-87 | [`5FFEAC8521…0CEEAD`](https://explore.qore.network/tx/5FFEAC8521852639637212EFEF3CA704879C7A5522120C9F19E146FCA80CEEAD?network=testnet) | 11040338 | ✓ code 0 | batch 0, stateRoot `060c575156d29495…`, withdrawals 2 |
 
 | Batch | Status on chain | State root |
 |---|---|---|
@@ -20,9 +20,9 @@ L2 transactions inside those batches, each signed with **ML-DSA-44** and posted 
 
 | Step | Tx hash | Block | On chain | Detail |
 |---|---|---|---|---|
-| L2 A → B: 0.5 QOR (ML-DSA-44, nonce 0) | [`29335D4390…5C8F65`](https://dashboard.qorechain.io/explorer/tx/29335D4390273F57E28AA5B0BC49F0A4AE3759BA9894659ED05A8073BB5C8F65) | 11040329 | ✓ code 0 | nonce 0, bytes 3783 |
-| L2 A withdraws 0.3 QOR to qor1f0fwer29… (nonce 1) | [`6B26D177D7…4A05B2`](https://dashboard.qorechain.io/explorer/tx/6B26D177D77BA44EF662BB20339F173791C5F66C7BB8F24B413CC8856E4A05B2) | 11040331 | ✓ code 0 | nonce 1, bytes 3794 |
-| L2 B withdraws 0.2 QOR to qor1f0fwer29… (nonce 0) | [`48FA170844…9846CC`](https://dashboard.qorechain.io/explorer/tx/48FA170844E4FB2B234727179F99DCCD7584E945FD8C288F58221047909846CC) | 11040334 | ✓ code 0 | nonce 0, bytes 3794 |
+| L2 A → B: 0.5 QOR (ML-DSA-44, nonce 0) | [`29335D4390…5C8F65`](https://explore.qore.network/tx/29335D4390273F57E28AA5B0BC49F0A4AE3759BA9894659ED05A8073BB5C8F65?network=testnet) | 11040329 | ✓ code 0 | nonce 0, bytes 3783 |
+| L2 A withdraws 0.3 QOR to qor1f0fwer29… (nonce 1) | [`6B26D177D7…4A05B2`](https://explore.qore.network/tx/6B26D177D77BA44EF662BB20339F173791C5F66C7BB8F24B413CC8856E4A05B2?network=testnet) | 11040331 | ✓ code 0 | nonce 1, bytes 3794 |
+| L2 B withdraws 0.2 QOR to qor1f0fwer29… (nonce 0) | [`48FA170844…9846CC`](https://explore.qore.network/tx/48FA170844E4FB2B234727179F99DCCD7584E945FD8C288F58221047909846CC?network=testnet) | 11040334 | ✓ code 0 | nonce 0, bytes 3794 |
 
 ## 2. Withdrawal
 
@@ -32,15 +32,15 @@ An L2 withdrawal request (ML-DSA-44) settles in a batch's withdrawals root; afte
 
 | Step | Tx hash | Block | On chain | Detail |
 |---|---|---|---|---|
-| L2 A withdraws 0.3 QOR to qor1f0fwer29… (nonce 1) | [`6B26D177D7…4A05B2`](https://dashboard.qorechain.io/explorer/tx/6B26D177D77BA44EF662BB20339F173791C5F66C7BB8F24B413CC8856E4A05B2) | 11040331 | ✓ code 0 | nonce 1 |
-| L2 B withdraws 0.2 QOR to qor1f0fwer29… (nonce 0) | [`48FA170844…9846CC`](https://dashboard.qorechain.io/explorer/tx/48FA170844E4FB2B234727179F99DCCD7584E945FD8C288F58221047909846CC) | 11040334 | ✓ code 0 | nonce 0 |
+| L2 A withdraws 0.3 QOR to qor1f0fwer29… (nonce 1) | [`6B26D177D7…4A05B2`](https://explore.qore.network/tx/6B26D177D77BA44EF662BB20339F173791C5F66C7BB8F24B413CC8856E4A05B2?network=testnet) | 11040331 | ✓ code 0 | nonce 1 |
+| L2 B withdraws 0.2 QOR to qor1f0fwer29… (nonce 0) | [`48FA170844…9846CC`](https://explore.qore.network/tx/48FA170844E4FB2B234727179F99DCCD7584E945FD8C288F58221047909846CC?network=testnet) | 11040334 | ✓ code 0 | nonce 0 |
 
 **Payouts on L1 (`executeWithdrawal`)**
 
 | Step | Tx hash | Block | On chain | Detail |
 |---|---|---|---|---|
-| Withdrawal #0 of batch 0: 0.3 QOR paid on L1 | [`C8A55DEDA0…E047A3`](https://dashboard.qorechain.io/explorer/tx/C8A55DEDA04E5A9B85EB2F52E63ABB2F7277D5F52F7FA0042E468BA5F0E047A3) | 11042817 | ✓ code 0 | batchIndex 0, proofHashes 1 |
-| Withdrawal #1 of batch 0: 0.2 QOR paid on L1 | [`BB27E4D115…3DD7B8`](https://dashboard.qorechain.io/explorer/tx/BB27E4D1158350C2CFABC03D8BA08FB85C92AC8295E8B4E64190F2828A3DD7B8) | 11042819 | ✓ code 0 | batchIndex 0, proofHashes 1 |
+| Withdrawal #0 of batch 0: 0.3 QOR paid on L1 | [`C8A55DEDA0…E047A3`](https://explore.qore.network/tx/C8A55DEDA04E5A9B85EB2F52E63ABB2F7277D5F52F7FA0042E468BA5F0E047A3?network=testnet) | 11042817 | ✓ code 0 | batchIndex 0, proofHashes 1 |
+| Withdrawal #1 of batch 0: 0.2 QOR paid on L1 | [`BB27E4D115…3DD7B8`](https://explore.qore.network/tx/BB27E4D1158350C2CFABC03D8BA08FB85C92AC8295E8B4E64190F2828A3DD7B8?network=testnet) | 11042819 | ✓ code 0 | batchIndex 0, proofHashes 1 |
 
 ## 3. Verified settlement receipt
 
@@ -77,8 +77,8 @@ ML-KEM-1024 encapsulation keys published in the chain's KEM registry (`registerK
 
 | Step | Tx hash | Block | On chain | Detail |
 |---|---|---|---|---|
-| Register operator's ML-KEM-1024 encapsulation key (fingerprint ad2145da0734581c…) | [`3A44A27D40…752360`](https://dashboard.qorechain.io/explorer/tx/3A44A27D4023CA5A501D381DE20304BB2ABF409E761BB8D42BA2545B63752360) | 11042822 | ✓ code 0 | address `qor1f0fwer29dy4n…`, fingerprint `ad2145da0734581c…` |
-| Register watchtower's ML-KEM-1024 encapsulation key (fingerprint bf998a6e575f6feb…) | [`053F1759B9…B125F3`](https://dashboard.qorechain.io/explorer/tx/053F1759B9A99EC40E74E3309F35CB61889D2C5836558119F20D887679B125F3) | 11042827 | ✓ code 0 | address `qor1vtsjg0qamfdh…`, fingerprint `bf998a6e575f6feb…` |
+| Register operator's ML-KEM-1024 encapsulation key (fingerprint ad2145da0734581c…) | [`3A44A27D40…752360`](https://explore.qore.network/tx/3A44A27D4023CA5A501D381DE20304BB2ABF409E761BB8D42BA2545B63752360?network=testnet) | 11042822 | ✓ code 0 | address `qor1f0fwer29dy4n…`, fingerprint `ad2145da0734581c…` |
+| Register watchtower's ML-KEM-1024 encapsulation key (fingerprint bf998a6e575f6feb…) | [`053F1759B9…B125F3`](https://explore.qore.network/tx/053F1759B9A99EC40E74E3309F35CB61889D2C5836558119F20D887679B125F3?network=testnet) | 11042827 | ✓ code 0 | address `qor1vtsjg0qamfdh…`, fingerprint `bf998a6e575f6feb…` |
 
 - operator `qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg`: mlkem1024 key on chain since block 11042822 (local key fingerprint `ad2145da0734581c…`)
 - watchtower `qor1vtsjg0qamfdhsutvh6saf9tt94nzp75xk0vh5m`: mlkem1024 key on chain since block 11042827 (local key fingerprint `bf998a6e575f6feb…`)
@@ -87,7 +87,7 @@ ML-KEM-1024 encapsulation keys published in the chain's KEM registry (`registerK
 
 | Step | Tx hash | Block | On chain | Detail |
 |---|---|---|---|---|
-| ML-KEM-1024 sealed batch manifest posted to qorva-l2 (2 recipients, 5571 bytes) | [`72CCE95F9C…D4EBE7`](https://dashboard.qorechain.io/explorer/tx/72CCE95F9C2CEDABE4171D569B2E91F93B8CB3761D2C692A6A52E58A87D4EBE7) | 11042830 | ✓ code 0 | bytes 5571, recipients 2, sequence 6, plaintextSha256 `a9d6d125dd2683c9…` |
+| ML-KEM-1024 sealed batch manifest posted to qorva-l2 (2 recipients, 5571 bytes) | [`72CCE95F9C…D4EBE7`](https://explore.qore.network/tx/72CCE95F9C2CEDABE4171D569B2E91F93B8CB3761D2C692A6A52E58A87D4EBE7?network=testnet) | 11042830 | ✓ code 0 | bytes 5571, recipients 2, sequence 6, plaintextSha256 `a9d6d125dd2683c9…` |
 
 **Read-back of the latest sealed post** — ✓
 
@@ -103,8 +103,8 @@ Each account's first hybrid transaction registers its ML-DSA-87 public key with 
 
 | Account | Address | Tx hash | Block | Algorithm on chain |
 |---|---|---|---|---|
-| operator | `qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg` | [`1CB0E85FBE…57C0F4`](https://dashboard.qorechain.io/explorer/tx/1CB0E85FBE20F38BEAB6C6CE4B46C88F3227612BEC6A63DC28E9EA512557C0F4) | 11040292 | dilithium5 |
-| watchtower | `qor1vtsjg0qamfdhsutvh6saf9tt94nzp75xk0vh5m` | [`5A1FFF766C…F011C3`](https://dashboard.qorechain.io/explorer/tx/5A1FFF766C61058635220650432042FD82F0232EF7885EEFC329198BA7F011C3) | 11042825 | dilithium5 |
+| operator | `qor1f0fwer29dy4naxpe88xpannuzfxe0hkzan5tdg` | [`1CB0E85FBE…57C0F4`](https://explore.qore.network/tx/1CB0E85FBE20F38BEAB6C6CE4B46C88F3227612BEC6A63DC28E9EA512557C0F4?network=testnet) | 11040292 | dilithium5 |
+| watchtower | `qor1vtsjg0qamfdhsutvh6saf9tt94nzp75xk0vh5m` | [`5A1FFF766C…F011C3`](https://explore.qore.network/tx/5A1FFF766C61058635220650432042FD82F0232EF7885EEFC329198BA7F011C3?network=testnet) | 11042825 | dilithium5 |
 
 ## Addresses used
 

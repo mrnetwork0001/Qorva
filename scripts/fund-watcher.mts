@@ -56,6 +56,6 @@ if (res.code !== 0) {
   throw new Error(`transfer refused: ${d.message}`);
 }
 console.log(`sent  tx ${res.transactionHash}  block ${res.height}`);
-console.log(`      https://dashboard.qorechain.io/explorer/tx/${res.transactionHash}`);
+console.log(`      https://explore.qore.network/tx/${res.transactionHash}?network=testnet`);
 const after = { op: BigInt(await rdk.rest.getBalance(op.address)), w: BigInt(await rdk.rest.getBalance(watcher.address)) };
 console.log(`operator   ${uqorToQor(after.op)} QOR   watchtower ${uqorToQor(after.w)} QOR`);

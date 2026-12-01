@@ -6,7 +6,7 @@ import { Hex, Skeleton, cx } from "../ui";
 import { fmt, timeAgo } from "../use-network";
 import { qor, utc } from "./format";
 
-const EXPLORER_TX = "https://dashboard.qorechain.io/explorer/tx/";
+import { explorerTx } from "@/lib/explorer";
 const COLS = ["#", "Challenger", "Wins", "Rewards (QOR)", "Fees (QOR)", "Net (QOR)", "Rollups", "Last win"];
 const RIGHT = new Set([2, 3, 4, 5]);
 
@@ -67,7 +67,7 @@ export function Leaderboard({ rows, loading }: { rows: ChallengerRow[] | null; l
                   </td>
                   <td className="whitespace-nowrap px-3 py-3 text-[12.5px]">
                     <a
-                      href={`${EXPLORER_TX}${r.lastTx}`}
+                      href={explorerTx(r.lastTx)}
                       target="_blank"
                       rel="noreferrer"
                       title={`${utc(r.lastAt)} · tx ${r.lastTx}`}
