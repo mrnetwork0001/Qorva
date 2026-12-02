@@ -2,6 +2,8 @@
 
 A 2:43 film made with [Remotion](https://www.remotion.dev) for the judges of QoreChain's Developer Fest *Build Before Q-Day*. It opens on Qorva breaking its own rollup on purpose (the fault-injection drill, caught one block later), shows why an optimistic rollup needs somebody to re-execute it, why QoreChain makes that check possible, then Qorva: how it works, Replay, Verify, Watch, the QoreX actions, the on-chain proof, what makes it different and what is next.
 
+Published: https://www.youtube.com/watch?v=cF-7LCt3Rq0
+
 Deliverables (after the final render): `out/qorva-demo-4k.mp4`, `out/qorva-thumbnail.png` and `.jpg`; title, description, explorer links and chapters in `youtube.txt`. Drafts are kept as `out/draft-v1.mp4`, `out/draft-v2.mp4`, …
 
 ## What is real

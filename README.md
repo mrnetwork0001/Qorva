@@ -6,7 +6,7 @@ An optimistic rollup is only safe if somebody re-executes it inside the challeng
 
 On the network health board generated **2026-12-02 at 10:19 UTC**, that number was **4,484 reproduced, 0 diverged**, across 21 qledger-v1 rollups on `qorechain-diana`. A separate full CLI replay of the busiest rollup, `sealed-scouts-1`, reproduced all 2,950 of its batches on 2026-11-30 (details and caveats in [The number](#the-number)).
 
-Built for the QoreChain Developer Fest *Build Before Q-Day*, Protocol Builders category · **Testnet only, not audited** · App: **[qorva.dev](https://qorva.dev)** · Demo: `<VIDEO_URL>` · Code: [github.com/mrnetwork0001/Qorva](https://github.com/mrnetwork0001/Qorva)
+Built for the QoreChain Developer Fest *Build Before Q-Day*, Protocol Builders category · **Testnet only, not audited** · App: **[qorva.dev](https://qorva.dev)** · Demo video: **[youtube.com/watch?v=cF-7LCt3Rq0](https://www.youtube.com/watch?v=cF-7LCt3Rq0)** (2:43) · Code: [github.com/mrnetwork0001/Qorva](https://github.com/mrnetwork0001/Qorva)
 
 **Judges, start here:** open [qorva.dev/network](https://qorva.dev/network) (every rollup on the testnet, re-executed) and then [qorva.dev/receipt/setoff-1/113](https://qorva.dev/receipt/setoff-1/113) (a post-quantum settlement receipt verified live, plus a tampered copy that fails). Neither needs a wallet or a login. It also runs locally in two commands (see [Run it locally](#run-it-locally)). The documentation lives at `/docs` in the app.
 
