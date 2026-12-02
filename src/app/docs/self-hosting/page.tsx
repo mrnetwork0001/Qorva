@@ -27,7 +27,7 @@ npm test                             # Vitest, against the live testnet`}</Pre>
         minWidth={720}
         rows={[
           ["dev", "next dev -p 3098 -H 127.0.0.1", "The app, bound to loopback only."],
-          ["build / start", "next build / next start -p 3098 -H 127.0.0.1", "Production build and server, loopback only; put a reverse proxy in front."],
+          ["build / start", "next build / next start -p 3098 -H 127.0.0.1 --keepAliveTimeout 125000", "Production build and server, loopback only; put a reverse proxy in front. The keep-alive is longer than the proxy's, so the proxy never reuses a closed socket."],
           ["test", "vitest run", "The test suite in tests/, against the live testnet."],
           ["test:drills", "vitest run tests/watchtower-drills.test.ts", "The fraud-proof and ML-KEM drills only."],
           ["qorva:replay", "tsx scripts/replay-rollup.mts", "Replay one rollup (up to 400 batches)."],

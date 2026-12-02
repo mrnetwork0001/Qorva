@@ -26,7 +26,9 @@ MemoryMax=1200M
 CPUQuota=100%
 Nice=10
 IOSchedulingClass=idle
-ExecStart=/usr/bin/node /opt/qorva/node_modules/next/dist/bin/next start -p 3098 -H 127.0.0.1
+# Keep idle connections open longer than the reverse proxy does (Caddy reuses them for up to 2 min);
+# with Node's default 5 s, Caddy sometimes reuses a socket Node just closed and the visitor gets a 502.
+ExecStart=/usr/bin/node /opt/qorva/node_modules/next/dist/bin/next start -p 3098 -H 127.0.0.1 --keepAliveTimeout 125000
 Restart=always
 RestartSec=5
 TimeoutStopSec=20

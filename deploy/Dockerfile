@@ -51,4 +51,4 @@ EXPOSE 3098
 
 # Inside the container Next must listen on all interfaces; docker-compose publishes the port on
 # 127.0.0.1 only, so it is still reachable from the host's reverse proxy and nowhere else.
-CMD ["node_modules/.bin/next", "start", "-p", "3098", "-H", "0.0.0.0"]
+CMD ["node_modules/.bin/next", "start", "-p", "3098", "-H", "0.0.0.0", "--keepAliveTimeout", "125000"]
