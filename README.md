@@ -6,9 +6,9 @@ An optimistic rollup is only safe if somebody re-executes it inside the challeng
 
 On the network health board generated **2026-11-30 at 16:39 UTC**, that number was **2,491 reproduced, 0 diverged**, across 17 qledger-v1 rollups on `qorechain-diana`. A separate full CLI replay of the busiest rollup, `sealed-scouts-1`, reproduced all 2,950 of its batches (details and caveats in [The number](#the-number)).
 
-Built for the QoreChain Developer Fest *Build Before Q-Day*, Protocol Builders category · **Testnet only, not audited** · App: `<LIVE_URL>` (not deployed yet; locally http://localhost:3098) · Demo: `<VIDEO_URL>` · Code: private repository, access on request ([github.com/mrnetwork0001/Qorva](https://github.com/mrnetwork0001/Qorva))
+Built for the QoreChain Developer Fest *Build Before Q-Day*, Protocol Builders category · **Testnet only, not audited** · App: **[qorva.dev](https://qorva.dev)** · Demo: `<VIDEO_URL>` · Code: [github.com/mrnetwork0001/Qorva](https://github.com/mrnetwork0001/Qorva)
 
-**Judges, start here:** open `/network` (every rollup on the testnet, re-executed) and then `/receipt/setoff-1/113` (a post-quantum settlement receipt verified live, plus a tampered copy that fails). Neither needs a wallet or a login. Until `<LIVE_URL>` is up, run it locally in two commands (see [Run it locally](#run-it-locally)). The documentation lives at `/docs` in the app.
+**Judges, start here:** open [qorva.dev/network](https://qorva.dev/network) (every rollup on the testnet, re-executed) and then [qorva.dev/receipt/setoff-1/113](https://qorva.dev/receipt/setoff-1/113) (a post-quantum settlement receipt verified live, plus a tampered copy that fails). Neither needs a wallet or a login. It also runs locally in two commands (see [Run it locally](#run-it-locally)). The documentation lives at `/docs` in the app.
 
 ---
 
@@ -450,10 +450,10 @@ npm run contracts:compile   # compiles contracts/QorvaAnchorVerifier.sol, writes
 
 ## Deploying
 
-The app is **not deployed yet**; `<LIVE_URL>` is a placeholder.
+The public deployment is **[qorva.dev](https://qorva.dev)**: one small VPS, the app behind Caddy, set up with the kit in [deploy/](deploy/README.md) (systemd units, Caddy site file, public state copy).
 
 1. **Host.** Any Node host that runs `npm run build` and `npm start` (port 3098). Several routes run up to 300 s (`maxDuration` on replay, health board, debugger, hygiene and testnet), so the host must allow long responses and streaming. Give it a writable working directory: the board and hygiene caches persist to `.qorva/`; without it they live in memory only.
-2. **No keys on a public host.** Leave `QORE_MNEMONIC`, `QORE_OPERATOR_PRIVATE_KEY_HEX` and `QORVA_WATCHER_MNEMONIC` unset, so testnet mode stays off, and never set `QORVA_ALLOW_REMOTE_CONTROL`. `npm start` (`next start -p 3098`) listens on all interfaces, unlike `npm run dev`.
+2. **No keys on a public host.** Leave `QORE_MNEMONIC`, `QORE_OPERATOR_PRIVATE_KEY_HEX` and `QORVA_WATCHER_MNEMONIC` unset, so testnet mode stays off, and never set `QORVA_ALLOW_REMOTE_CONTROL`. `npm start` (`next start -p 3098 -H 127.0.0.1`) listens on loopback only, like `npm run dev`: put a reverse proxy in front.
 3. **No scheduler needed.** The board refreshes on request once it is five minutes old. For continuous checking, the self-check workflow replays `setoff-1` and `vigil-pay-1` and verifies a receipt on every push to `main`, every pull request and every six hours (`17 */6 * * *`); the template in [docs/ci/qorva-replay.yml](docs/ci/qorva-replay.yml) runs every 20 minutes, well inside a 1-hour challenge window.
 4. **Badges.** Set `NEXT_PUBLIC_QORVA_URL` before building so the copyable badge markdown points at the public URL. Badge responses are cached for 300 s (60 s for errors) and send `Access-Control-Allow-Origin: *`.
 5. **Legal pages.** `/terms`, `/privacy`, `/disclaimer` and `/security` read the operator's name and contacts from `src/lib/legal.ts`; fill in its bracketed values before the site is public.
