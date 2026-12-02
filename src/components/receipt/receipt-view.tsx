@@ -32,6 +32,8 @@ export function ReceiptView({ rollupId, batchIndex }: { rollupId?: string; batch
   const [res, setRes] = useState<Result | null>(null);
   const [busy, setBusy] = useState(false);
   const [pasted, setPasted] = useState("");
+  // A pasted receipt that fails is reported inside the paste box; it never replaces the page's own result.
+  const [pasteError, setPasteError] = useState<string>();
 
   const build = useCallback(async () => {
     if (!rollupId || batchIndex === undefined) return;
@@ -52,6 +54,7 @@ export function ReceiptView({ rollupId, batchIndex }: { rollupId?: string; batch
 
   const verifyPasted = async () => {
     setBusy(true);
+    setPasteError(undefined);
     try {
       const body = JSON.parse(pasted);
       const r = await fetch("/api/receipt", {
@@ -59,9 +62,15 @@ export function ReceiptView({ rollupId, batchIndex }: { rollupId?: string; batch
         headers: { "content-type": "application/json" },
         body: JSON.stringify(body),
       });
-      setRes(await r.json());
+      const j = (await r.json()) as Result;
+      if (j.ok) {
+        setRes(j);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
+        setPasteError(j.error);
+      }
     } catch (e) {
-      setRes({ ok: false, error: e instanceof SyntaxError ? "That is not valid JSON." : String(e) });
+      setPasteError(e instanceof SyntaxError ? "That is not valid JSON. Paste the whole receipt, from { to }." : String(e));
     } finally {
       setBusy(false);
     }
@@ -208,6 +217,7 @@ console.log(await verifySettlementReceipt(r, { client: rdk }));'`}
             Verify receipt
           </Button>
         </div>
+        {pasteError && <p className="mt-3 rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad">{pasteError}</p>}
       </Panel>
 
       <div className="mt-10 flex items-center gap-2 text-[12.5px] text-fg-faint">
