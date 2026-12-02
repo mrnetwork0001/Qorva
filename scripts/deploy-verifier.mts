@@ -5,7 +5,9 @@
  * only inside a deployless eth_call, so nothing on testnet showed them):
  *
  *   1. an EVM deployer key, created once in .env.local (QORVA_EVM_DEPLOYER_KEY, mode 600, never printed);
- *   2. funded from the operator with a small native transfer if it holds less than 1 QOR;
+ *   2. funded from the operator with a small native transfer if it holds less than 1 QOR, then (QoreChain's
+ *      EVM lane requires both) its ML-DSA-87 key registered with proof of possession and an EVM
+ *      authorisation window opened, as native transactions it signs itself;
  *   3. deploy QorvaAnchorVerifier to the testnet EVM (chain 9800);
  *   4. call verifyAndAttestAnchor on setoff-1 batch 113's real anchor: the contract reads the creator's
  *      key with pqcKeyStatus (0x0A02), verifies the ML-DSA-87 signature with pqcVerify (0x0A01), stores
@@ -15,12 +17,16 @@
  * Every step is simulated before it is sent, and a revert stops the run. The result is saved to
  * .qorva/evm-verifier.json. --dry-run creates nothing and sends nothing.
  */
+import { createHash } from "node:crypto";
 import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import solc from "solc";
 import { createPublicClient, createWalletClient, defineChain, encodeFunctionData, http, type Abi, type Hex } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { IQORE_PQC_ABI } from "@qorechain/evm";
+import { secp256k1 } from "@noble/curves/secp256k1.js";
+import { StargateClient } from "@cosmjs/stargate";
+import { EthNativeSigner, buildRegisterPqcKeyMsg, generatePqcKeypair, openEvmWindowMsg, signProofOfPossession, type UnifiedAccount } from "@qorechain/sdk";
 import {
   anchorSignBytesV2,
   bech32ToHex,
@@ -28,6 +34,7 @@ import {
   bytesToHex,
   createRdkClient,
   hexToBech32,
+  hexToBytes,
   pqcKeypairFromEnv,
   signerFromEnv,
   uqorToQor,
@@ -91,6 +98,63 @@ if (wei < MIN_WEI) {
     }
     console.log(`balance    ${Number(wei) / 1e18} QOR`);
   }
+}
+
+// 2b. QoreChain's EVM lane needs the account's ML-DSA-87 key registered and an EVM authorisation window
+//     open. The deployer's 0x… and qor1… are one account (one eth_secp256k1 key), so both are native
+//     transactions it signs itself with the SDK's EthNativeSigner: the registration classically (the
+//     chain exempts that one-time message), the window with the hybrid ML-DSA-87 signature.
+//     Its ML-DSA-87 key is derived from the deployer key, so nothing new is stored.
+const REST = "https://api-testnet.qore.host";
+const RPC = "https://rpc-testnet.qore.host";
+const pqc = generatePqcKeypair(new Uint8Array(createHash("sha256").update("qorva-evm-deployer-mldsa87:").update(key.slice(2), "hex").digest()));
+const compressed = secp256k1.getPublicKey(hexToBytes(key.slice(2)), true);
+const unified = { addressBytes: hexToBytes(account.address.slice(2)), cosmos: qorAddress, evm: account.address, svm: "", privateKey: key, publicKey: `0x${bytesToHex(compressed)}`, pqc } as unknown as UnifiedAccount;
+const authOf = async () => {
+  const j = (await (await fetch(`${REST}/cosmos/auth/v1beta1/accounts/${qorAddress}`)).json()) as { account?: { account_number?: string; sequence?: string } };
+  if (!j.account?.account_number) throw new Error("the deployer account is not on chain yet (fund it first)");
+  return { accountNumber: BigInt(j.account.account_number), sequence: BigInt(j.account.sequence ?? "0") };
+};
+const pqcRegistered = async () => {
+  try {
+    return (await rdk.rest.getPqcAccount(qorAddress)).publicKey.toLowerCase() === bytesToHex(pqc.publicKey);
+  } catch {
+    return false;
+  }
+};
+const windowLive = async () => {
+  const w = (await (await fetch(`${REST}/qorechain/pqc/v1/evm_window/${qorAddress}`)).json()) as { live?: boolean; remaining_txs?: string };
+  return Boolean(w.live) && Number(w.remaining_txs ?? 0) >= 4;
+};
+if (dry) {
+  console.log(`dry run: ML-DSA-87 key ${await pqcRegistered() ? "already registered" : "would be registered (MsgRegisterPQCKeyV2, proof of possession)"}; EVM window ${await windowLive() ? "already open" : "would be opened (MsgOpenEVMWindow)"}`);
+} else {
+  const stargate = await StargateClient.connect(RPC);
+  const send = async (label: string, mode: "classical" | "hybrid", msg: Parameters<EthNativeSigner["sign"]>[0]["messages"][number], gas: number) => {
+    const signer = new EthNativeSigner(unified, mode === "hybrid" ? { signMode: "hybrid", signBytesVersion: "auto", rest: REST } : { signMode: "classical" });
+    const res = await signer.signAndBroadcast(stargate, {
+      chainId: "qorechain-diana",
+      ...(await authOf()),
+      messages: [msg],
+      fee: { amount: [{ denom: "uqor", amount: String(Math.ceil(gas * 0.15)) }], gas: String(gas) },
+      memo: `Qorva: ${label}`,
+    });
+    if (res.code !== 0) throw new Error(`${label} refused (code ${res.code}): ${res.rawLog}`);
+    console.log(`${label.padEnd(10)} ${EXPLORER(res.transactionHash)}  block ${res.height ?? "?"}`);
+    return res.transactionHash;
+  };
+  if (!(await pqcRegistered())) {
+    const proofOfPossession = signProofOfPossession({ chainId: "qorechain-diana", account: qorAddress, algorithmId: 1, keypair: pqc });
+    await send("register ML-DSA-87 key", "classical", buildRegisterPqcKeyMsg(qorAddress, { pqcKeypair: pqc, ecdsaPubkey: compressed, keyType: "hybrid", proofOfPossession }), 1_200_000);
+    for (let i = 0; i < 20 && !(await pqcRegistered()); i++) await new Promise((r) => setTimeout(r, 2000));
+    if (!(await pqcRegistered())) throw new Error("the ML-DSA-87 key did not show up as registered");
+  } else console.log("ML-DSA-87 key already registered");
+  if (!(await windowLive())) {
+    // 1,200 blocks, 8 EVM transactions, at most 1.5 QOR of value plus fees through the window.
+    await send("open EVM window", "hybrid", openEvmWindowMsg({ sender: qorAddress, blocks: 1200, maxTxs: 8, maxValue: "1500000" }), 600_000);
+    for (let i = 0; i < 20 && !(await windowLive()); i++) await new Promise((r) => setTimeout(r, 2000));
+    if (!(await windowLive())) throw new Error("the EVM window did not open");
+  } else console.log("EVM window already open");
 }
 
 // 3. compile
