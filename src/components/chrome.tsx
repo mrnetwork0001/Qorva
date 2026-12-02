@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { Button, Pill, cx } from "./ui";
 import { fmt, usePulse } from "./use-network";
+import { LEGAL } from "../lib/legal";
 
 /** Lattice mark: ML-DSA and ML-KEM are lattice schemes, so the mark is a lattice with one signed path. */
 export function QorvaMark({ className = "h-5 w-5" }: { className?: string }) {
@@ -273,6 +274,7 @@ export function SiteFooter() {
               {l}
             </Link>
           ))}
+          {LEGAL.status === "draft" && <span className="text-warn/80">Drafts · updating soon</span>}
         </nav>
         <span>Testnet only · not audited · no value at risk</span>
       </div>

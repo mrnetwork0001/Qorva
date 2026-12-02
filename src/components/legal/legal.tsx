@@ -53,9 +53,15 @@ export function LegalPage({ href, title, summary, children }: { href: string; ti
 
         <article className="min-w-0 max-w-[760px] min-[901px]:rounded-2xl min-[901px]:border min-[901px]:border-line min-[901px]:bg-paper/80 min-[901px]:px-10 min-[901px]:py-10 min-[901px]:backdrop-blur-sm">
           <div className="font-mono text-[11px] uppercase tracking-[0.16em] text-fg-faint">
-            Version {LEGAL.version} · effective {LEGAL.effective}
+            {LEGAL.status === "draft" ? <>Draft · version {LEGAL.version}</> : <>Version {LEGAL.version} · effective {LEGAL.effective}</>}
           </div>
           <h1 className="mt-4 text-[clamp(2rem,4vw,2.8rem)] font-light leading-[1.05] tracking-[-0.03em]">{title}</h1>
+          {LEGAL.status === "draft" && (
+            <div role="note" className="mt-6 rounded-xl border border-warn/30 bg-warn-soft px-5 py-4 text-[14px] leading-relaxed text-fg-muted">
+              <span className="font-medium text-warn">Draft.</span> This page is still being written and will be updated soon.
+              It is not final yet: details marked in amber are still to be completed.
+            </div>
+          )}
           <div className="mt-8 rounded-xl border border-line-strong bg-surface/70 p-5">
             <div className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-fg-faint">In plain words</div>
             <div className="mt-2 text-[15px] leading-[1.7] text-fg">{summary}</div>
