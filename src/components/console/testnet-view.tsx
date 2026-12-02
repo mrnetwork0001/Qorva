@@ -523,6 +523,29 @@ function DrillsPanel({
               </Spec>
             </>
           )}
+          {bad?.resolved && (
+            <>
+              <Spec label="Resolved">
+                {bad.resolved.tx ? (
+                  <a href={explorerTx(bad.resolved.tx)} target="_blank" rel="noreferrer" className="font-mono text-[12px] text-fg-muted hover:text-fg">
+                    fraud upheld · {bad.resolved.tx.slice(0, 10)}… <ArrowUpRight className="inline h-3 w-3" />
+                  </a>
+                ) : (
+                  bad.resolved.how
+                )}
+              </Spec>
+              {bad.resolved.challenger && (
+                <Spec label="Challenger">
+                  <span className="inline-flex flex-wrap items-center gap-2">
+                    <Hex value={bad.resolved.challenger} head={10} tail={6} />
+                    <Pill tone={w && bad.resolved.challenger === w.address ? "ok" : "idle"}>
+                      {w && bad.resolved.challenger === w.address ? "Qorva's watchtower" : "independent watcher"}
+                    </Pill>
+                  </span>
+                </Spec>
+              )}
+            </>
+          )}
           {challenge && (
             <>
               <Spec label="Last challenge">

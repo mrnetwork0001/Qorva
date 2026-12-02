@@ -616,7 +616,9 @@ export async function getTestnetStatus(): Promise<TestnetStatus> {
             withdrawals: s.withdrawals[String(b.batchIndex)] ?? [],
           })),
       };
-      const bad = s.drill?.bad;
+      // An open drill, or else the most recent resolved one, so the page keeps showing how it ended
+      // (resolving a drill moves it from `bad` into `history`).
+      const bad = s.drill?.bad ?? s.drill?.history?.[0];
       if (bad) {
         const onChain = batches.find((b) => b.batchIndex === Number(bad.batchIndex));
         out.drills.bad = {
