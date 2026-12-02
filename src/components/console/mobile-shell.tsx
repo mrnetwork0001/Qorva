@@ -261,7 +261,9 @@ export function MoreView({ go, tools }: { go: (view: string) => void; tools: { i
 function WalletRow({ onOpen }: { onOpen: () => void }) {
   const w = useQorex();
   if (w.status === "connected")
-    return <Row icon={Wallet} tone="ok" title={shortAddr(w.address)} line="QoreX connected · see your post-quantum status" onClick={onOpen} />;
+    // "My account" as the title (where the row leads, like every other row), the address underneath:
+    // a long address as the title pushed the description off the edge on phones.
+    return <Row icon={Wallet} tone="ok" title="My account" line={`${shortAddr(w.address)} · connected`} onClick={onOpen} />;
   return (
     <Row
       icon={Eye}
