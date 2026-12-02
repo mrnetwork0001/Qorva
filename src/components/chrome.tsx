@@ -114,18 +114,17 @@ export function SiteHeader() {
         scrolled || open ? "border-line bg-paper/85 backdrop-blur-md" : "border-transparent bg-transparent"
       )}
     >
-      <div className="mx-auto grid h-16 max-w-[calc(75vw+310px)] grid-cols-[1fr_auto_1fr] items-center gap-6 px-6">
-        <div className="justify-self-start">
-          <Wordmark />
-        </div>
-        <nav className="hidden items-center gap-7 min-[901px]:flex">
-          {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="text-[13.5px] text-fg-muted transition-colors hover:text-fg">
-              {n.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="col-start-3 justify-self-end">
+      <div className="mx-auto flex h-16 max-w-[calc(75vw+310px)] items-center justify-between gap-6 px-6">
+        <Wordmark />
+        {/* The menu sits on the right, next to the phone menu button (which only shows below 901px). */}
+        <div className="flex items-center gap-7">
+          <nav className="hidden items-center gap-7 min-[901px]:flex">
+            {NAV.map((n) => (
+              <Link key={n.href} href={n.href} className="text-[13.5px] text-fg-muted transition-colors hover:text-fg">
+                {n.label}
+              </Link>
+            ))}
+          </nav>
           <button
             className={cx("q-burger min-[901px]:hidden", open && "open")}
             onClick={() => setOpen((o) => !o)}
