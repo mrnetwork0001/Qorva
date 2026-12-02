@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { replayRollup, type ReplayEvent } from "../../../lib/replay-engine";
+import { plainChainError } from "@/lib/chain-errors";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300;
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
           if (!events.some((e) => e.type === "error")) cache.set(key, { at: Date.now(), events });
         }
       } catch (err) {
-        emit({ type: "error", message: err instanceof Error ? err.message : String(err) });
+        emit({ type: "error", message: plainChainError(err).message });
       } finally {
         controller.close();
       }

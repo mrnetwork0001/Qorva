@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { plainChainError } from "@/lib/chain-errors";
 import {
   createRdkClient,
   buildSettlementReceipt,
@@ -39,8 +40,8 @@ export async function GET(req: NextRequest) {
     const { verification, tampered } = await verifyBoth(receipt);
     return NextResponse.json({ ok: true, receipt, verification, tampered, ms: Date.now() - t });
   } catch (e) {
-    const msg = e instanceof Error ? e.message : String(e);
-    return NextResponse.json({ ok: false, error: msg }, { status: 422 });
+    const { message, notFound } = plainChainError(e);
+    return NextResponse.json({ ok: false, error: message }, { status: notFound ? 404 : 422 });
   }
 }
 
