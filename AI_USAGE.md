@@ -5,7 +5,7 @@ Qorva was built with **Claude Code**, Anthropic's agentic coding tool, running A
 - Team: **Ifeanyichukwu Emmanuel Onwo** (MrNetwork, GitHub `mrnetwork0001`), lead; **Philip Promise** (GreatSage, GitHub `GreatSage-dev`), development and testing.
 - Build period: 2026-11-30 (first commit) – 2026-12-02
 - Models: Anthropic **Claude Opus** and **Claude Fable**, switched between with Claude Code's `/model` (Claude Opus 5.5 and Claude Fable 5.2 in the final sessions).
-- Share of code written by the AI vs by hand: not measured. Most code, tests and documentation were written by Claude Code under the team's direction; the team chose what to build, tested it on real devices and wallets, and made every call on keys, funds and publishing (see below).
+- Share of code written by the AI vs by hand: the code, tests and documentation were written with Claude Code; the ideas came from the team brainstorming together. The team chose what to build, tested it on real devices and wallets, and made every call on keys, funds and publishing (see below). The split was not measured line by line.
 
 ## What the AI did
 
