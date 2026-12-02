@@ -7,6 +7,7 @@ import { ArrowUpRight, Download, FileCheck2, GitFork, RefreshCw } from "lucide-r
 import type { ReceiptVerification, SettlementReceipt } from "@qorechain/rdk";
 import { Button, Hex, Kicker, Panel, Pill, Spec, cx } from "../ui";
 import { fmt } from "../use-network";
+import { verifyReceiptInBrowser, type BrowserVerification, type ReceiptForSignature } from "../../lib/receipt-browser-verify";
 
 type Result =
   | {
@@ -179,6 +180,8 @@ export function ReceiptView({ rollupId, batchIndex }: { rollupId?: string; batch
             </div>
           </Panel>
 
+          <InBrowserCheck receipt={r.receipt} />
+
           <Panel className="lg:col-span-12" kicker="Reproduce it yourself" title="No Qorva required">
             <pre className="overflow-x-auto rounded-lg border border-line bg-paper p-4 font-mono text-[12px] leading-relaxed text-fg-muted">
 {`npm i @qorechain/rdk
@@ -213,5 +216,75 @@ console.log(await verifySettlementReceipt(r, { client: rdk }));'`}
         </Link>
       </div>
     </div>
+  );
+}
+
+/**
+ * The ML-DSA-87 signature checked again in this browser, with no Qorva server involved: the creator's
+ * key is read from QoreChain's REST API, the signed bytes are rebuilt from the receipt, and the
+ * signature is verified with QoreChain's own FIPS-204 library (@qorechain/pqc).
+ */
+function InBrowserCheck({ receipt }: { receipt: SettlementReceipt }) {
+  const [v, setV] = useState<BrowserVerification | null>(null);
+  const [err, setErr] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const run = useCallback(async () => {
+    setBusy(true);
+    setErr(undefined);
+    try {
+      setV(await verifyReceiptInBrowser(receipt as unknown as ReceiptForSignature));
+    } catch (e) {
+      setV(null);
+      setErr(e instanceof Error ? e.message : String(e));
+    } finally {
+      setBusy(false);
+    }
+  }, [receipt]);
+  useEffect(() => {
+    run();
+  }, [run]);
+  return (
+    <Panel
+      className="lg:col-span-12"
+      kicker="No Qorva server involved"
+      title="Checked again in your browser"
+      actions={
+        <span className="flex items-center gap-2">
+          {v && <Pill tone={v.ok ? "ok" : "bad"}>{v.ok ? "signature valid" : "signature invalid"}</Pill>}
+          <Button size="sm" variant="ghost" onClick={run} disabled={busy}>
+            <RefreshCw className={cx("h-3.5 w-3.5", busy && "animate-spin")} /> Check again
+          </Button>
+        </span>
+      }
+    >
+      <p className="text-[13px] leading-relaxed text-fg-faint">
+        This browser fetched the creator&apos;s public key straight from QoreChain, rebuilt the bytes the creator signed from
+        the receipt, and verified the ML-DSA-87 signature with QoreChain&apos;s own FIPS-204 library,{" "}
+        <span className="font-mono text-fg-muted">@qorechain/pqc</span>. Nothing went through Qorva.
+      </p>
+      {err && <p className="mt-3 rounded-lg border border-bad/30 bg-bad-soft px-4 py-3 text-[13px] text-bad">{err}</p>}
+      {!v && !err && <p className="mt-3 text-[13px] text-fg-faint">Checking…</p>}
+      {v && (
+        <div className="mt-3">
+          <Spec label="Creator key">
+            {v.key.algorithm} · {v.key.bytes.toLocaleString("en-US")} bytes · possession {v.key.possessionProven ? "proven" : "not proven"}
+          </Spec>
+          <Spec label="Read from">
+            <a href={v.key.url} target="_blank" rel="noreferrer" className="font-mono text-[12px] text-fg-muted [overflow-wrap:anywhere] hover:text-fg">
+              {v.key.url.replace(/^https:\/\//, "")}
+            </a>
+          </Spec>
+          <Spec label="ML-DSA-87 signature">
+            <span className={v.ok ? "text-ok" : "text-bad"}>{v.ok ? `valid over the ${v.version} anchor bytes` : "does not verify"}</span>
+          </Spec>
+          <Spec label="Tampered copy">
+            <span className={v.tamperedRejected ? "text-ok" : "text-bad"}>
+              {v.tamperedRejected ? "rejected (one digit of the root changed)" : "accepted (unexpected)"}
+            </span>
+          </Spec>
+          <Spec label="Time in this browser">{v.ms} ms</Spec>
+        </div>
+      )}
+    </Panel>
   );
 }
