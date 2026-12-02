@@ -5,14 +5,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import React, { useCallback, useEffect } from "react";
 import { Activity, Atom, Bell, BookOpen, Trophy, Bug, FileCheck2, Gauge, GitFork, Layers, LogOut, Mail, Radio, ShieldCheck, Split, Wallet } from "lucide-react";
 import { PulsePill, QorvaMark } from "../chrome";
-import { useOverview } from "../use-network";
 import { ReplayView } from "./replay-view";
 import { SequencerView } from "./sequencer-view";
 import { TestnetView } from "./testnet-view";
 import { HygieneView } from "../pqc/hygiene-view";
 import { DebuggerView } from "./debugger-view";
 import { WatchtowerView } from "./watchtower-view";
-import { ConsoleSidebar, type Counts, type SideGroup, type SideItem } from "./sidebar";
+import { ConsoleSidebar, type SideGroup, type SideItem } from "./sidebar";
 import { BottomBar, MoreView, TodayView, type PhoneTab } from "./mobile-shell";
 import { AccountView } from "../wallet/account-view";
 import { InboxView } from "../inbox/inbox-view";
@@ -95,9 +94,8 @@ export function Console() {
   const batchParam = params.get("batch");
   const batch = batchParam !== null && /^\d{1,9}$/.test(batchParam) ? Number(batchParam) : undefined;
   const rollup = params.get("rollup") ?? undefined;
-  const { data } = useOverview();
-  const unanchored = (data?.rollups ?? []).filter((r) => r.anchorStatus === "unanchored").length;
-  const counts: Counts = unanchored ? { watchtower: { alarm: unanchored, alarmLabel: "unanchored" } } : {};
+  // No alarm count on the menus: unanchored rollups are other teams' and no visitor can act on them, so the
+  // finding lives in the Watchtower view (fleet table) and the phone's Today screen, where it is explained.
 
   const go = useCallback(
     (v: string, r?: string) => {
@@ -118,7 +116,7 @@ export function Console() {
 
   return (
     <div className="flex min-h-screen">
-      <ConsoleSidebar items={ITEMS} groups={GROUPS} active={deskView} onSelect={(id) => go(id)} counts={counts} />
+      <ConsoleSidebar items={ITEMS} groups={GROUPS} active={deskView} onSelect={(id) => go(id)} />
 
       <div className="min-w-0 flex-1">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-line bg-paper/85 px-4 backdrop-blur-md min-[901px]:h-16 min-[901px]:px-8">
@@ -194,7 +192,6 @@ export function Console() {
       <BottomBar
         active={view === "hygiene" || view === "sequencer" || view === "testnet" || view === "account" || view === "inbox" || view === "whatif" || view === "reliability" || view === "exits" ? "more" : view}
         onChange={(t: PhoneTab) => go(t)}
-        alarm={unanchored || undefined}
       />
     </div>
   );
