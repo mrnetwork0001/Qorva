@@ -24,7 +24,8 @@
     "qorva:hunter:dry": "tsx workers/bounty-hunter.mts --once --dry-run",
     "qorva:public-state": "tsx scripts/public-state.mts",
     "qorva:register-kem": "tsx scripts/register-kem.mts",
-    "qorva:crosscheck": "tsx scripts/crosscheck.mts"
+    "qorva:crosscheck": "tsx scripts/crosscheck.mts",
+    "qorva:deploy-verifier": "tsx scripts/deploy-verifier.mts"
   },
   "dependencies": {
     "@noble/post-quantum": "^0.7.1",
