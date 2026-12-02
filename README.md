@@ -322,6 +322,21 @@ Qorva's own rollup, run with `npm run qorva:demo` on 2026-11-30 (operator `qor1f
 
 Checked independently: the settlement receipt for batch 0 is `VALID` on all six checks and the tampered copy is rejected; the sealed manifest opens for both recipients (plaintext SHA-256 matches) and is refused for an unregistered key (`/receipt/qorva-l2/0`), and Replay reproduces 1 of 1 batch with its inbox range matching the committed `dataHash` (`/console?view=replay&rollup=qorva-l2`). [EVIDENCE.md](EVIDENCE.md) is regenerated from the run's transaction log with `npm run qorva:evidence`.
 
+## QorvaAnchorVerifier on chain
+
+The watchtower's Solidity lane runs as a deployless `eth_call` so anyone can reproduce a verdict without a contract. To put its precompile calls on chain as real transactions, `npm run qorva:deploy-verifier` (2026-12-02) used a dedicated EVM account, `0xD86177Ee5DD71DBE3A306A70d63175DF8107E3b0` / `qor1mpsh0mja6uwmuw3sdfcdvvt4m7qs0casvvfaa7`. QoreChain's EVM lane refuses an account with no registered post-quantum key and no authorisation window, so that account first registered its ML-DSA-87 key and opened an EVM window, as native transactions it signed itself with the SDK's `EthNativeSigner`.
+
+| Step | Block | Transaction |
+| --- | --- | --- |
+| ML-DSA-87 key registered with proof of possession (`MsgRegisterPQCKeyV2`) | 11,146,680 | [`06D2AF90…86435`](https://explore.qore.network/tx/06D2AF908ABE89B1A46349CF1EBA22B02994D65860782CC8D6CE515943B86435?network=testnet) |
+| EVM authorisation window opened (`MsgOpenEVMWindow`, 1,200 blocks, 8 transactions) | 11,146,682 | [`87A149D3…D2CD8`](https://explore.qore.network/tx/87A149D3C45AF0A303FC05ED1A1A5383F5A4B53108FC811E3E63B53BCBFD2CD8?network=testnet) |
+| `QorvaAnchorVerifier` deployed at `0xe6d50ee848f2b11d56962365b9d2e95788b8f21f` | 11,146,686 | [`0x7a3d5772…9226`](https://explore.qore.network/tx/0x7a3d57720755b84bed576ce7ef105626b598776a60e3335d640f307f6fdc9226?network=testnet) |
+| `verifyAndAttestAnchor` on setoff-1 batch 113: creator key via `0x0A02`, ML-DSA-87 signature via `0x0A01`, attestation stored, `BatchAnchorVerified` emitted | 11,146,687 | [`0x1867a4b3…fd62`](https://explore.qore.network/tx/0x1867a4b3043087ab3ebf41cff77122bbf3c23640fe1b379cc2004d323828fd62?network=testnet) |
+| Direct transaction to `pqcKeyStatus` (`0x0A02`) | 11,146,688 | [`0x3356721d…131f`](https://explore.qore.network/tx/0x3356721d7787c13c77f8154d79c85c032cf08a39b1bbc597d72113f27541131f?network=testnet) |
+| Direct transaction to `pqcVerify` (`0x0A01`) | 11,146,689 | [`0x4e9257fe…683e`](https://explore.qore.network/tx/0x4e9257fed54f913f03d43037b46e9bd032563696cc9ff5574e09e95a3287683e?network=testnet) |
+
+All six succeeded; the contract reports `totalVerifiedAnchors` = 1.
+
 ## QoreX and x/rdk messages
 
 Found while testing on a phone, 2026-12-01, and fixed by QoreChain the same day. A dApp has one way to get a QoreChain transaction signed in QoreX: `window.qorex.native.signAndBroadcast`, which shows the messages, sets the fee and adds the hybrid ML-DSA-87 signature. It refuses "message types QoreX cannot display", and the build we first tested could not display `x/rdk` messages:
@@ -376,7 +391,7 @@ Qorva is a verification tool, so its worst failure would be a false "verified". 
 | Exits, the reliability scorecard and what-if, all computed from chain data | **What-if** results are hypothetical by design: nothing is posted, and simulation accounts are not real users |
 | The network health board and README badges (replays plus chain reads, dated) | **Qorva has never sent `challengeBatch`.** Fraud proofs are built and checked locally, including on real finalized batches |
 | Settlement receipts built and verified against chain state, and the tampered-copy test | The **local sandbox sequencer** (`/console?view=sequencer`) is an in-memory ledger: its "L1 heights" are a local counter starting at 10,815,600, its demo accounts use fixed seeds, and it never posts to `x/rdk` |
-| The batch debugger's re-execution of real settled batches | `QorvaAnchorVerifier.sol` is **not deployed**. Its "attestations" and "alerts" exist only inside a simulated `eth_call`; no event is emitted on chain |
+| The batch debugger's re-execution of real settled batches | The live watchtower runs `QorvaAnchorVerifier.sol` as a deployless `eth_call`, so its per-visit verdicts and "alerts" are not written on chain. A copy **is deployed** (`0xe6d50ee848f2b11d56962365b9d2e95788b8f21f`) and holds one real attestation: setoff-1 batch 113, see [QorvaAnchorVerifier on chain](#qorvaanchorverifier-on-chain) |
 | The PQC hygiene score: REST reads, `eth_call` to `0x0A02`, receipts re-verified | QoreSeal (ML-KEM-1024) demos in `/api/sentinel` generate every recipient key inside the same request and return the plaintext, to show the round trip |
 | Watchtower lane 1 (native receipt) and lane 2 (live precompiles via `eth_call`) | `/heroes/1` to `/heroes/4` are landing-page design concepts; `/legacy` is an earlier Qorva UI kept in the tree |
 | The chain liveness pill (`/api/pulse`, CometBFT `/status`) | |
@@ -458,7 +473,7 @@ The public deployment is **[qorva.dev](https://qorva.dev)**: one small VPS, the 
 3. **No scheduler needed.** The board refreshes on request once it is five minutes old. For continuous checking, the self-check workflow replays `setoff-1` and `vigil-pay-1` and verifies a receipt on every push to `main`, every pull request and every six hours (`17 */6 * * *`); the template in [docs/ci/qorva-replay.yml](docs/ci/qorva-replay.yml) runs every 20 minutes, well inside a 1-hour challenge window.
 4. **Badges.** Set `NEXT_PUBLIC_QORVA_URL` before building so the copyable badge markdown points at the public URL. Badge responses are cached for 300 s (60 s for errors) and send `Access-Control-Allow-Origin: *`.
 5. **Legal pages.** `/terms`, `/privacy`, `/disclaimer` and `/security` read the operator's name and contacts from `src/lib/legal.ts`; fill in its bracketed values, then set `status: "final"` (while it is `"draft"`, each page and the footer say the pages are still being written).
-6. **Contracts.** Nothing to deploy: lane 2 runs `QorvaAnchorVerifier.sol` through a deployless `eth_call`.
+6. **Contracts.** Nothing to deploy for the app: lane 2 runs `QorvaAnchorVerifier.sol` through a deployless `eth_call`. `npm run qorva:deploy-verifier` deploys a copy and records an attestation on chain (see [QorvaAnchorVerifier on chain](#qorvaanchorverifier-on-chain)).
 7. **First live run of qorva-l2.** Done on 2026-11-30, and the fault-injection drill on 2026-12-01 (see [qorva-l2's first batch](#qorva-l2s-first-batch-on-chain)); `npm run qorva:evidence` fills [EVIDENCE.md](EVIDENCE.md) with every transaction hash and its explorer link (`https://explore.qore.network/tx/<hash>?network=testnet`).
 
 ## Repository map

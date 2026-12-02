@@ -10,7 +10,7 @@ Status: 2026-11-30. Network: QoreChain testnet `qorechain-diana` (EVM chain id 9
 | **Inbox range check**: each batch's range re-hashed with `inboxRangeHash` and compared to the batch's on-chain `dataHash` | `src/lib/replay-engine.ts` | Same runs (`range ok` on every batch). |
 | **Settlement receipts**: built from chain state, verified by re-reading chain state, plus a tampered copy that must fail | `/receipt/<rollup>/<batch>`, `/api/receipt` | Uses the SDK's `buildSettlementReceipt` / `verifySettlementReceipt` with a live client. |
 | **Watchtower lane 1**: native `x/rdk` + `x/multilayer` receipt check | `/console?view=watchtower`, `/api/sentinel` (`verify-batch`) | `verifyRollupBatchOnChain` |
-| **Watchtower lane 2**: `QorvaAnchorVerifier.sol` executing precompiles `0x0A01`/`0x0A02`/`0x0C01` | same | Runs as a **deployless `eth_call`** on `evm-testnet.qore.host`. Nothing is written on chain (see below). |
+| **Watchtower lane 2**: `QorvaAnchorVerifier.sol` executing precompiles `0x0A01`/`0x0A02`/`0x0C01` | same | Runs as a **deployless `eth_call`** on `evm-testnet.qore.host`; the app's per-visit verdicts are not written on chain (see below). A deployed copy at `0xe6d50ee848f2b11d56962365b9d2e95788b8f21f` holds one real attestation (setoff-1 batch 113, 2026-12-02). |
 | **Chain liveness pill** | `/api/pulse` | CometBFT `/status` from `rpc-testnet.qore.host`. Reports `reachable: false` on failure. |
 
 ## Local only: runs on your machine, does not post to the chain
@@ -20,7 +20,7 @@ Status: 2026-11-30. Network: QoreChain testnet `qorechain-diana` (EVM chain id 9
   - That precompile call proves the signature is valid for the **supplied** public key. It does not show that the key is registered to anyone: the sandbox key is generated per process and never registered.
 - **QoreSeal (ML-KEM-1024) demos** generate every recipient key inside the same request, and the API returns the decrypted plaintext so you can see the round trip. This demonstrates the primitive. It does not yet protect data between separate parties.
 - **Fraud proofs** are built and checked locally (`buildQledgerFraudProof` + `checkQledgerFraud` in `simulateRdkRollupAndQledgerBatch`). **Qorva has never sent `MsgChallengeBatch`.**
-- **Solidity "attestations" and "watchtower alerts"** (`verifyAndAttestAnchor`, `submitWatchtowerAlert`) run inside a simulated `eth_call`. The contract is not deployed and no event is emitted on chain. The returned key is a hash computed in the simulation.
+- **Solidity "attestations" and "watchtower alerts"** (`verifyAndAttestAnchor`, `submitWatchtowerAlert`) run inside a simulated `eth_call` in the app, so the app's own calls write nothing and emit no event. Separately, `npm run qorva:deploy-verifier` deployed the contract at `0xe6d50ee848f2b11d56962365b9d2e95788b8f21f` and recorded one real attestation (setoff-1 batch 113, `BatchAnchorVerified` emitted, block 11,146,687); `submitWatchtowerAlert` has not been sent on chain.
 
 ## Not yet run on chain
 

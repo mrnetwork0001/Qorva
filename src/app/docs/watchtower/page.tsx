@@ -71,8 +71,9 @@ export default function WatchtowerDoc() {
       </P>
       <Callout tone="sim" title="What lane B does not do">
         <p>
-          Nothing is written on chain: the contract is not deployed, and the &quot;attestation key&quot; it returns is computed
-          inside the simulation. The sealed alert is encrypted to an auditor key generated inside the same request and then
+          The app writes nothing on chain: its calls run in a simulation, and the &quot;attestation key&quot; it returns is computed
+          there. (A copy of the contract is deployed at <C>0xe6d50ee848f2b11d56962365b9d2e95788b8f21f</C> with one real attestation, setoff-1 batch 113, made by
+          <C>npm run qorva:deploy-verifier</C>.) The sealed alert is encrypted to an auditor key generated inside the same request and then
           discarded, so it demonstrates the primitive rather than delivering a message to anyone.
         </p>
       </Callout>

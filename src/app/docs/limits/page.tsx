@@ -39,7 +39,7 @@ export default function LimitsDoc() {
           ["Badges", cached, "Checked live, cacheable 5 minutes (1 minute for unknown or checking)."],
           ["PQC hygiene score", cached, "Every point from a chain read; cached 10 minutes; unreadable checks score 0 and are reported as unmeasured."],
           ["Watchtower fleet anchor status", cached, "Latest anchor vs latest batch root, measured per rollup; cached 15 s."],
-          ["Watchtower lane B (EVM)", real, "Real eth_call against evm-testnet.qore.host, but a simulated execution: the contract is not deployed and nothing is written; its attestation key exists only inside the call."],
+          ["Watchtower lane B (EVM)", real, "Real eth_call against evm-testnet.qore.host, a simulated execution: the app's calls write nothing. A deployed copy (0xe6d50ee848f2b11d56962365b9d2e95788b8f21f) holds one real on-chain attestation, setoff-1 batch 113 (npm run qorva:deploy-verifier)."],
           ["Unanchored-batch alert", local, "Sealed with QoreSeal to an auditor key generated in the same request and then discarded."],
           ["Fraud proofs", local, "Rebuilt from chain and checked with checkQledgerFraud locally (5/5 drill tests on 2026-11-30). No MsgChallengeBatch has ever been sent."],
           ["/api/sentinel qoreseal-incident, simulate-rdk", local, "Demonstrations computed in the request; nothing is sent."],

@@ -135,7 +135,7 @@ src/lib/qore-sentinel-engine.ts  fleet overview, dual-lane audit, QoreSeal demos
 src/lib/watchtower.ts        independent fraud proof from chain
 src/lib/testnet-sequencer.ts qorva-l2 operator (unfunded)
 src/lib/qorva-appchain-node.ts  local in-memory sandbox
-contracts/QorvaAnchorVerifier.sol   lane-B verifier (run by eth_call, not deployed)
+contracts/QorvaAnchorVerifier.sol   lane-B verifier (run by eth_call; a copy is deployed, see the README)
 packages/qorva-cli/      CLI (src/cli.ts, build.mjs) and GitHub Action (action/action.yml)
 scripts/                 replay, keys, demo runbook, evidence, contract compile
 tests/                   Vitest suites (debugger, hygiene, sentinel, watchtower drills)
