@@ -65,6 +65,11 @@ function sweep() {
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
 
+  // Qorva defines no Next.js server actions, so a request carrying a Next-Action header is a probe
+  // (bots try fake action ids against every Next.js site). Refuse it here instead of letting Next
+  // log "The Server Reference ID did not match" for each one.
+  if (req.headers.has("next-action")) return new NextResponse(null, { status: 404 });
+
   if (pathname.startsWith("/api/")) {
     // On in production; QORVA_RATE_LIMIT=1 turns it on in development, =0 turns it off.
     const on = process.env.QORVA_RATE_LIMIT ? process.env.QORVA_RATE_LIMIT === "1" : process.env.NODE_ENV === "production";
