@@ -2,7 +2,7 @@
   "name": "qorva",
   "version": "1.0.0",
   "private": true,
-  "description": "Qorva \u2014 Quantum Rollup Verification & Programmable L2 App-Chain Engine on QoreChain Testnet (qorechain-diana / 9800). Features Live qledger-v1 Sequencer JSON-RPC, Dual-Lane ML-DSA-87 State-Anchor Verifier (0x0A01/0x0A02/0x0C01/0x0901), QoreSeal ML-KEM-1024 Confidential Watchtower & Developer SDK.",
+  "description": "Qorva — Quantum Rollup Verification & Programmable L2 App-Chain Engine on QoreChain Testnet (qorechain-diana / 9800). Features Live qledger-v1 Sequencer JSON-RPC, Dual-Lane ML-DSA-87 State-Anchor Verifier (0x0A01/0x0A02/0x0C01/0x0901), QoreSeal ML-KEM-1024 Confidential Watchtower & Developer SDK.",
   "scripts": {
     "dev": "next dev -p 3098 -H 127.0.0.1",
     "build": "next build",
