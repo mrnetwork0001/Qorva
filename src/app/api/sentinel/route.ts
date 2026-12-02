@@ -17,12 +17,23 @@ let overviewCache: { at: number; data: Awaited<ReturnType<typeof fetchLiveSentin
   null;
 let overviewInflight: Promise<Awaited<ReturnType<typeof fetchLiveSentinelOverview>>> | null = null;
 
-async function cachedOverview(fresh: boolean) {
+/** One retry: a single failed RPC call among the ~45 should not fail the whole overview. */
+async function loadOverview() {
+  try {
+    return await fetchLiveSentinelOverview();
+  } catch {
+    await new Promise((r) => setTimeout(r, 800));
+    return fetchLiveSentinelOverview();
+  }
+}
+
+/** The overview, shared for a few seconds. If a refresh fails, the last good one is served, marked stale. */
+async function cachedOverview(fresh: boolean): Promise<{ data: Awaited<ReturnType<typeof fetchLiveSentinelOverview>>; stale: boolean }> {
   if (!fresh && overviewCache && Date.now() - overviewCache.at < OVERVIEW_TTL_MS) {
-    return overviewCache.data;
+    return { data: overviewCache.data, stale: false };
   }
   if (!overviewInflight) {
-    overviewInflight = fetchLiveSentinelOverview()
+    overviewInflight = loadOverview()
       .then((data) => {
         overviewCache = { at: Date.now(), data };
         return data;
@@ -31,7 +42,12 @@ async function cachedOverview(fresh: boolean) {
         overviewInflight = null;
       });
   }
-  return overviewInflight;
+  try {
+    return { data: await overviewInflight, stale: false };
+  } catch (e) {
+    if (overviewCache) return { data: overviewCache.data, stale: true };
+    throw e;
+  }
 }
 
 export async function GET(req: NextRequest) {
@@ -39,8 +55,8 @@ export async function GET(req: NextRequest) {
     const action = req.nextUrl.searchParams.get("action") ?? "overview";
 
     if (action === "overview") {
-      const data = await cachedOverview(req.nextUrl.searchParams.get("fresh") === "1");
-      return NextResponse.json({ ok: true, data });
+      const { data, stale } = await cachedOverview(req.nextUrl.searchParams.get("fresh") === "1");
+      return NextResponse.json({ ok: true, data, ...(stale ? { stale: true } : {}) });
     }
 
     if (action === "verify-batch") {
